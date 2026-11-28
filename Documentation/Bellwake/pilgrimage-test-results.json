@@ -132,7 +132,10 @@
       }
     ],
     "vaultBuildStepsBeforeGzip": [],
-    "finalPackagePerVolume": []
+    "finalPackagePerVolume": {
+      "command": "Timed four regional openers on the walk-equivalent precomputed-collision precursor, with four additional physical validations on the retail collision loader.",
+      "detailsKey": "timedRegionalOpeners"
+    }
   },
   "humanFirstEndingMeasured": false,
   "nativeReplay": {
@@ -187,6 +190,179 @@
         1564,
         1547
       ]
+    }
+  },
+  "timedRegionalOpeners": {
+    "measured": "2026-11-28 UTC",
+    "method": "The first volume in each of four regions. A checkpoint starts the runner at the volume entrance. A planner supplies puzzle solutions. Ordinary browser sprint, pointer turns and E interactions move the player, solve all six wards, walk three floor rounds and a multi-level vault, and claim the relic. The game clock runs normally.",
+    "timing": "Active seconds come from the game's per-volume timer. Wall seconds are measured from the start of the control loop to relic collection. Software-rendering load on the shared cloud host slows walking when frames exceed the physics timestep limit.",
+    "timedTestBundleSHA256": "bd77b0a55bad6272261c3e5fa3ba266cdc1e1b55336e2aaebf212635b95f853a",
+    "retailStreamIndexSHA256": "66243ad0b6752daef4a23d877d3d365f3748d1205e19ad33285fa0684d5b8081",
+    "campaignCatalogueSHA256": "401d98b440d3c723eac93d3c81e90561059c29e7048bb51c8c0ad8e0d113d733",
+    "runtimeComparison": "The timing bundle and retail have identical journey rules and all 36 source collision triangle sets. The retail version displays four updated skylines and reads precomputed copies of the collision octrees. Difficult routes using the retail collision loader were checked separately with normal keyboard movement.",
+    "physicalHeadsetMeasured": false,
+    "blindPlayerTimingMeasured": false,
+    "firstPlayDesignTargetHours": [
+      25,
+      35
+    ],
+    "earlierValleyFirstEndingActiveSeconds": [
+      6961.6,
+      7855.53,
+      8065.29
+    ],
+    "sampleTotals": {
+      "volumes": 4,
+      "inputs": 846,
+      "walkedMeters": 10295.25,
+      "activeSeconds": 3514.48,
+      "wallSeconds": 3638.68
+    },
+    "volumeSamples": [
+      {
+        "frameIntervals": {
+          "samples": 8223,
+          "medianMs": 66.7,
+          "p90Ms": 200,
+          "overPhysicsStepLimit": 5010
+        },
+        "walkedMeters": {
+          "field": 229.78,
+          "vault": 1467.31,
+          "chambers": 744.54
+        },
+        "fieldActiveSeconds": 150.96,
+        "vaultActiveSeconds": 315.39,
+        "indoorActiveSeconds": 352.42,
+        "volume": "The Uncounted Quay",
+        "index": 0,
+        "inputs": 198,
+        "wallSeconds": 840.27,
+        "activeSeconds": 818.77,
+        "errors": [],
+        "bundleSHA256": "bd77b0a55bad6272261c3e5fa3ba266cdc1e1b55336e2aaebf212635b95f853a"
+      },
+      {
+        "frameIntervals": {
+          "samples": 10924,
+          "medianMs": 50,
+          "p90Ms": 200,
+          "overPhysicsStepLimit": 4200
+        },
+        "walkedMeters": {
+          "field": 351.71,
+          "vault": 1637.02,
+          "chambers": 701.46
+        },
+        "fieldActiveSeconds": 362.65,
+        "vaultActiveSeconds": 279.64,
+        "indoorActiveSeconds": 327.52,
+        "volume": "The Pollen Post",
+        "index": 8,
+        "inputs": 224,
+        "wallSeconds": 1048.41,
+        "activeSeconds": 969.81,
+        "errors": [],
+        "bundleSHA256": "bd77b0a55bad6272261c3e5fa3ba266cdc1e1b55336e2aaebf212635b95f853a"
+      },
+      {
+        "frameIntervals": {
+          "samples": 8300,
+          "medianMs": 83.3,
+          "p90Ms": 200,
+          "overPhysicsStepLimit": 5734
+        },
+        "walkedMeters": {
+          "field": 180.44,
+          "vault": 1746.68,
+          "chambers": 683.13
+        },
+        "fieldActiveSeconds": 134.46,
+        "vaultActiveSeconds": 424.63,
+        "indoorActiveSeconds": 301.2,
+        "volume": "The Upside-Down Spring",
+        "index": 16,
+        "inputs": 213,
+        "wallSeconds": 871.48,
+        "activeSeconds": 860.3,
+        "errors": [],
+        "bundleSHA256": "bd77b0a55bad6272261c3e5fa3ba266cdc1e1b55336e2aaebf212635b95f853a"
+      },
+      {
+        "frameIntervals": {
+          "samples": 8084,
+          "medianMs": 83.3,
+          "p90Ms": 216.6,
+          "overPhysicsStepLimit": 5600
+        },
+        "walkedMeters": {
+          "field": 245.47,
+          "vault": 1626.97,
+          "chambers": 680.74
+        },
+        "fieldActiveSeconds": 166.36,
+        "vaultActiveSeconds": 381.92,
+        "indoorActiveSeconds": 317.32,
+        "volume": "The House of Thirteen Mittens",
+        "index": 24,
+        "inputs": 211,
+        "wallSeconds": 878.52,
+        "activeSeconds": 865.6,
+        "errors": [],
+        "bundleSHA256": "bd77b0a55bad6272261c3e5fa3ba266cdc1e1b55336e2aaebf212635b95f853a"
+      }
+    ],
+    "precomputedCollisionWalks": [
+      {
+        "volumeIndex": 0,
+        "room": 36,
+        "arriveFrom": "W",
+        "exitThrough": "E",
+        "walkedMeters": 62.78
+      },
+      {
+        "volumeIndex": 2,
+        "room": 29,
+        "arriveFrom": "N",
+        "exitThrough": "E",
+        "walkedMeters": 126.85
+      },
+      {
+        "volumeIndex": 24,
+        "room": 29,
+        "arriveFrom": "W",
+        "exitThrough": "S",
+        "walkedMeters": 32.99
+      },
+      {
+        "volumeIndex": 24,
+        "room": 29,
+        "arriveFrom": "E",
+        "exitThrough": "S",
+        "walkedMeters": 33.0
+      }
+    ],
+    "rulesReplay": {
+      "inputs": 7146,
+      "resumes": 450,
+      "wrongAnswers": 384,
+      "deniedGates": 604,
+      "deniedSurveyExits": 120,
+      "deniedVaults": 32,
+      "deniedRelics": 96,
+      "vaultPickups": 96,
+      "vaultTurns": 195,
+      "wrongSites": 120,
+      "deniedHearings": 384,
+      "deniedAltars": 224,
+      "ending": true
+    },
+    "independentVaultAudit": {
+      "volumes": 32,
+      "rooms": 1334,
+      "reachableVaultStates": 22067,
+      "testedFloorFrames": 6704,
+      "testedMachineStates": 35972
     }
   }
 }

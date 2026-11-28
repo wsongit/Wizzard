@@ -1,6 +1,23 @@
-# Bellwake campaign timing
+# How long does the Watershed take?
 
-The 25–35 hour target describes a first playthrough. A first-time human completion time has not yet been measured. The route checks below use known solutions, including the precise order of the field landmarks.
+Four known-solution desktop runners finished the first investigation in each region in **13:39–16:10 of active play apiece**. Together they walked 10.30 km and earned four relics. The first-play design target of 25–35 hours still needs blind human playthroughs.
+
+| Investigation | Field | Chambers and floor trial | Vault | Total | Distance |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The Uncounted Quay | 2:31 | 5:52 | 5:15 | **13:39** | 2.44 km |
+| The Pollen Post | 6:03 | 5:28 | 4:40 | **16:10** | 2.69 km |
+| The Upside-Down Spring | 2:14 | 5:01 | 7:05 | **14:20** | 2.61 km |
+| The House of Thirteen Mittens | 2:46 | 5:17 | 6:22 | **14:26** | 2.55 km |
+
+Times are minutes and seconds. Each Chromium runner started at its chapter entrance with the puzzle solutions supplied. It sprinted with the normal movement controls, read the survey landmarks, set both mechanisms in each ward, submitted testimony, completed three floor rounds, walked the vault and recovered its three witness objects. Frequent slow frames on the shared cloud software renderer affected travel speed. Physical Quest frame rate and arm-locomotion time remain unmeasured.
+
+At exactly this sample’s average pace, 32 investigations would take **7h 49m**. The three earlier runs through the valley story took 1h 56m to 2h 14m. Later investigations have different routes and puzzles. An uninterrupted first-ending time for the expanded game and a first-time player’s exploration and solving time remain open measurements.
+
+## What was verified
+
+All 32 investigations passed independent rules checks. The browser replay made 7,146 inputs, restored 450 checkpoints, collected 96 vault objects and reached the original finale. The collision-aware routes used for the timing samples include the actual ramps and bridges. The timed build and retail release share all 36 collision triangle sets and the same campaign catalogue. The release loads precomputed copies of those collision trees. Four additional keyboard walks through the coast and snow vaults exercised the release loader, including the elevated gallery and two approaches to the south arch.
+
+The measurements include phase splits, walked distances, observed frame intervals and build fingerprints. [Machine-readable test results](pilgrimage-test-results.json)
 
 ## What the route covers
 
