@@ -239,12 +239,29 @@ def compile_journey():
     return dict(version=1, dungeons=result)
 
 
+def write_relic_album(dungeons):
+    """The morning market can read the small album without loading the room catalogue."""
+    letters = json.loads(Path(__file__).with_name("letters.json").read_text())
+    if len(letters) * 8 != len(dungeons):
+        raise ValueError("Each watershed act needs its closing letter")
+    entries = []
+    for i, dungeon in enumerate(dungeons):
+        entry = {k: dungeon[k] for k in ("relic", "keeper", "ending")}
+        if (i + 1) % 8 == 0:
+            entry["letter"] = letters[i // 8]
+        entries.append(entry)
+    OUT.with_name("RelicAlbum.json").write_text(
+        json.dumps({"entries": entries}, ensure_ascii=False, indent=2) + "\n"
+    )
+
+
 if __name__ == "__main__":
     data = compile_journey()
     if len(data["dungeons"]) != 32:
         raise ValueError("Expected all 32 authored dungeons")
     OUT.parent.mkdir(exist_ok=True, parents=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
+    write_relic_album(data["dungeons"])
     print(
         f"Compiled {len(data['dungeons'])} dungeons to {OUT.name} ({OUT.stat().st_size:,} bytes)"
     )

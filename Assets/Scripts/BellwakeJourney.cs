@@ -9,6 +9,7 @@ namespace Wizzard
         public BellwakeSatchel satchel;
         public BellwakePassage passage;
         public BellwakeWorks works;
+        public PilgrimCheckpoint pilgrimage;
         public float[] secondsByPlace;
         public float highroadSeconds;
         public string lastDistrict;
@@ -20,6 +21,7 @@ namespace Wizzard
         {
             double seconds=highroadSeconds;
             if (secondsByPlace!=null) foreach (float t in secondsByPlace) seconds+=t;
+            if (pilgrimage?.seconds!=null) foreach (float t in pilgrimage.seconds) seconds+=t;
             var time=TimeSpan.FromSeconds(seconds);
             return ((int)time.TotalHours)+"h "+time.Minutes+"m";
         }
@@ -51,6 +53,24 @@ namespace Wizzard
                 "morning.",
             "Ina scratched a line into the yoke: If I forget my name, please tell me what the river sounds like."
         };
+        public bool CanVisitWatershed => room == 0 && ending != 0 && pilgrimage?.done != true;
+        public bool NeedsPilgrimage => ending == 0 ? room > 0 && (pilgrimage == null || pilgrimage.Required(room)) :
+            CanVisitWatershed && pilgrimage?.excursion == true;
+        public bool VisitWatershed()
+        {
+            if (!CanVisitWatershed) return false;
+            if (pilgrimage == null) pilgrimage = new PilgrimCheckpoint();
+            pilgrimage.excursion = true;
+            pilgrimage.active = true;
+            return true;
+        }
+        public bool LeaveWatershed()
+        {
+            if (ending == 0 || pilgrimage?.excursion != true) return false;
+            pilgrimage.excursion = false;
+            pilgrimage.active = false;
+            return true;
+        }
         public int NextRoom
         {
             get {

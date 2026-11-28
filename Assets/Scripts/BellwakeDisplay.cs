@@ -98,24 +98,30 @@ namespace Wizzard
             label.GetComponent<Renderer>().sharedMaterial = parent == card ? captionInk : worldInk;
             return label;
         }
-        static string Wrap(string value, int columns)
+        internal static string Wrap(string value, int columns)
         {
             var result = new StringBuilder(value.Length + 8);
-            int line = 0;
-            foreach (var word in value.Split(' '))
+            bool firstParagraph = true;
+            foreach (string paragraph in value.Split('\n'))
             {
-                if (line > 0 && line + 1 + word.Length > columns)
+                if (!firstParagraph) result.Append('\n');
+                firstParagraph = false;
+                int line = 0;
+                foreach (string word in paragraph.Split(' '))
                 {
-                    result.Append('\n');
-                    line = 0;
+                    if (line > 0 && line + 1 + word.Length > columns)
+                    {
+                        result.Append('\n');
+                        line = 0;
+                    }
+                    if (line > 0)
+                    {
+                        result.Append(' ');
+                        line++;
+                    }
+                    result.Append(word);
+                    line += word.Length;
                 }
-                if (line > 0)
-                {
-                    result.Append(' ');
-                    line++;
-                }
-                result.Append(word);
-                line += word.Length;
             }
             return result.ToString();
         }

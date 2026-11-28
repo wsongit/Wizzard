@@ -37,12 +37,6 @@ public sealed class BellwakeHouses
         public District[] districts;
         public string[] signs;
     }
-    [Serializable]
-    class Shell
-    {
-        public float[] pos, uv, light;
-        public int[] indices;
-    }
     const string Path = "Bellwake/Houses/";
     readonly GorillaPlayer player;
     readonly BellwakeDisplay display;
@@ -286,31 +280,7 @@ public sealed class BellwakeHouses
     void Enter(Address d)
     {
         var asset = Resources.Load<TextAsset>(Path + d.layout);
-        var data = JsonUtility.FromJson<Shell>(asset.text);
-        int count = data.light.Length;
-        var verts = new Vector3[count];
-        var uv = new Vector2[count];
-        var colors = new Color[count];
-        for (int i = 0; i < count; i++)
-        {
-            verts[i] = Local(data.pos[3 * i], data.pos[3 * i + 1], data.pos[3 * i + 2]);
-            uv[i] = new Vector2(data.uv[2 * i], data.uv[2 * i + 1]);
-            float l = data.light[i];
-            colors[i] = new Color(l, l, l, 1);
-        }
-        // Reflecting Z reverses the winding of the exported Blender faces.
-        for (int i = 0; i < data.indices.Length; i += 3)
-        {
-            int second = data.indices[i + 1];
-            data.indices[i + 1] = data.indices[i + 2];
-            data.indices[i + 2] = second;
-        }
-        roomMesh = new Mesh { name = d.layout };
-        roomMesh.vertices = verts;
-        roomMesh.uv = uv;
-        roomMesh.colors = colors;
-        roomMesh.triangles = data.indices;
-        roomMesh.RecalculateBounds();
+        roomMesh = JsonUtility.FromJson<BellwakeRoomMesh>(asset.text).PaintedMesh(d.layout);
         room = new GameObject(d.name.Length > 0 ? d.name : "House");
         room.transform.position = roomOrigin;
         room.layer = MeadowWorld.GroundLayer;

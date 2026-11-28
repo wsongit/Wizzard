@@ -39,7 +39,8 @@ namespace Wizzard
         readonly Dictionary<string, TextMesh> points = new Dictionary<string, TextMesh>();
         readonly Dictionary<string, Material> paints = new Dictionary<string, Material>();
         readonly Dictionary<string, Quaternion> rest = new Dictionary<string, Quaternion>();
-        readonly XrPress use = new XrPress(), journal = new XrPress(), whistle = new XrPress();
+        readonly XrPress use = new XrPress(), journal = new XrPress(), whistle = new XrPress(), watershed = new XrPress(), albumKey = new XrPress();
+        readonly WatershedAlbum relicAlbum = new WatershedAlbum();
         string requestedPrint;
         bool printLoading;
         static readonly string[] KeeperSeals = { "A_Key0", "A_Key1", "A_Key2" };
@@ -100,6 +101,7 @@ namespace Wizzard
             : InWorks ? story.works.Objective() : InPassage ? Route.Objective() : story.Objective();
         BellwakeDisplay display;
         BellwakeHouses houses;
+        PilgrimChamber pilgrimChamber;
         GorillaPlayer player;
         GameObject set, meadow, sign;
         MossbellVillage village;
@@ -285,6 +287,7 @@ namespace Wizzard
         IEnumerator ReleaseArea(string nextMusic=null)
         {
             houses.Clear();
+            relicAlbum.Close();
             trade.enabled = true;
             trade.Leave();
             CancelRehearsal();
@@ -378,6 +381,15 @@ namespace Wizzard
                 RenderSettings.fogEndDistance=370;
             }
         }
+        bool AlbumButton()
+        {
+            return albumKey.Read(XRUsage.primary2DAxisClick) || (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame);
+        }
+        bool WatershedButton()
+        {
+            return watershed.Read(XRUsage.secondaryButton) || (Keyboard.current != null && Keyboard.current.vKey.wasPressedThisFrame);
+        }
+        bool AtWatershedDesk => !outdoors && !InWorks && !InPassage && !houses.Inside && story.CanVisitWatershed;
         bool RoadUse()
         {
             bool pressed = use.Read(XRUsage.triggerButton) ||
@@ -583,6 +595,8 @@ namespace Wizzard
                     yield return WalkHighroad(key);
                 story.lastDistrict=key;
                 story.onRoad=false;
+                if (!checkingTravel && !InWorks && !InPassage && story.NeedsPilgrimage)
+                    yield return WalkPilgrimage();
                 bool dawn = story.ending != 0 && !InWorks;
                 string theme = dawn ? "Morning" : InWorks ? story.works.Room.theme : key;
                 string music = InWorks && !string.IsNullOrEmpty(story.works.Room.score) ? story.works.Room.score : theme;
@@ -752,7 +766,8 @@ namespace Wizzard
                                                 "takes its turn at " +
                                                     "the bell."
                                               : "At dawn the river sings with a human voice. Tavi has set two " +
-                                                "places for breakfast.")
+                                                "places for breakfast.") +
+                            (AtWatershedDesk ? "   •   Open the witness book (J / A or X) for a Watershed invitation." : "")
                     : InPassage || InWorks ? Objective
                     : story.room == 0 && !story.commissioned
                         ? story.works.invited ? Objective : "The morning bell failed to ring. Find Tavi on the path. Look at her and press E or a " +
@@ -771,6 +786,97 @@ namespace Wizzard
                 OpeningReady = true;
                 player.MovementLocked = false;
                 curtainRenderer.enabled = false;
+            }
+        }
+        IEnumerator WalkPilgrimage()
+        {
+            yield return ReleaseArea();
+            trade.enabled=false;
+            outdoors=false;
+            RenderSettings.skybox=null;
+            cam.clearFlags=CameraClearFlags.SolidColor;
+            cam.backgroundColor=new Color(.12f,.13f,.17f);
+            display.Hide();
+            var request=Resources.LoadAsync<TextAsset>(PilgrimChamber.Root+"Journey");
+            yield return request;
+            var source=request.asset as TextAsset;
+            if (!source) throw new InvalidOperationException("The pilgrimage catalogue is missing.");
+            var catalogueJson=source.text;
+            Resources.UnloadAsset(source);
+            var parsing=System.Threading.Tasks.Task.Run(()=>JsonUtility.FromJson<PilgrimCatalogue>(catalogueJson));
+            while (!parsing.IsCompleted) yield return null;
+            var catalogue=parsing.GetAwaiter().GetResult();
+            catalogueJson=null;
+            if (story.pilgrimage==null) story.pilgrimage=new PilgrimCheckpoint();
+            var progress=story.pilgrimage;
+            progress.Bind(catalogue);
+            void MarkCheckpoint()
+            {
+                if (progress.done) progress.excursion=false;
+                progress.active=story.NeedsPilgrimage;
+                Save();
+            }
+            pilgrimChamber=new PilgrimChamber(catalogue,progress,player,display,MarkCheckpoint,chimes);
+            float previousFar=cam.farClipPlane;
+            try
+            {
+                while (story.NeedsPilgrimage)
+                {
+                    player.MovementLocked=true;
+                    string theme=pilgrimChamber.Theme;
+                    if (!score.clip || score.clip.name!=theme)
+                    {
+                        var music=Resources.LoadAsync<AudioClip>(Path+"Audio/"+theme);
+                        yield return music;
+                        score.clip=music.asset as AudioClip;
+                        if (score.clip) score.Play();
+                    }
+                    cam.farClipPlane=pilgrimChamber.FarPlane;
+                    yield return pilgrimChamber.PrepareArt();
+                    pilgrimChamber.Open();
+                    MarkCheckpoint();
+                    yield return Fade(1,0);
+                    player.MovementLocked=false;
+                    display.Arrival(pilgrimChamber.Title);
+                    if (profiler!=null) profiler.Begin("Pilgrimage/"+catalogue.dungeons[progress.dungeon].id);
+                    while (true)
+                    {
+                        if (!pilgrimChamber.BookOpen) CountPlayFrame(ref progress.seconds[progress.dungeon]);
+                        bool action=RoadUse();
+                        bool book=journal.Read(XRUsage.primaryButton) ||
+                            (Keyboard.current!=null && (Keyboard.current.jKey.wasPressedThisFrame ||
+                             (pilgrimChamber.BookOpen && Keyboard.current.escapeKey.wasPressedThisFrame)));
+                        bool previous=whistle.Read(XRUsage.gripButton,true) ||
+                            (Keyboard.current!=null && Keyboard.current.qKey.wasPressedThisFrame);
+                        bool depart=WatershedButton();
+                        bool readAlbum=AlbumButton();
+                        if (book) relicAlbum.Close();
+                        else if (pilgrimChamber.BookOpen &&
+                                 relicAlbum.Handle(progress,display,readAlbum,action,previous,pilgrimChamber.ShowPage))
+                        {
+                            yield return null;
+                            continue;
+                        }
+                        if (depart && pilgrimChamber.BookOpen && story.LeaveWatershed())
+                        {
+                            pilgrimChamber.MarkFieldCamp();
+                            MarkCheckpoint();
+                            break;
+                        }
+                        var next=pilgrimChamber.Tick(action,book,previous);
+                        if (next!=PilgrimStep.Stay) break;
+                        yield return null;
+                    }
+                    player.MovementLocked=true;
+                    if (profiler!=null) profiler.StartTravel();
+                    yield return Fade(0,1);
+                }
+            }
+            finally
+            {
+                if (cam) cam.farClipPlane=previousFar;
+                pilgrimChamber?.Dispose();
+                pilgrimChamber=null;
             }
         }
         IEnumerator LoadPaints(GameObject model)
@@ -1006,7 +1112,7 @@ namespace Wizzard
         void CountPlayFrame(ref float seconds)
         {
             float delta = Time.unscaledDeltaTime;
-            if (Application.isFocused && !journalOpen && story.ending == 0 && delta > 0 && delta < 1)
+            if (Application.isFocused && !journalOpen && (story.ending == 0 || story.pilgrimage?.excursion == true) && delta > 0 && delta < 1)
                 seconds += delta;
         }
         bool VisitDoor(bool action, Transform storyTarget = null)
@@ -1076,6 +1182,7 @@ namespace Wizzard
             if (book)
             {
                 journalOpen = !journalOpen;
+                relicAlbum.Close();
                 trade.enabled = !journalOpen;
                 hadPalm[0] = hadPalm[1] = false;
                 if (!journalOpen) CloseBookPrint();
@@ -1090,9 +1197,19 @@ namespace Wizzard
             }
             if (grove.Count>0) SetGroveDetail(player.head.position);
             if (handFork!=null) PoseFork();
+            bool visit = WatershedButton();
+            bool readAlbum = AlbumButton();
             if (journalOpen)
             {
                 pulseUntil += Time.unscaledDeltaTime;
+                if (relicAlbum.Handle(story.pilgrimage,display,readAlbum,action,call,ShowBook)) return;
+                if (visit && journalPage < 0 && AtWatershedDesk && story.VisitWatershed())
+                {
+                    CloseBookPrint();
+                    Save();
+                    StartCoroutine(EnterRoom());
+                    return;
+                }
                 if (action)
                 {
                     do
@@ -1348,7 +1465,10 @@ namespace Wizzard
             if (journalPage < 0)
             {
                 display.Say("Witness book   /   " + story.LeafCount + " of 5 leaves   /   " + story.PlayTime(),
-                            Objective + "   •   Trigger/E to turn a page. A/X or J to close.");
+                            (AtWatershedDesk ? (story.pilgrimage == null ? "Invitation to the Watershed" : "Resume the Watershed") +
+                             " · V / B or Y to travel. Your ending is kept." : Objective) +
+                            "   •   Trigger/E to turn a page. A/X or J to close." +
+                            (WatershedAlbum.HasRecords(story.pilgrimage) ? "\n" + WatershedAlbum.Prompt : ""));
                 if (InWorks && nodes.ContainsKey("MapSW"))
                 {
                     string sheet = nodes.ContainsKey("Roost0") && story.works.Signal("rookWarden")!=0
@@ -1984,14 +2104,14 @@ namespace Wizzard
         void LateUpdate()
         {
             if(vitals==null || story?.satchel==null)return;
-            bool fighting=story.room==4 && story.challenged && !story.Solved;
+            bool fighting=pilgrimChamber==null && story.room==4 && story.challenged && !story.Solved;
             bool clear=!player.MovementLocked && !player.HeadObstructed && !journalOpen && !checkingTravel;
             display.TickArrival(clear && !speaking);
             vitals.Show(clear,
                         fighting?3-story.wounds:story.satchel.hearts,story.satchel.coins);
         }
         // Highroad play runs inside the travel coroutine, including optional district visits.
-        bool CanSaveOnExit => story != null && (!loading || (story.onRoad && player != null && !player.MovementLocked));
+        bool CanSaveOnExit => story != null && (!loading || pilgrimChamber!=null || (story.onRoad && player != null && !player.MovementLocked));
         void OnApplicationPause(bool paused)
         {
             if (paused && CanSaveOnExit) Save();
@@ -2002,6 +2122,7 @@ namespace Wizzard
         }
         void OnDestroy()
         {
+            pilgrimChamber?.Dispose(); pilgrimChamber=null;
             houses?.Clear();
             if (set != null)
                 Destroy(set);

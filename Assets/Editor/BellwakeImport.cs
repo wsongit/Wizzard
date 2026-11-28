@@ -53,6 +53,16 @@ namespace Wizzard.Editor
                 sky.filterMode = FilterMode.Bilinear;
                 return;
             }
+            if (assetPath.StartsWith("Assets/Resources/Bellwake/Pilgrimage/Art/"))
+            {
+                var atlas=(TextureImporter)assetImporter;
+                atlas.npotScale=TextureImporterNPOTScale.None;
+                atlas.wrapMode=TextureWrapMode.Clamp;
+                atlas.mipmapEnabled=true;
+                atlas.filterMode=FilterMode.Trilinear;
+                atlas.maxTextureSize=1024;
+                return;
+            }
             if (assetPath.StartsWith("Assets/Resources/Bellwake/Houses/"))
             {
                 var atlas = (TextureImporter)assetImporter;
