@@ -29,7 +29,7 @@ The market, Root Choir, Reedwater, Cinder Lens and belfry each hold a witness le
 
 The witness book shows active playtime. Loading, the open journal and unfocused play are excluded. The clock starts with this update for existing checkpoints. Players already past a new district retain their place in the story.
 
-Allow **about two hours** for the tested browser route with known solutions. Three fresh-save runs with Highroad travel reached the first ending in **1:56:02 to 2:14:25 of active play**. Each completed the 27 dispatches and found all five witness leaves. Reading, exploring and moving with your arms can change your time. The harbour kitchen and morning music-box verses are optional. [Playthrough details](validation.md)
+On a fresh journey, the four watershed acts enter the story before the Root Choir, Reedwater, Cinder Lens and Still Belfry. An older save that has already reached the ending can visit from the morning market’s witness book. The three historical **1:56:02–2:14:25** runs covered the earlier valley route. The expanded first-play target is **25–35 hours**. [Watershed chapters, controls and current timing evidence](watershed.md)
 
 ## Install the Quest Browser edition
 

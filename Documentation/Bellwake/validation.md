@@ -1,6 +1,8 @@
 # Bellwake release checks
 
-## Campaign time and streaming
+## Earlier valley campaign time and streaming
+
+For the current game, see [Watershed playtime and tests](watershed.md#playtime-and-tests). The following runs covered the earlier valley campaign.
 
 Three fresh-save browser playthroughs used normal movement, interactions and chart hints. Each finished all 27 dispatches, collected the five witness leaves and reached both endings. The first-ending time includes the trip across the Highroad. A restart of the cloud workspace paused testing. The runners continued from earned checkpoints. Recorded elapsed time includes the retained route and its loads. The story, passage rules and machinery matched across the tested packages and the signed release.
 

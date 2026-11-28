@@ -1,0 +1,192 @@
+{
+  "campaignDigest": "401d98b440d3c723eac93d3c81e90561059c29e7048bb51c8c0ad8e0d113d733",
+  "solvability": {
+    "volumes": 32,
+    "rooms": 1334,
+    "wings": 192,
+    "gates": 2595,
+    "plateInputs": 457,
+    "machineInputs": 3267,
+    "machines": 384,
+    "floorRounds": 96,
+    "floorInputs": 457,
+    "modeledIndoorMeters": 30901,
+    "surveyStraightLineMeters": 10328,
+    "vaultSectors": 438,
+    "vaultStates": 22067,
+    "vaultStraightLineMeters": 28100,
+    "surveyInputs": 120,
+    "testedFloorFrames": 6704,
+    "stationInputs": 3974,
+    "testedMachineStates": 35972,
+    "inferredWitnessCodes": 25,
+    "fixedPromptWords": 29338,
+    "vaultWalkGraphMeters": 47127,
+    "shortestMachineInputs": {
+      "min": 3,
+      "median": 7.0,
+      "max": 25
+    },
+    "routeMethod": "Data solver, with shortest machine and trial inputs. Visits each wing's clue, first machine, second machine and hearing before the next wing. Optimizes door counts under that constraint.",
+    "priorEditionActiveHours": [
+      1.934,
+      2.182,
+      2.24
+    ],
+    "additionalMinutesPerWingToReach25to35Hours": [
+      7.11,
+      10.33
+    ]
+  },
+  "browserStateReplay": {
+    "inputs": 7146,
+    "resumes": 450,
+    "wrongAnswers": 384,
+    "deniedGates": 604,
+    "deniedSurveyExits": 120,
+    "deniedVaults": 32,
+    "deniedRelics": 96,
+    "vaultPickups": 96,
+    "vaultTurns": 195,
+    "wrongSites": 120,
+    "deniedHearings": 384,
+    "deniedAltars": 224,
+    "ending": true
+  },
+  "instrumentation": {
+    "renderer": "Chromium with SwiftShader",
+    "viewport": [
+      384,
+      216
+    ],
+    "freshRoute": "Regular keyboard/look input, real-time game clock, fresh Bellmarket entry.",
+    "perVolume": "Real-time sprint, turn, interact and dialogue dismissal. Only each volume's entry is seeded. The known-solution planner reads the puzzle state tables. Active times include all input and foreground play."
+  },
+  "physicalChecks": {
+    "chambersAndTrialsBeforeFieldSurveys": [
+      {
+        "volume": "The Uncounted Quay",
+        "index": 0,
+        "inputs": 147,
+        "wallSeconds": 164.63,
+        "activeSeconds": 163.89,
+        "errors": []
+      },
+      {
+        "volume": "The Upside-Down Spring",
+        "index": 16,
+        "inputs": 169,
+        "wallSeconds": 171.87,
+        "activeSeconds": 171.21,
+        "errors": []
+      },
+      {
+        "volume": "The House of Thirteen Mittens",
+        "index": 24,
+        "inputs": 177,
+        "wallSeconds": 165.3,
+        "activeSeconds": 165.04,
+        "errors": []
+      },
+      {
+        "volume": "The Pollen Post",
+        "index": 8,
+        "inputs": 168,
+        "wallSeconds": 170.71,
+        "activeSeconds": 170.18,
+        "errors": []
+      }
+    ],
+    "surveyBuildBeforeVaults": [
+      {
+        "fieldActiveSeconds": 59.9,
+        "indoorActiveSeconds": 165.46,
+        "volume": "The Uncounted Quay",
+        "index": 0,
+        "inputs": 165,
+        "wallSeconds": 226.93,
+        "activeSeconds": 225.36,
+        "errors": []
+      },
+      {
+        "fieldActiveSeconds": 51.66,
+        "vaultActiveSeconds": 0.0,
+        "indoorActiveSeconds": 174.31,
+        "volume": "The Upside-Down Spring",
+        "index": 16,
+        "inputs": 177,
+        "wallSeconds": 228.68,
+        "activeSeconds": 225.97,
+        "errors": []
+      },
+      {
+        "fieldActiveSeconds": 98.91,
+        "vaultActiveSeconds": 0.0,
+        "indoorActiveSeconds": 306.44,
+        "volume": "The Pollen Post",
+        "index": 8,
+        "inputs": 189,
+        "wallSeconds": 409.43,
+        "activeSeconds": 405.35,
+        "errors": []
+      }
+    ],
+    "vaultBuildStepsBeforeGzip": [],
+    "finalPackagePerVolume": []
+  },
+  "humanFirstEndingMeasured": false,
+  "nativeReplay": {
+    "inputs": 7146,
+    "saveRoundTrips": 2386,
+    "switchChanges": 195,
+    "vaultItems": 96,
+    "fieldFindings": 120,
+    "trialInputs": 457,
+    "wrongTestimonies": 192,
+    "prematureClaimsRejected": 2470,
+    "actReturns": 4,
+    "allVaultArrivalsWithClearance": 64,
+    "relicAlbumStories": 32,
+    "relicAlbumLetters": 4
+  },
+  "chapterStreaming": {
+    "method": "Compare 24 chapter transitions per version in Chromium using SwiftShader; test fixtures position the runner, then press the real interaction key. No physical Quest frame timing.",
+    "collisionPreparationAll36Ms": {
+      "previous": 16279,
+      "baked": 23.75
+    },
+    "groundedSettlingComparisons": 105814,
+    "rayComparisons": 11880,
+    "handSphereComparisons": 3960,
+    "capsuleComparisons": 715,
+    "differentContacts": 0,
+    "afterRepeatedTransfers": {
+      "field": {
+        "geometries": 2,
+        "textures": 2
+      },
+      "entry": {
+        "geometries": 5,
+        "textures": 5
+      },
+      "vault": {
+        "geometries": 2,
+        "textures": 2
+      }
+    },
+    "medianBrowserTransferMs": {
+      "coastVault1": [
+        742,
+        568
+      ],
+      "coastVault3": [
+        672,
+        546
+      ],
+      "coastField": [
+        1564,
+        1547
+      ]
+    }
+  }
+}
