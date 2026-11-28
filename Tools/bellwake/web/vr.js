@@ -4,11 +4,14 @@ import { separateBody } from "./collision.js";
 
 const up = new T.Vector3(0, 1, 0);
 export class TrackedRunner {
-  constructor(scene, camera, renderer, load, world, use, book, exit, callGuide) {
+  constructor(scene, camera, renderer, load, world, use, book, exit, callGuide, visitWatershed, toggleAlbum, previousLeaf) {
     this.renderer = renderer;
     this.world = world;
     this.callGuide = callGuide;
+    this.visitWatershed = visitWatershed;
     this.book = book;
+    this.toggleAlbum = toggleAlbum;
+    this.previousLeaf = previousLeaf;
     this.rig = new T.Group();
     scene.add(this.rig);
     this.rig.add(camera);
@@ -168,7 +171,7 @@ export class TrackedRunner {
     this.rig.position.add(this.work);
     this.head.add(this.work);
     this.rig.updateMatrixWorld(true);
-    let squeeze = false,
+    let secondary = false, squeeze = false, stick = false,
       book = false,
       turn = 0,
       contacts = 0;
@@ -189,6 +192,8 @@ export class TrackedRunner {
       }
       if (!i) squeeze = !!input.gamepad?.buttons[1]?.pressed;
       book ||= !!input.gamepad?.buttons[4]?.pressed;
+      secondary ||= !!input.gamepad?.buttons[5]?.pressed;
+      stick ||= !!input.gamepad?.buttons[3]?.pressed;
       if (i && input.gamepad) turn = input.gamepad.axes[2] || input.gamepad.axes[0] || 0;
       const t = pose.transform.position,
         r = pose.transform.orientation;
@@ -316,8 +321,15 @@ export class TrackedRunner {
       this.clearPose = true;
     }
     this.guard.visible = blocked;
-    if (!paused && !blocked && squeeze && !this.squeezeHeld) this.callGuide();
+    if (!blocked && squeeze && !this.squeezeHeld) {
+      if (paused) this.previousLeaf?.();
+      else this.callGuide();
+    }
+    if (paused && !blocked && stick && !this.stickHeld) this.toggleAlbum?.();
+    this.stickHeld = stick;
     this.squeezeHeld = squeeze;
+    if (secondary && !this.secondaryHeld && !blocked) this.visitWatershed();
+    this.secondaryHeld = secondary;
     if (blocked) {
       this.guard.position.copy(this.head).addScaledVector(this.direction, 0.16);
       this.guard.quaternion.copy(this.rotation);
@@ -352,7 +364,7 @@ export class TrackedRunner {
     this.mapInk.dispose();
     this.mapInk = null;
   }
-  caption(title, words) {
+  caption(title, words, footer = "") {
     if (this.mapMode) {
       this.card.material.map = this.ink;
       this.card.scale.y = 1;
@@ -361,7 +373,7 @@ export class TrackedRunner {
     if (!this.ready) return;
     this.card.visible = !!words;
     if (!words) return;
-    const key = title + "\n" + words;
+    const key = title + "\n" + words + "\n" + footer;
     if (key === this.cached) return;
     this.cached = key;
     const c = this.canvas.getContext("2d");
@@ -384,6 +396,11 @@ export class TrackedRunner {
       } else line = next;
     }
     c.fillText(line, 30, y);
+    if (footer) {
+      c.fillStyle = "#d5ae68";
+      c.font = "20px sans-serif";
+      c.fillText(footer, 30, 229);
+    }
     this.ink.needsUpdate = true;
   }
 }

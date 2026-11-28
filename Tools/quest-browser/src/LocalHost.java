@@ -66,7 +66,7 @@ final class LocalHost implements Closeable {
             String path=request[1].split("[?]",2)[0];
             String name;
             if(path.equals("/") || path.equals("/index.html")) name="index.html";
-            else if(path.matches("/assets/[a-zA-Z0-9_-]+-[0-9a-f]{12}\\.(ogg|jpg|png|json|glb\\.gz|bvh\\.gz)")) name=path.substring(1);
+            else if(path.matches("/assets/[a-zA-Z0-9_-]+-[0-9a-f]{12}\\.(ogg|jpg|png|json|(json|glb|bvh)\\.gz)")) name=path.substring(1);
             else { headers(out,"404 Not Found",0,""); return; }
             long total;
             try { total=files.size(name); } catch(IOException e) { headers(out,"404 Not Found",0,""); return; }

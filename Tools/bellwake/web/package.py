@@ -2,6 +2,7 @@
 
 import base64, gzip, json, os, subprocess, sys, hashlib
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from shared_paints import SHARED_PAINTS, externalize
 
 folder = Path(__file__).resolve().parent
@@ -15,10 +16,10 @@ out.parent.mkdir(parents=True, exist_ok=True)
 streamed = "--streamed" in sys.argv
 
 
-def asset(path, payload=None):
+def asset(path, payload=None, *, compress=False):
     if payload is None:
         payload = path.read_bytes()
-    packed = path.suffix in (".glb", ".bvh")
+    packed = compress or path.suffix in (".glb", ".bvh")
     if packed:
         payload = gzip.compress(payload, compresslevel=6, mtime=0)
     if streamed:
@@ -63,7 +64,31 @@ subprocess.run(
 house_dir = root / "Assets/Resources/Bellwake/Houses"
 addresses = json.loads((house_dir / "Addresses.json").read_text())
 layouts = sorted({d["layout"] for area in addresses["districts"] for d in area["doors"]})
+pilgrimage_dir = root / "Assets/Resources/Bellwake/Pilgrimage"
+pilgrimage = json.loads((pilgrimage_dir / "Journey.json").read_text())
+room_art = {r["art"] for dungeon in pilgrimage["dungeons"] for r in dungeon["rooms"]}
+with TemporaryDirectory(prefix="bellwake-collision-") as baked:
+    subprocess.run(
+        ["node", str(folder / "bake_collision.mjs"), "--output-dir", baked,
+         *[str(pilgrimage_dir / "Art" / (k + ".json")) for k in sorted(room_art)]],
+        check=True,
+    )
+    pilgrim_collision = {k: asset(Path(baked) / (k + ".bvh")) for k in sorted(room_art)}
+
+def pilgrim_mesh(path):
+    return asset(path, compress=True)
+
 data = dict(
+    pilgrimage=pilgrimage,
+    pilgrimCollision=pilgrim_collision,
+    pilgrimFixtures={p.stem:json.loads(p.read_text()) for p in sorted((pilgrimage_dir/"Fixtures").glob("*.json"))},
+    pilgrimEvidence={p.stem.removeprefix("Evidence-"):asset(p) for p in sorted((pilgrimage_dir/"Art").glob("Evidence-*.png"))},
+    pilgrimBoard=asset(pilgrimage_dir / "Art/BoardPrints.png"),
+    pilgrimRelics=asset(pilgrimage_dir / "Art/RelicPrints.png"),
+    pilgrimRooms={k:pilgrim_mesh(pilgrimage_dir/"Art"/(k+".json")) for k in sorted(room_art)},
+    pilgrimCast={d["id"]:pilgrim_mesh(pilgrimage_dir/"Cast"/(d["id"]+".json")) for d in pilgrimage["dungeons"]},
+    pilgrimCastPaint=asset(pilgrimage_dir/"Art/PilgrimCast.png"),
+    pilgrimPaint=asset(pilgrimage_dir / "Art/PilgrimPaint.png"),
     houses=addresses,
     houseImages={k: asset(house_dir / filename) for k, filename in [("room","RoomPaint.png"),("signs","HouseSigns.png")]},
     houseRooms={k: asset(house_dir / (k+".json")) for k in layouts},
@@ -97,6 +122,15 @@ data = dict(
         for p in (root / "Assets/Resources/Bellwake/Audio").glob("*.ogg")
     },
 )
+if not streamed:
+    # Keep original data structures after boot while fitting the single-file
+    # edition, including its illustrated house interiors, into Git distribution.
+    archive = {key: data.pop(key) for key in (
+        "pilgrimage", "pilgrimFixtures", "houses", "houseRooms", "story", "regions", "works", "charts",
+    )}
+    raw = json.dumps(archive, separators=(",", ":")).encode()
+    data["pilgrimArchive"] = base64.b64encode(gzip.compress(raw, mtime=0)).decode("ascii")
+
 test = "--test" in sys.argv
 js = subprocess.check_output(
     [

@@ -153,6 +153,19 @@
         font-size: 14px;
         white-space: nowrap;
       }
+      #hud[data-pilgrimage] #prompt {
+        width: max-content;
+        max-width: min(80vw, 32em);
+        white-space: normal;
+        text-align: center;
+      }
+      #hud[data-pilgrimage] #prompt[data-compass] {
+        left: 3.5vw;
+        top: calc(4vh + clamp(53px, 6vw, 79px));
+        transform: none;
+        padding: 4px 9px;
+        font-size: 12px;
+      }
       #speech {
         position: absolute;
         bottom: 5vh;
@@ -215,6 +228,8 @@
         border: 0;
         padding: 10px 18px;
       }
+      #album-reader button { margin-right: .35em; }
+      article.album-open > .journal-contents { display: none; }
       #veil {
         position: absolute;
         inset: 0;
@@ -273,14 +288,25 @@
     <section id="book" hidden>
       <article>
         <div class="eyebrow">Witness book</div>
+        <button id="album-toggle" hidden>Relic album (R)</button>
+        <section id="album-reader" aria-live="polite" hidden>
+          <h2 id="album-title"></h2>
+          <p id="album-text"></p>
+          <button id="album-previous">Previous</button>
+          <span id="album-position"></span>
+          <button id="album-next">Next</button>
+        </section>
+        <div class="journal-contents">
         <h2 id="booktitle"></h2>
         <p id="objective"></p>
+        <button id="watershed" hidden></button>
         <canvas id="survey" width="768" height="544" aria-label="Ward survey with your current position" hidden></canvas>
         <ol id="leaves"></ol>
         <p id="bookcontrols">
           WASD moves. Hold Shift to run. Drag or use the arrow keys to look. Press Space to jump and E to
           interact.
         </p>
+        </div>
         <p style="margin-top: 16px">
           <button id="close">Return to the path</button> <button id="reenter" hidden>Enter VR</button>
           <button id="sound">Mute sound</button>

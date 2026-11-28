@@ -9,6 +9,9 @@ import { Passage } from "./passage.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { HeadsetFrameReport } from "./frame_report.js";
 import { PilotFlight } from "./pilots.js";
+import { PilgrimJourney } from "./pilgrim_journey.js";
+import { earnedRelics, relicLeaves, actLetter } from "./relic_album.js";
+import { PilgrimScene, pilgrimJson, pilgrimSpawn, drawPilgrimMap } from "./pilgrim_scene.js";
 import { HouseVisits, houseSpawn } from "./houses.js";
 import { TrackedRunner } from "./vr.js";
 import { loadCollision, separateBody } from "./collision.js";
@@ -17,10 +20,14 @@ import { Capsule } from "three/examples/jsm/math/Capsule.js";
 
 const data = window.BELLWAKE,
   $ = (id) => document.getElementById(id);
+if (data.pilgrimArchive) {
+  Object.assign(data, pilgrimJson(data.pilgrimArchive));
+  delete data.pilgrimArchive;
+}
 const frameReport = new URLSearchParams(location.search).has("timings") ? new HeadsetFrameReport() : null;
 const graph = data.story,
   store = "wizzard.bellwake.desktop.v1";
-let savedPassage, savedWorks, lastCheckpoint, lastDistrict, roadPosition, returnGate;
+let savedPassage, savedWorks, savedPilgrimage, lastCheckpoint, lastDistrict, roadPosition, returnGate;
 let walking=false, outing=false, visiting=null, nearDoor="", visitExit, roadGoal, roadDoors=[], nextRoadSave=0;
 const places=new Map([
   ...graph.rooms.map((key,i)=>[key,{title:graph.titles[i],theme:key}]),
@@ -54,6 +61,7 @@ try {
     if(Number.isFinite(value.minutes)) minutes=((value.minutes%1440)+1440)%1440;
     savedPassage = value.passage;
     savedWorks = value.works;
+    savedPilgrimage = value.pilgrimage;
     lastDistrict=places.has(value.lastDistrict) ? value.lastDistrict : null;
     outing=!!value.outing;
     visiting=places.has(value.visiting) ? value.visiting : null;
@@ -72,7 +80,16 @@ let works = new Underworks(
   savedRoom?.homeRoom ? (state().room===savedRoom.homeRoom && !state().ending) || (savedRoom.key==="RowanHollow" && state().room===0 && savedWorks?.returnTicket) : savedRoom?.prologue ? state().room === 0 :
     savedRoom?.middle ? state().room === 2 || (state().room === 0 && savedWorks?.returnTicket) : savedRoom?.early ? state().room === 1 && !state().ending : state().room === 3 && state().solved,
 );
-const roomRadius = () => visiting ? (places.get(visiting).halfSpan || 20) : walking ? 84 : (works.active && works.room.halfSpan) || 20;
+const pilgrim = new PilgrimJourney(data.pilgrimage, savedPilgrimage);
+const roomRadius = () => {
+  if (pilgrim.progress.active) {
+    if (pilgrim.room.kind === "field") return pilgrim.volume.field.span / 2;
+    return (pilgrim.room.span || 22) / 2;
+  }
+  if (visiting) return places.get(visiting).halfSpan || 20;
+  if (walking) return 84;
+  return (works.active && works.room.halfSpan) || 20;
+};
 const locationKey = () =>
   works.active ? works.room.key : passage.active ? passage.region.key : graph.rooms[state().room];
 if (!lastDistrict && (outing || visiting)) {
@@ -96,6 +113,7 @@ function save(timerOnly = false) {
       number,
       leaves,
       muted,
+      pilgrimage: pilgrim.progress,
       passage: passage.progress,
       works: works.progress,
       secondsByPlace, minutes,
@@ -173,10 +191,24 @@ let music = null,
   musicTheme = "",
   musicGeneration = 0;
 const themeKey = () => (works.active ? works.room.theme : state().ending ? "Morning" : locationKey());
-const musicKey = () => (walking || visiting) ? "Bellmarket" : (works.active && works.room.score) || themeKey();
+const pilgrimScore = {
+  coast: "PilgrimTide",
+  wood: "PilgrimAlder",
+  glass: "PilgrimGlass",
+  snow: "PilgrimStars",
+};
+const musicKey = () =>
+  pilgrim.progress.active
+    ? pilgrimScore[pilgrim.volume.region] || "StillBelfry"
+    : walking || visiting
+      ? "Bellmarket"
+      : (works.active && works.room.score) || themeKey();
 function assetURL(kind, name, mime) {
-  return data.streamed ? data[kind][name] : "data:" + mime + ";base64," + data[kind][name];
+  return data.streamed
+    ? data[kind][name]
+    : "data:" + mime + ";base64," + data[kind][name];
 }
+
 function dropMusic() {
   if (!music) return;
   music.pause();
@@ -257,6 +289,8 @@ let group = null,
   surveyImage = null,
   roadPage = 0,
   journalPage = 0,
+  album = null,
+  albumPage = 0,
   illustratedPages = [],
   journalText = [],
   focus = "",
@@ -297,6 +331,349 @@ function bytes(encoded) {
   return array.buffer;
 }
 const houses = new HouseVisits(data,scene);
+const pilgrimSet = new PilgrimScene(data, loadPackedAsset);
+let pilgrimReplies = [],
+  pilgrimReplyTitle = "",
+  pilgrimFocus = "";
+const activePlace = () =>
+  pilgrim.progress.active
+    ? pilgrim.volume.id
+    : visiting || (walking ? "Highroad" : locationKey());
+
+// TrackedRunner's field card uses four comfortable 830px lines of 32px type.
+const pilgrimMeasure = document.createElement("canvas").getContext("2d");
+function smallPages(text) {
+  const pages = [],
+    lines = [];
+  let line = "";
+  pilgrimMeasure.font = "32px Georgia, serif";
+  for (const word of text.split(/\s+/)) {
+    const next = line ? line + " " + word : word;
+    if (line && pilgrimMeasure.measureText(next).width > 818) {
+      lines.push(line);
+      line = word;
+      if (lines.length === 4) {
+        pages.push(lines.join(" "));
+        lines.length = 0;
+      }
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  if (lines.length) pages.push(lines.join(" "));
+  return pages;
+}
+function pilgrimSpeak(title, text) {
+  pilgrimReplies = vr.session ? smallPages(text) : [text];
+  pilgrimReplyTitle = title;
+  speak(title, pilgrimReplies.shift());
+}
+function advancePilgrimSpeech() {
+  if (pilgrimReplies.length) speak(pilgrimReplyTitle, pilgrimReplies.shift());
+  else endDialogue();
+}
+function pilgrimTarget() {
+  return pilgrimSet.target(
+    vr.session ? vr.head : camera.position,
+    vr.session ? vr.direction : camera.getWorldDirection(forward),
+  );
+}
+async function enterPilgrimChamber(from = null) {
+  busy = true;
+  keys.clear();
+  $("veil").style.opacity = 1;
+  const r = pilgrim.room;
+  await loadingFrame();
+  if (pilgrimSet.art !== r.art) {
+    await pilgrimSet.load(r.art);
+    if (group) {
+      dispose(group, pilgrimSet.material);
+      tree.clear();
+    }
+    group = pilgrimSet.group;
+    tree = pilgrimSet.tree;
+    scene.add(group);
+    renderer.renderLists.dispose();
+  }
+  pilgrimSet.signs(pilgrim);
+  await Promise.all([pilgrimSet.prints(pilgrim), pilgrimSet.resident(pilgrim)]);
+  pilgrimSet.furniture(pilgrim);
+  pilgrimSet.notice(pilgrim);
+  pilgrimFocus = "";
+  nodes = { Spawn: { position: pilgrimSpawn(from, pilgrim, tree) } };
+  const outdoors = r.kind === "field";
+  const skyColor = {
+    coast: 0xa8c8c1,
+    wood: 0x98b9a0,
+    glass: 0xbdae91,
+    snow: 0x8795b1,
+  }[pilgrim.volume.region];
+  const extent = outdoors
+    ? pilgrim.volume.field.span
+    : r.kind === "vault"
+      ? r.span
+      : 30;
+  camera.far = Math.max(115, extent * 3);
+  camera.updateProjectionMatrix();
+  sky.visible = false;
+  scene.background = outdoors ? new T.Color(skyColor) : null;
+  scene.fog = outdoors
+    ? new T.Fog(skyColor, extent * 0.95, extent * 3.25)
+    : null;
+  resetFeet();
+  if (outdoors || r.kind === "vault") {
+    const pos = nodes.Spawn.position;
+    yaw = Math.atan2(pos.x, pos.z);
+    updateCamera();
+  } else if (from !== null) {
+    yaw = [Math.PI, Math.PI / 2, 0, -Math.PI / 2][from];
+    updateCamera();
+  }
+  $("location").textContent = r.name;
+  $("chapter").textContent =
+    pilgrim.volume.title +
+    " · " +
+    (pilgrim.progress.dungeon + 1) +
+    "/" +
+    pilgrim.book.dungeons.length;
+  $("journal").hidden = false;
+  $("hud").dataset.pilgrimage = "";
+  $("speech").hidden = true;
+  $("prompt").hidden = true;
+  $("clock").hidden = true;
+  if (started) {
+    playMusic();
+    if (outdoors) say(pilgrim.volume.field.title, pilgrim.page(), 10);
+    if (
+      r.kind === "vault" &&
+      pilgrim.progress.visited.filter(
+        (i) => pilgrim.volume.rooms[i].kind === "vault",
+      ).length === 1
+    )
+      say(pilgrim.volume.vault.name, pilgrim.volume.vault.brief, 10);
+  }
+  busy = false;
+  save();
+  $("veil").style.opacity = 0;
+  frameReport?.endTravel(vr.session, pilgrim.volume.id, performance.now());
+}
+async function usePilgrim() {
+  if (dialogueShade.visible) {
+    advancePilgrimSpeech();
+    return;
+  }
+  const t = pilgrimTarget();
+  if (!t) return;
+  const before = pilgrim.progress,
+    previousSeals = before.seals,
+    previousRound = before.round,
+    previousMark = before.surveyStep,
+    previousPhases = before.phases,
+    previousItems = before.items;
+  const previousVolume = pilgrim.progress.dungeon;
+  const r = pilgrim.activate(t.type, t.index);
+  if (!r) return;
+  if ((r.complete || pilgrim.progress.dungeon !== previousVolume) && actLetter(previousVolume)) {
+    r.text += " Tavi slipped a letter into your relic album.";
+  }
+  if (t.type === "site") {
+    const feet = vr.session ? vr.body.start : capsule.start;
+    pilgrim.progress.camp = [
+      feet.x,
+      feet.y - (vr.session ? 0.23 : 0.26),
+      feet.z,
+    ];
+  }
+  save();
+  if (r.travel && !pilgrim.progress.excursion && !pilgrim.due(state().room)) {
+    pilgrim.progress.active = false;
+    save();
+    if (await room())
+      pilgrimSpeak(
+        r.title,
+        r.text + " The path back to " + locationName() + " is open.",
+      );
+  } else if (r.travel) {
+    frameReport?.beginTravel(vr.session, performance.now());
+    await enterPilgrimChamber(r.from);
+    if (r.text) pilgrimSpeak(r.title, r.text);
+  } else if (r.complete) {
+    if (await room()) pilgrimSpeak(r.title, r.text);
+  } else if (r.turn) {
+    tone(1);
+    pilgrimSet.notice(pilgrim);
+    pilgrimSet.updatePrint(pilgrim);
+    if (r.text) say(r.title, r.text, 3);
+    else $("speech").hidden = true;
+  } else {
+    if (r.chime) tone(2);
+    if (
+      previousSeals !== before.seals ||
+      previousRound !== before.round ||
+      previousMark !== before.surveyStep ||
+      previousPhases !== before.phases ||
+      previousItems !== before.items
+    )
+      pilgrimSet.signs(pilgrim);
+    pilgrimSet.notice(pilgrim);
+    pilgrimSet.updatePrint(pilgrim);
+    pilgrimSpeak(r.title, r.text);
+  }
+}
+// Treat the completed Bellmarket return as a visit outside the normal act gates.
+function optionalVisitLabel() {
+  const p = pilgrim.progress;
+  if (
+    !state().ending ||
+    state().room !== 0 ||
+    visiting ||
+    walking ||
+    houses.active ||
+    passage.active ||
+    works.active ||
+    p.done
+  )
+    return "";
+  if (p.excursion) return "Return to Bellmarket";
+  return p.visited.length > 1 || p.dungeon
+    ? "Resume the Watershed"
+    : "Visit the Watershed";
+}
+function optionalVisitText() {
+  return optionalVisitLabel() + " · B/Y in this book. " +
+    (earnedRelics(pilgrim) ? "Click a stick for the relic album." : "Trigger turns the page.");
+}
+async function visitWatershed() {
+  if (!book || busy || album || !optionalVisitLabel()) return;
+  const p = pilgrim.progress;
+  toggleBook(false);
+  if (p.excursion && pilgrim.room.kind === "field") {
+    const feet = vr.session ? vr.body.start : capsule.start;
+    p.camp = [feet.x, feet.y - (vr.session ? 0.23 : 0.26), feet.z];
+  }
+  p.excursion = !p.excursion;
+  p.active = p.excursion;
+  save();
+  if (await room())
+    say(
+      p.excursion ? pilgrim.volume.title : "Bellmarket",
+      p.excursion
+        ? "You can return to Bellmarket from your journal. " + pilgrim.page()
+        : "Your place in the Watershed is saved.",
+      9,
+    );
+}
+function pilgrimBook() {
+  const canvas = $("survey");
+  canvas.hidden = false;
+  canvas.closest("article").classList.add("survey-open");
+  drawPilgrimMap(canvas, pilgrim, vr.session ? vr.head : camera.position);
+  vr.surveyChanged();
+  $("booktitle").textContent = pilgrim.volume.title + " · " + playTime();
+  $("objective").textContent =
+    pilgrim.room.name +
+    " · " +
+    pilgrim.count +
+    "/" +
+    pilgrim.volume.wings.length +
+    " seals";
+  const pages = pilgrim.notes();
+  const milestone = Math.min(state().room * 8, pilgrim.book.dungeons.length);
+  if (pilgrim.progress.excursion)
+    pages.splice(
+      1,
+      0,
+      "You may return to Bellmarket from this book. Your progress is saved.",
+    );
+  else
+    pages.splice(
+      1,
+      0,
+      "After volume " +
+        milestone +
+        ", return to " +
+        graph.titles[state().room] +
+        ". Current volume: " +
+        (pilgrim.progress.dungeon + 1) +
+        " of " +
+        pilgrim.book.dungeons.length +
+        ".",
+    );
+  const r = pilgrim.room;
+  if (r.kind === "machine" || r.kind === "workshop") {
+    pages.splice(1, 0, pilgrim.mechanism().rule + " " + pilgrim.page());
+  } else if (r.kind === "proof") pages.splice(1, 0, pilgrim.wing.question);
+  const visible = new Set(pilgrim.progress.visited);
+  for (const i of pilgrim.progress.visited)
+    for (const link of pilgrim.volume.rooms[i].links)
+      if (link >= 0) visible.add(link);
+  const entries = Array.from(visible)
+    .sort((a, b) => a - b)
+    .map((i) => i + 1 + ". " + pilgrim.volume.rooms[i].name);
+  for (let i = 0; i < entries.length; i += 4)
+    pages.push(entries.slice(i, i + 4).join(" · "));
+  const list = $("leaves");
+  list.replaceChildren();
+  for (const page of pages) {
+    const li = document.createElement("li");
+    li.textContent = page;
+    list.append(li);
+  }
+  journalPage = 0;
+  journalText = ["Chamber map", ...pages.flatMap((p) => smallPages(p))];
+  if (pilgrim.progress.excursion) journalText.unshift(optionalVisitText());
+  else if (earnedRelics(pilgrim)) journalText.unshift("Click a stick for the relic album. Trigger turns the page to your map.");
+}
+function pilgrimFrame(time, delta) {
+  if (!started) return;
+  if (book) {
+    if (vr.session) {
+      if (journalText[journalPage] === "Chamber map") vr.showSurvey($("survey"));
+      else
+        vr.caption(
+          "Field book · " + (journalPage + 1) + "/" + journalText.length,
+          journalText[journalPage],
+        );
+    }
+    return;
+  }
+  if (!dialogueShade.visible && !vr.session) {
+    const sub = Math.max(1, Math.ceil(delta / 0.016));
+    for (let i = 0; i < sub; i++) move(delta / sub);
+  }
+  if (time > speechEnd) $("speech").hidden = true;
+  if (dialogueShade.visible) {
+    $("prompt").hidden = true;
+    if (vr.session) vr.caption($("act").textContent, $("words").textContent);
+    return;
+  }
+  const t = pilgrimTarget(),
+    r = pilgrim.room;
+  pilgrimFocus = t ? t.type + ":" + t.index : "";
+  const hint = t ? (t.type === "door" ? t.text : t.label) : pilgrim.page();
+  let text = t ? "E / trigger · " + hint : hint;
+  if (!t && r.kind === "field") {
+    const f = vr.session ? vr.direction : camera.getWorldDirection(forward);
+    const compass = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][
+      (8 + Math.round(Math.atan2(f.x, -f.z) / (Math.PI / 4))) % 8
+    ];
+    text =
+      compass +
+      " · " +
+      pilgrim.progress.surveyStep +
+      "/" +
+      pilgrim.volume.field.route.length +
+      " survey marks";
+  }
+  $("prompt").toggleAttribute("data-compass", !t && r.kind === "field");
+  if ($("prompt").textContent !== text) $("prompt").textContent = text;
+  $("prompt").hidden = !text;
+  if (vr.session)
+    vr.caption(
+      t?.type === "door" ? t.label : r.name,
+      !$("speech").hidden ? $("words").textContent : text,
+    );
+}
+
 let houseNotice=null, houseTarget=null, houseReturn=null, handoffSpawn=null, streetTree=null;
 function refreshHouseTarget(){
   if(!started || busy || book || dialogueShade.visible || (vr.session && vr.guard.visible))return null;
@@ -342,6 +719,7 @@ function exitHouse(){
 function arrival() {
   if(houses.active)return houseSpawn;
   if(handoffSpawn)return handoffSpawn;
+  if (pilgrim.progress.active)return nodes.Spawn?.position;
   if (walking || visiting) return nodes.Spawn.position;
   const camp = works.active && works.progress.camp;
   return (camp && camp.startsWith("Rest") && nodes[camp]?.position) || nodes.Spawn?.position;
@@ -372,7 +750,8 @@ const vr = new TrackedRunner(
   loadTrackedLimb,
   () => ({ tree, spawn: arrival(), radius: roomRadius() }),
   () => {
-    if (book) journalPage = (journalPage + 1) % journalText.length;
+    if (album) turnAlbum(1);
+    else if (book) journalPage = (journalPage + 1) % journalText.length;
     else interact(focus);
   },
   () => toggleBook(!book),
@@ -381,6 +760,9 @@ const vr = new TrackedRunner(
     if (!busy && !dialogueShade.visible && nodes.Spawn) resetFeet();
   },
   callGuide,
+  visitWatershed,
+  toggleAlbum,
+  () => turnAlbum(-1),
 );
 navigator.xr
   ?.isSessionSupported("immersive-vr")
@@ -410,7 +792,7 @@ dialogueShade.renderOrder=80;
 dialogueShade.visible=false;
 camera.add(dialogueShade);
 function endDialogue() {
-  dialogueShade.visible=false;
+  pilgrimReplies=[];dialogueShade.visible=false;
   $("speech").hidden=true;
   speechEnd=0;
   keys.clear();
@@ -451,7 +833,7 @@ function label(id) {
     A_WoodWalk: "Rowan Hollow school path",
   }[id];
 }
-function dispose(old) {
+function dispose(old, retainedMaterial = null) {
   const geos = new Set(),
     materials = new Set(),
     textures = new Set();
@@ -459,6 +841,7 @@ function dispose(old) {
     if (!o.isMesh) return;
     geos.add(o.geometry);
     for (const material of [].concat(o.material)) {
+      if(material===retainedMaterial)continue;
       materials.add(material);
       for (const value of Object.values(material)) if (value?.isTexture) textures.add(value);
     }
@@ -523,11 +906,12 @@ async function loadRoom() {
   if (group) {
     if (__TEST__) retired = [group, tree, sky.material.map, pilotReply, forestCall.audio, forestCall.context, musicTheme !== musicKey() ? music : null].filter(Boolean).map((value) => new WeakRef(value));
     dispose(group);
+    if(group===pilgrimSet.group)pilgrimSet.clear();
     group = null;
     tree.clear();
     tree = null;
     ring = null;
-    sky.material.map.dispose();
+    sky.material.map?.dispose();
     sky.material.map = null;
     renderer.renderLists.dispose();
     if (musicTheme !== musicKey()) dropMusic();
@@ -558,6 +942,20 @@ async function loadRoom() {
   focus = "";
   // Submit an opaque frame in the headset as well as the desktop canvas.
   await loadingFrame();
+  const ordinaryArrival = !walking && !visiting && !works.active && !passage.active;
+  const optionalReturn = s.ending && s.room === 0 && pilgrim.progress.excursion && !pilgrim.progress.done;
+  if (ordinaryArrival && (optionalReturn || (!s.ending && pilgrim.due(s.room)))) {
+    houses.clearBoards();
+    pilgrim.begin();
+    lastDistrict = locationKey();
+    roadPosition = null;
+    await enterPilgrimChamber();
+    return;
+  }
+  pilgrim.progress.active=false;
+  pilgrim.progress.excursion=false;
+  delete $("hud").dataset.pilgrimage;delete $("prompt").dataset.compass;
+  sky.visible=true;scene.background=null;
   const key = visiting || (walking ? "Highroad" : locationKey()),
     theme = visiting ? places.get(visiting).theme : walking ? "Bellmarket" : themeKey();
   const [model, collision, panorama, booklet] = await Promise.all([
@@ -875,19 +1273,29 @@ function sync() {
   for (let i = 0; i < 4; i++) if (nodes["Ray" + i]) nodes["Ray" + i].visible = i < s.beam;
 }
 function welcome() {
+  if(pilgrim.progress.active){
+    if(pilgrim.room.kind==="field")say(pilgrim.volume.field.title,pilgrim.page(),10);
+    else say(pilgrim.volume.keeper,pilgrim.room.kind==="entry"?pilgrim.volume.intro:pilgrim.room.name+" · Open the field book for your map and evidence.",10);
+    return;
+  }
   if (walking || visiting) return;
   const s = state();
   if (s.ending && !works.active)
     say(
       "Epilogue",
-      s.ending === 1
+      (s.ending === 1
         ? "The long watch is over. Tonight the whole market takes its turn at the bell."
-        : "At dawn the river sings with a human voice. Tavi has set two places for breakfast.",
+        : "At dawn the river sings with a human voice. Tavi has set two places for breakfast.") + (optionalVisitLabel() ? " Your journal holds the route to the Watershed." : ""),
       12,
     );
   else say(locationName(), objective(), 8);
 }
 async function interact(id, palm = -1) {
+  if(pilgrim.progress.active){
+    if(started && !busy && !book && palm<0 && (!vr.session || !vr.guard.visible))await usePilgrim();
+    return;
+  }
+  if(dialogueShade.visible && pilgrimReplies.length && palm<0){advancePilgrimSpeech();return;}
   if(started && !busy && !book && palm<0 && id!=="Toll" && (!vr.session || !vr.guard.visible)){
     if(houses.active){
       if(houses.reading){houses.reading=false;$("speech").hidden=true;return;}
@@ -1299,6 +1707,7 @@ function soundFork() {
   say(title,(nearest<13?"A strong reply ":nearest<32?"A soft reply ":"A distant reply ")+relativeBearings[sector]+". Ring again after moving.",6);
 }
 function callGuide() {
+  if(pilgrim.progress.active)return;
   if (walking || visiting) return;
   if (dialogueShade.visible) return;
   if (!started || book || busy || (vr.session && vr.guard.visible)) return;
@@ -1408,10 +1817,40 @@ function addBookPrint(key, caption, alt) {
   leaves.append(item);
   illustratedPages[leaves.children.length] = print;
 }
+function drawAlbumPage() {
+  const page = album[albumPage];
+  $("album-title").textContent = page.title;
+  $("album-text").textContent = page.text;
+  $("album-position").textContent = (albumPage + 1) + " / " + album.length;
+}
+function turnAlbum(direction) {
+  if (!album) return;
+  albumPage = (albumPage + direction + album.length) % album.length;
+  drawAlbumPage();
+}
+function toggleAlbum() {
+  if (!book || busy || !earnedRelics(pilgrim)) return;
+  if (album) {
+    album = null;
+  } else {
+    album = relicLeaves(pilgrim, vr.session ? smallPages : text => [text]);
+    albumPage = 0;
+    vr.releaseSheet();
+    drawAlbumPage();
+  }
+  $("album-reader").hidden = !album;
+  $("book").querySelector("article").classList.toggle("album-open", Boolean(album));
+  $("album-toggle").textContent = album ? "Back to witness book (R)" : "Relic album (R)";
+}
 function toggleBook(open) {
   if(houses.active)return;
   if (dialogueShade.visible) endDialogue();
   if (!started || busy || walking || visiting) return;
+  album = null;
+  $("album-reader").hidden = true;
+  $("book").querySelector("article").classList.remove("album-open");
+  $("album-toggle").hidden = !earnedRelics(pilgrim);
+  $("album-toggle").textContent = "Relic album (R)";
   book = open;
   if (book) { forestCall.stop(); observation = null; }
   keys.clear();
@@ -1423,11 +1862,21 @@ function toggleBook(open) {
     $("leaves").replaceChildren();
   } else {
     document.exitPointerLock?.();
+    const visit = optionalVisitLabel();
+    $("watershed").hidden = !visit;
+    $("watershed").textContent = visit ? visit+" (V)" : "";
     $("timings").hidden = !frameReport?.rooms.size;
+    if(pilgrim.progress.active){pilgrimBook();return;}
     drawSurvey();
     $("booktitle").textContent = locationName() + "   ·   " + playTime();
     $("objective").textContent = objective() + "   ·   " + state().seals + " of 3 vows";
     $("leaves").replaceChildren();
+    if(pilgrim.progress.dungeon || pilgrim.progress.done){
+      const entry=document.createElement("li"), count=pilgrim.progress.done?pilgrim.book.dungeons.length:pilgrim.progress.dungeon;
+      const next=pilgrim.book.dungeons[count];
+      entry.textContent="Pilgrimage · "+count+"/"+pilgrim.book.dungeons.length+" relics restored."+(next?" Next regional volume: "+next.title+".":" The four regional ledgers are reunited.");
+      $("leaves").append(entry);
+    }
     if (works.signals.pilotNo===3)
       addBookPrint("Tavi", data.works.pilotMail, "Ina’s charcoal portrait of Tavi, with a note from the night of the flood.");
     if (works.signals.glassProof===3)
@@ -1487,6 +1936,9 @@ function toggleBook(open) {
       $("objective").textContent + "   •   Trigger for next page. A/X to close.",
       ...Array.from($("leaves").children, (li) => li.textContent),
     ];
+    if (visit) journalText[0] = optionalVisitText();
+    else if (earnedRelics(pilgrim)) journalText[0] = "Click a stick for the relic album. " + journalText[0];
+    if (surveyImage && (visit || earnedRelics(pilgrim))) journalText.push("Survey map");
   }
 }
 $("start").onclick = () => {
@@ -1498,6 +1950,10 @@ $("start").onclick = () => {
   playMusic();
   welcome();
 };
+$("album-toggle").onclick = toggleAlbum;
+$("album-previous").onclick = () => turnAlbum(-1);
+$("album-next").onclick = () => turnAlbum(1);
+$("watershed").onclick = visitWatershed;
 $("journal").onclick = () => toggleBook(true);
 $("close").onclick = () => toggleBook(false);
 $("timings").onclick = () => {
@@ -1527,7 +1983,23 @@ addEventListener("keydown", (e) => {
     toggleBook(!book);
     return;
   }
-  if (dialogueShade.visible) { if (e.code==="KeyE" || e.code==="Escape") endDialogue(); return; }
+  if (dialogueShade.visible) {
+    if(e.code==="KeyE")advancePilgrimSpeech();
+    else if(e.code==="Escape"){pilgrimReplies=[];endDialogue();}
+    return;
+  }
+  if (book && e.code === "KeyR") {
+    toggleAlbum();
+    return;
+  }
+  if (album && ["KeyE", "ArrowRight", "KeyQ", "ArrowLeft"].includes(e.code)) {
+    turnAlbum(e.code === "KeyE" || e.code === "ArrowRight" ? 1 : -1);
+    return;
+  }
+  if (book && e.code === "KeyV") {
+    visitWatershed();
+    return;
+  }
   if (book || busy) return;
   keys.add(e.code);
   if (e.code === "KeyQ" && !houses.active) callGuide();
@@ -1593,17 +2065,17 @@ function adapt(interval) {
 function loop(time, frame) {
   updatePaintClock(time * .001);
   const interval = time - previous;
-  frameReport?.frame(vr.session, time, started && !busy && !book, visiting || (walking ? "Highroad" : locationKey()), renderer.info.memory);
+  frameReport?.frame(vr.session, time, started && !busy && !book, activePlace(), renderer.info.memory);
   if (
     started &&
     !busy &&
     !book &&
-    !state().ending &&
+    (!state().ending || pilgrim.progress.excursion) &&
     interval > 0 &&
     interval < 1000 &&
     (vr.session ? vr.session.visibilityState === "visible" : !document.hidden && document.hasFocus())
   ) {
-    const key = visiting || (walking ? "Highroad" : locationKey());
+    const key = activePlace();
     secondsByPlace[key] = (secondsByPlace[key] || 0) + interval / 1000;
   }
   if (previous && !busy && !book && !vr.session) adapt(time - previous);
@@ -1619,7 +2091,7 @@ function loop(time, frame) {
     return;
   }
   if (!group) return;
-  if (started && !document.hidden && !houses.active) {
+  if (started && !document.hidden && !houses.active && !pilgrim.progress.active) {
     minutes=(minutes+delta*1.5)%1440;
     lightInterval+=delta;
     if(lightInterval>=.25){daylight.apply(minutes);lightInterval=0;}
@@ -1630,8 +2102,23 @@ function loop(time, frame) {
     }
     marketAnimation?.update(delta,daylight.night.value,vr.session ? vr.head : camera.position,muted);
   }
-  if (vr.session) vr.update(frame, delta, book || dialogueShade.visible || houses.reading, dialogueShade.visible);
+  if (vr.session) {
+    vr.update(frame, delta, book || dialogueShade.visible || houses.reading, dialogueShade.visible);
+    // A book action can unload the room synchronously from inside the tracked
+    // input poll. Yield the frame before the old scene or new targets are used.
+    if (busy || !group) return;
+  }
+  if (album) {
+    if (vr.session) {
+      const leaf = album[albumPage];
+      vr.caption(leaf.title + "  " + (albumPage + 1) + "/" + album.length, leaf.text,
+        "Trigger · Next     Left grip · Previous     Stick · Witness book");
+    }
+    renderer.render(scene, camera);
+    return;
+  }
   if(handoffSpawn && !vr.pending)handoffSpawn=null;
+  if(pilgrim.progress.active){pilgrimFrame(time,delta);renderer.render(scene,camera);return;}
   if(houses.active){
     if(!vr.session && !houses.reading){const n=Math.max(1,Math.ceil(delta/.016));for(let i=0;i<n;i++)move(delta/n);}
     const at=houses.indoorTarget(vr.session?vr.head:camera.position,vr.session?vr.direction:camera.getWorldDirection(forward));
@@ -1797,7 +2284,7 @@ function loop(time, frame) {
         : focus
           ? label(focus)
           : "The keeper calls";
-    if (book && surveyImage && journalPage === 0) vr.showSurvey($("survey"));
+    if (book && surveyImage && journalPage === ((optionalVisitLabel() || earnedRelics(pilgrim)) ? journalText.length-1 : 0)) vr.showSurvey($("survey"));
     else if (book && illustratedPages[journalPage]) {
       const image = illustratedPages[journalPage];
       if (!image.hasAttribute("src")) image.src = assetURL("letters", image.dataset.illustration, "image/jpeg");
@@ -1812,6 +2299,7 @@ function loop(time, frame) {
 if (__TEST__)
   window.bellProbe = () => ({
     number,
+    pilgrimage:pilgrim.progress.active?{...pilgrim.progress,title:pilgrim.volume.title,kind:pilgrim.room.kind,aim:pilgrimFocus,targets:pilgrimSet.targets.concat(pilgrimSet.plates||[]).map(t=>({type:t.type,index:t.index,position:t.p.toArray(),label:t.label}))}:null,
     gpu: { ...renderer.info.memory, programs: renderer.info.programs.length },
     countryVisible: !!nodes.Surroundings?.visible,
     geometryLimit:(()=>{const geometries=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry)});return geometries.size})(),
@@ -1928,6 +2416,8 @@ if (__TEST__)
   window.bellTravel = async (index) => {
     if (busy) throw Error("Travel already in progress");
     lastDistrict=null; roadPosition=null; visiting=null; outing=false;
+    pilgrim.progress.active=false;
+  pilgrim.progress.excursion=false;
     const expansion = index - graph.rooms.length;
     const chamber = expansion - data.regions.length;
     const early = data.works.rooms[chamber]?.early, prologue = data.works.rooms[chamber]?.prologue, middle=data.works.rooms[chamber]?.middle;

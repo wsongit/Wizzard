@@ -12,7 +12,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 PLAY = HERE.parents[1] / "Play"
-ASSET_NAME = re.compile(r"assets/[A-Za-z0-9_-]+-([0-9a-f]{12})\.(?:ogg|jpg|png|json|glb\.gz|bvh\.gz)")
+ASSET_NAME = re.compile(r"assets/[A-Za-z0-9_-]+-([0-9a-f]{12})\.(?:ogg|jpg|png|json|(?:json|glb|bvh)\.gz)")
 
 
 def assets_in(value):

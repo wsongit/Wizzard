@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.wizzard.bellwake.webxr" android:versionCode="8" android:versionName="1.5-open-doors">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.wizzard.bellwake.webxr" android:versionCode="9" android:versionName="1.6-watershed">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="32"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>

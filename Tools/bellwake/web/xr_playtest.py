@@ -1069,4 +1069,5 @@ async def run():
         await b.close()
 
 
-asyncio.run(run())
+if __name__ == "__main__":
+    asyncio.run(run())

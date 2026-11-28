@@ -1,6 +1,7 @@
 """Play the instrumented offline bundle through ordinary keyboard and look events.
 Serve a --test build on loopback. The read-only probe exposes positions and counters.
-Usage: python playtest.py URL AUDIT_DIRECTORY RESULT_DIRECTORY [--timed | --resume] [--reload-chapters]
+Usage: python playtest.py URL AUDIT_DIRECTORY RESULT_DIRECTORY [--timed | --resume] [--reload-chapters] [--legacy-story]
+A fresh run plays every regional pilgrimage. --legacy-story isolates the original campaign.
 """
 
 import asyncio, json, math, sys, os, heapq, time
@@ -8,7 +9,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 from pilgrim_route import walk_wards, mercy_run, TRAILS
 from works_route import complete_works, complete_coast
-from route_checkpoint import RouteCheckpoint
+from route_checkpoint import RouteCheckpoint, write_json
 from wood_route import restore_wood, wood_walk_trip
 from quiet_route import morning_song
 from press_route import print_plates
@@ -150,9 +151,10 @@ async def run():
         parish_only = "--parish" in sys.argv
         lock_only="--swallow" in sys.argv
         wood_only="--wood" in sys.argv
+        legacy_story = "--legacy-story" in sys.argv
         reload_chapters = "--reload-chapters" in sys.argv
         timed = reload_chapters or "--timed" in sys.argv or "--resume" in sys.argv
-        if timed and set(sys.argv[4:]) - {"--timed", "--resume", "--compact", "--reload-chapters"}:
+        if timed and set(sys.argv[4:]) - {"--timed", "--resume", "--compact", "--reload-chapters", "--legacy-story"}:
             raise ValueError("Use a full fresh campaign for timed routes")
         checkpoint = RouteCheckpoint(out, "--resume" in sys.argv) if timed else None
         if checkpoint:
@@ -231,10 +233,17 @@ async def run():
                     "position": 0,
                     "logs": 3,
                 }
+            # These fixtures exercise isolated quests, some of which start after a regional gate.
+            saved["pilgrimage"] = {"done":True}
             await page.add_init_script(
                 "if(!sessionStorage.fixture){localStorage.setItem('wizzard.bellwake.desktop.v1',"
                 + json.dumps(json.dumps(saved))
                 + ");sessionStorage.fixture='1'}"
+            )
+        elif legacy_story:
+            await page.add_init_script(
+                "if(!localStorage.getItem('wizzard.bellwake.desktop.v1'))"
+                "localStorage.setItem('wizzard.bellwake.desktop.v1',JSON.stringify({number:0,pilgrimage:{done:true}}))"
             )
         await start()
         if checkpoint:
@@ -263,13 +272,44 @@ async def run():
                 }""")
                 await page.wait_for_function("!bellProbe().busy && !bellProbe().road",timeout=30000)
                 after=await page.evaluate("bellProbe()")
+            while after.get("pilgrimage"):
+                # A regional invitation is part of the fresh critical path. This uses the
+                # same ordinary walking / interaction driver as the timed single-volume test.
+                survey_tools = Path(__file__).resolve().parent.parent / "pilgrimage"
+                if str(survey_tools) not in sys.path: sys.path.insert(0,str(survey_tools))
+                from walk_volume import walk_from_entry
+                volume_index=after["pilgrimage"]["dungeon"]
+                volume = await page.evaluate("i=>BELLWAKE.pilgrimage.dungeons[i]", volume_index)
+                if checkpoint:
+                    # This is the actual save earned at this arch. The interrupted
+                    # original ward resumes after the eighth relic is returned.
+                    stage = ("RootChoir", "Reedwater", "CinderLens", "Keeper")[volume_index // 8]
+                    save = await page.evaluate("localStorage.getItem('wizzard.bellwake.desktop.v1')")
+                    assert save and json.loads(save)["pilgrimage"]["dungeon"] == volume_index
+                    write_json(checkpoint.path, dict(version=1, stage=stage, district=after["district"],
+                               pilgrimage=volume_index, save=save, elapsedSeconds=round(checkpoint.elapsed, 3)))
+                split = await walk_from_entry(page, volume, volume_index)
+                if checkpoint:
+                    write_json(out / f"earned-volume-{volume_index:02}.json", split)
+                print(f"Regional visit {volume_index+1}: {split}", flush=True)
+                after = await page.evaluate("bellProbe()")
             return after
+
+        if checkpoint and checkpoint.entry and "pilgrimage" in checkpoint.entry:
+            before = await page.evaluate("bellProbe()")
+            assert before["pilgrimage"]["dungeon"] == checkpoint.entry["pilgrimage"]
+            after = await finish_crossing(before)
+            checkpoint.entry["district"] = after["district"]
+            if after["dialogue"]:
+                await page.keyboard.press("e")
 
         async def act(id):
             if await page.evaluate("bellProbe().dialogue"):
                 await page.keyboard.press("e")
             p = await page.evaluate("bellProbe()")
             p = await finish_crossing(p)
+            if p["dialogue"]:
+                await page.keyboard.press("e")
             k = p["room"]
             g = json.loads((Path(navdir) / (p["district"] + ".json")).read_text())
             if p["passage"] and id.startswith("A_Key"):
@@ -554,13 +594,15 @@ async def run():
                 ...window.BELLWAKE.regions.map(r=>r.key),
                 ...window.BELLWAKE.works.rooms.map(r=>r.key).filter(key=>key!=="KettleYard")
             ]""")
+            if not legacy_story:
+                required.extend(await page.evaluate("window.BELLWAKE.pilgrimage.dungeons.map(volume=>volume.id)"))
             missing = set(required) - durations.keys()
             unexpected = durations.keys() - (set(required) | {"Highroad"})
             assert not missing and not unexpected, (missing, unexpected)
             (out / "known-route.json").write_text(
                 json.dumps(
                     {
-                        "method": "Fresh save, normal movement, keyboard interaction and chart hints. Includes all 27 dispatches, five leaves, the optional night roll, checkpoint reloads and a keeper retry.",
+                        "method": ("Legacy story fixture with the pilgrimage marked complete. " if legacy_story else "Fresh save including all four regional pilgrimages. ") + "Normal movement, keyboard interaction and chart hints. Includes all 27 dispatches, five leaves, the optional night roll, checkpoint reloads and a keeper retry.",
                         "firstEnding": final["ending"],
                         "elapsedSeconds": round(checkpoint.elapsed, 2),
                         "activeSeconds": round(sum(durations.values()), 2),

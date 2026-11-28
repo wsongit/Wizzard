@@ -1,12 +1,14 @@
 // Bake the collision hierarchy once during packaging, using the exported Blender geometry.
 import fs from "node:fs";
-import { Group, Vector3, Box3 } from "three";
+import path from "node:path";
+import { Group, Vector3, Box3, BufferGeometry, Float32BufferAttribute, Mesh } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Octree } from "three/examples/jsm/math/Octree.js";
+import { bakePilgrimCollision } from "./pilgrim_collision.js";
 globalThis.self = globalThis;
 const names = ["Terrain", "Rim", "Set", "C_Solids"];
 
-for (const file of process.argv.slice(2)) {
+async function gltfSolids(file) {
   const buf = fs.readFileSync(file), length = buf.readUInt32LE(12);
   const gltf = JSON.parse(buf.toString("utf8", 20, 20 + length));
   delete gltf.materials; delete gltf.images; delete gltf.textures;
@@ -21,7 +23,31 @@ for (const file of process.argv.slice(2)) {
   const solids = new Group();
   scene.updateMatrixWorld(true);
   for (const key of names) solids.attach(scene.getObjectByName(key));
+  return solids;
+}
 
+function chapterSolids(file) {
+  const { collision } = JSON.parse(fs.readFileSync(file, "utf8"));
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(collision.pos, 3));
+  geometry.setIndex(collision.indices);
+  return new Mesh(geometry, null);
+}
+
+const files = process.argv.slice(2);
+let outDir;
+if (files[0] === "--output-dir") {
+  files.shift();
+  outDir = files.shift();
+}
+for (const file of files) {
+  const name = path.basename(file, path.extname(file)) + ".bvh";
+  const output = path.join(outDir || path.dirname(file), name);
+  if (path.extname(file) === ".json") {
+    fs.writeFileSync(output, bakePilgrimCollision(chapterSolids(file)));
+    continue;
+  }
+  const solids = await gltfSolids(file);
   const out = [];
   class Baker extends Octree {
     build() {
@@ -49,5 +75,5 @@ for (const file of process.argv.slice(2)) {
     }
   }
   new Baker().fromGraphNode(solids);
-  fs.writeFileSync(file.replace(/\.glb$/, ".bvh"), new Uint8Array(Float32Array.from(out).buffer));
+  fs.writeFileSync(output, new Uint8Array(Float32Array.from(out).buffer));
 }
