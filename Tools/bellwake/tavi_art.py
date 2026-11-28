@@ -113,8 +113,9 @@ def paint_atlas():
         mats[ATLAS] = mat
 
 
-def make_tavi(x, y, z, height=1.84, heading=0):
-    paint_atlas()
+def make_tavi(x, y, z, height=1.84, heading=0, repaint=True):
+    if repaint:
+        paint_atlas()
     groups = ("Speaker", "SpeakerHead", "SpeakerArm")
     part = groups[0]
     transform = (

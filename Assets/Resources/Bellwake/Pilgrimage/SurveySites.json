@@ -1,0 +1,254 @@
+{
+  "coast": {
+    "span": 144,
+    "south": [
+      0,
+      4.316,
+      62
+    ],
+    "north": [
+      0,
+      4.1607,
+      -62
+    ],
+    "sites": [
+      {
+        "name": "Pilchard Rack",
+        "point": [
+          -32,
+          5.7333,
+          41.74
+        ]
+      },
+      {
+        "name": "Red Sail Ferry",
+        "point": [
+          32,
+          5.2427,
+          39.74
+        ]
+      },
+      {
+        "name": "Nine-Stake Weir",
+        "point": [
+          -48,
+          5.2254,
+          3.74
+        ]
+      },
+      {
+        "name": "White Beacon",
+        "point": [
+          48,
+          12.1595,
+          0.74
+        ]
+      },
+      {
+        "name": "Salt Crown",
+        "point": [
+          -30,
+          8.1604,
+          -40.26
+        ]
+      },
+      {
+        "name": "Split Shell Bell",
+        "point": [
+          30,
+          3.5465,
+          -41.26
+        ]
+      }
+    ]
+  },
+  "wood": {
+    "span": 144,
+    "south": [
+      0,
+      6.4539,
+      62
+    ],
+    "north": [
+      0,
+      7.5917,
+      -62
+    ],
+    "sites": [
+      {
+        "name": "Nettlemender’s Mill",
+        "point": [
+          -32,
+          8.8784,
+          41.74
+        ]
+      },
+      {
+        "name": "Split Alder",
+        "point": [
+          32,
+          6.0091,
+          39.74
+        ]
+      },
+      {
+        "name": "Hazel Kiln",
+        "point": [
+          -48,
+          9.6798,
+          3.74
+        ]
+      },
+      {
+        "name": "Old Kite Loft",
+        "point": [
+          48,
+          8.0578,
+          0.74
+        ]
+      },
+      {
+        "name": "Honeycomb Gate",
+        "point": [
+          -30,
+          6.9241,
+          -40.26
+        ]
+      },
+      {
+        "name": "Bone-White Fern",
+        "point": [
+          30,
+          11.6907,
+          -41.26
+        ]
+      }
+    ]
+  },
+  "glass": {
+    "span": 144,
+    "south": [
+      0,
+      6.39,
+      62
+    ],
+    "north": [
+      0,
+      6.5568,
+      -62
+    ],
+    "sites": [
+      {
+        "name": "Copper Mouth",
+        "point": [
+          -32,
+          5.0765,
+          41.74
+        ]
+      },
+      {
+        "name": "Green Spindle",
+        "point": [
+          32,
+          5.677,
+          39.74
+        ]
+      },
+      {
+        "name": "Lantern Bridge",
+        "point": [
+          -48,
+          8.4507,
+          3.74
+        ]
+      },
+      {
+        "name": "Six-Weight Crane",
+        "point": [
+          48,
+          6.7677,
+          0.74
+        ]
+      },
+      {
+        "name": "Rain Bottle",
+        "point": [
+          -30,
+          9.8614,
+          -40.26
+        ]
+      },
+      {
+        "name": "Black Sun Frame",
+        "point": [
+          30,
+          13.7625,
+          -41.26
+        ]
+      }
+    ]
+  },
+  "snow": {
+    "span": 144,
+    "south": [
+      0,
+      9.4847,
+      62
+    ],
+    "north": [
+      0,
+      12.2961,
+      -62
+    ],
+    "sites": [
+      {
+        "name": "Wool Post",
+        "point": [
+          -32,
+          6.6168,
+          41.74
+        ]
+      },
+      {
+        "name": "Kettle Shelter",
+        "point": [
+          32,
+          10.3642,
+          39.74
+        ]
+      },
+      {
+        "name": "Silver Stair",
+        "point": [
+          -48,
+          19.3758,
+          3.74
+        ]
+      },
+      {
+        "name": "Bent Transit",
+        "point": [
+          48,
+          9.9528,
+          0.74
+        ]
+      },
+      {
+        "name": "Paired Mirrors",
+        "point": [
+          -30,
+          14.1541,
+          -40.26
+        ]
+      },
+      {
+        "name": "Last Window",
+        "point": [
+          30,
+          13.3744,
+          -41.26
+        ]
+      }
+    ]
+  }
+}
