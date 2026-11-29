@@ -2,6 +2,8 @@
 
 An original, N64-inspired adventure for standalone Meta Quest and desktop. Tavi the bellmender wants to know what happened the night her sister rang the flood bell. In **The Watershed**, the search takes you from a harbour that lost a household to a mountain observatory still receiving replies. All 32 new investigations are woven into the main story. [Player’s guide](Documentation/Bellwake/watershed.md) · [Preview ten gameplay screenshots](Documentation/Bellwake/watershed-gameplay.jpg) · [Download the ten original JPEGs](Documentation/Bellwake/watershed-gameplay.zip) · [See the 32 modeled relics](Documentation/Bellwake/watershed-relics.jpg)
 
+**The bellfolk (2.2).** Play as a pine-marten courier in a red kerchief and split leather mitts. Meet the hare who keeps Ina’s ribbon, the otter who reads the lock gauges and the glassworker who tends the kiln. Select **Your bellrunner** on the browser title screen or in the witness book to turn the full character model. [See the cast in-game](Documentation/Bellwake/bellfolk.md)
+
 **Forest night update (2.1).** Follow the horn-glass lamps through Bellmarket, step into the bakery for a little firelight, then take the alder road under the moon. Clouds, wooded skylines and the music change as you cross the valley. [Gameplay gallery and test notes](Documentation/Bellwake/forest-night.md)
 
 **The Long Return** adds a working road to each of those investigations. Carry two households’ supplies in one pannier, trace a broken warning line, compare the witnesses’ accounts and choose how to make the repair. A wrong repair can be tested and corrected. Off the route, sixteen wayside registers preserve the small details the flood books missed. [The Long Return](Documentation/Bellwake/long-return.md) · [See ten gameplay screenshots](Documentation/Bellwake/long-return-gameplay.jpg) · [Download the screenshots](Documentation/Bellwake/long-return-gameplay.zip)
@@ -13,7 +15,7 @@ Tavi the bellmender needs your help finding the voice her sister gave to the vil
 
 </details>
 
-![Tavi in the opening market and the drawing Ina made for her](Documentation/Bellwake/tavi-and-ina.jpg)
+![The playable bellrunner and the people of Bellwake, photographed in the game](Documentation/Bellwake/bellfolk-gameplay.jpg)
 
 **Standalone Quest game.** Open this folder in Unity 2022.3.20f1 with Android Build Support and select **Wizzard → Build Quest APK**. Choose one of three save files and name your bellrunner. On a new file, Pip wakes you beneath the bellroot before you reach Bellmarket. Move by planting your palms against the floor and walls. A successful build writes `Wizzard-Bellwake-Quest.apk` to this folder. You can also run `Build-Quest.cmd` from Windows with the editor closed.
 

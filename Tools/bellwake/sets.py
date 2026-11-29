@@ -5,7 +5,6 @@ from finish_art import cottage, district, bake_ground
 
 ROOMS = ["Bellmarket", "RootChoir", "Reedwater", "CinderLens", "StillBelfry"]
 CHARS = ["WZ_VIL_N01", "WZ_FOR_N01", "WZ_SWA_N01", "WZ_LAV_N01", "WZ_HAU_N03"]
-CREATURE = ["WZ_VIL_N02", "WZ_FOR_N02", "WZ_SWA_N02", "WZ_LAV_N02", "WZ_HAU_N02"]
 STATIONS = [
     [],
     [(-7, 2), (1, 8), (8, 0)],
@@ -409,7 +408,11 @@ def actors(k):
     marker("A_Talk", x, y - 0.6, min(h * 0.79, 1.9))
     collision("Speaker footing", x, y, -0.1, 0.74, 0.7, min(h, 1.65))
     x, y = (9, -3) if k != 4 else (9, 5)
-    model(CREATURE[k], "Local familiar", x, y, 0, [0.8, 1.1, 0.7, 1.05, 0.8][k], -25, "Familiar")
+    if k:
+        from valley_familiars import familiar
+        familiar(k-1, x, y, 0)
+    else:
+        model("WZ_VIL_N02", "Local familiar", x, y, 0,.8,-25,"Familiar")
     origins["Familiar"] = (x, y, 0)
     x, y = [(-8, 9), (-8, 10), (-6, 12), (3, 11), (-9, 8)][k]
     plinth(x, y, ground(k, x, y), "Masonry")

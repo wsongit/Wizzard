@@ -947,7 +947,11 @@ namespace Wizzard
                     paint.EnableKeyword("BELLWAKE_KILN");
                     paint.SetFloat("_Glow", .76f);
                 }
-                if (entry.Key == "ResidentCloth") paint.EnableKeyword("BELLWAKE_PORTRAIT");
+                if (entry.Key == "ResidentCloth" || entry.Key == "TaviAtelier")
+                {
+                    paint.EnableKeyword("BELLWAKE_PORTRAIT");
+                    paint.SetFloat("_TaviPortrait", entry.Key == "TaviAtelier" ? 1f : 0f);
+                }
                 if (entry.Key == "RoadSorrel" || entry.Key == "BanksidePlants") paint.EnableKeyword("BELLWAKE_CUTOUT");
                 if (entry.Key == "SeaGlass" || entry.Key == "Amber") paint.SetFloat("_Glow", .88f);
                 paints.Add(entry.Key, paint);

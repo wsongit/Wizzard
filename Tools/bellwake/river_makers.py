@@ -86,40 +86,7 @@ def maker(x,y,z,smith):
         f.group='Speaker'
     face=1.63 if smith else 1.48
     f.joint('SpeakerHead',(0,0,face-.183))
-    rings('Neck',[(0,.008,face-.236,.079,.077),(0,0,face-.102,.096,.096)],3)
-    rings('Cheekbones and jaw',[(0,-.022,face-.168,.072,.075),(0,-.03,face-.136,.113,.118),
-          (.004,-.019,face-.064,.148,.137),(0,-.004,face+.022,.159,.143),
-          (0,.008,face+.089,.151,.134),(0,.014,face+.144,.117,.111),(0,.018,face+.168,.061,.060)],3,16)
-    for s in [-1,1]:
-        oval('Lobed ear',(s*.149,0,face-.026),(.039,.038,.055),3)
-        oval('Dark temple',(s*.135,.036,face+.028),(.043,.067,.089),6)
-        oval('Eye',(s*.062,-.133,face+.014),(.034,.014,.021),14)
-        oval('Iris',(s*.062-.002,-.146,face+.015),(.015,.005,.019),11)
-        oval('Eye light',(s*.062-.006,-.151,face+.022),(.0055,.0025,.005),14,8)
-        tube('Brow',(s*.027,-.143,face+.053),(s*.101,-.128,face+.044),.012,.011,6,7)
-    oval('Nose bridge',(.001,-.143,face-.034),(.031,.043,.051),12)
-    tube('Lower lip',(-.048,-.148,face-.090),(.047,-.149,face-.086),.007,.005,15)
-    if smith:
-        oval('Tied curls',(0,.082,face+.082),(.166,.116,.12),6)
-        for i in range(7):
-            a=i*math.tau/7
-            oval('Dark curl',(.104*math.cos(a),.10*math.sin(a)+.052,face+.145+.024*math.sin(2*a)),
-                 (.072,.067,.067),6 if i%3 else 7)
-        oval('High bun',(.039,.102,face+.205),(.093,.082,.092),6)
-        rings('Goggle strap',[(0,.018,face+.077,.161,.142),(0,.018,face+.103,.163,.142)],4)
-        for s in [-1,1]:
-            oval('Bronze lens frame',(s*.069,-.117,face+.101),(.064,.026,.045),10)
-            oval('Kiln glass',(s*.069,-.141,face+.101),(.051,.011,.032),13)
-        tube('Lens bridge',(-.018,-.14,face+.098),(.018,-.14,face+.097),.009,.009,10)
-        oval('Copper eardrop',(-.160,-.006,face-.082),(.019,.012,.033),10)
-    else:
-        rings('Lock keeper’s beard',[(0,-.025,face-.220,.039,.06),(.012,-.053,face-.188,.095,.085),
-              (0,-.032,face-.141,.134,.132),(0,-.022,face-.094,.14,.124)],6)
-        for s in [-1,1]:
-            oval('Whiskers',(s*.04,-.15,face-.073),(.052,.018,.020),6)
-        rings('Waxed sou’wester brim',[(0,.032,face+.051,.229,.222),(0,.019,face+.071,.237,.222),
-              (0,-.019,face+.099,.155,.145)],2,16)
-        rings('Storm crown',[(0,.01,face+.078,.163,.147),(-.012,.018,face+.128,.17,.149),
-              (-.031,.047,face+.188,.133,.118),(-.06,.062,face+.221,.060,.060)],2)
-        for s in [-1,1]:
-            tube('Hat braid',(s*.155,-.015,face+.064),(s*.121,-.092,face-.109),.005,.004,4,6)
+    from keeper_visages import head, place, workwear
+    kind = 2 if smith else 1
+    head(kind, place(x,y,z))
+    workwear(kind, place(x,y,z))

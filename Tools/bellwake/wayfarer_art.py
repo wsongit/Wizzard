@@ -60,51 +60,14 @@ def begin(name):
 def pivot(o,p):
     from mathutils import Matrix
     o.data.transform(Matrix.Translation(-Vector(p)));o.location=p
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import bellrunner,river_fauna,river_fauna_paint
 begin('Bellrunner')
-mesh('Pear-shaped coat',[(0,0,-.23,.11,.09),(0,0,-.15,.19,.145),(0,0,.01,.235,.16),(0,0,.125,.215,.13),(0,0,.19,.12,.09)],'Fur')
-oval('Bib',0,-.13,-.015,.145,.04,.14,'Skin')
-mesh('Woven collar',[(0,0,.105,.213,.146),(0,0,.135,.211,.141),(0,0,.177,.154,.12)],'SeaCloth')
-oval('Bell pin',.075,-.137,.119,.031,.012,.037,'Brass')
-for s,n in [(-1,'Left'),(1,'Right')]:
-    o=mesh(n+'Boot',[(s*.106,-.028,-.36,.053,.077),(s*.105,-.044,-.339,.072,.093),(s*.103,-.026,-.29,.061,.075),(s*.105,0,-.24,.041,.044),(s*.101,0,-.187,.048,.05)],'RoofSlate')
-    pivot(o,(s*.101,0,-.187))
+bellrunner.body(bellrunner.Tailor(group,paint('BellrunnerCloth')))
 begin('RunnerHead')
-oval('Crown',0,.012,.13,.153,.137,.143,'Fur')
-oval('Soft muzzle',0,-.094,.103,.098,.073,.07,'Skin')
-for s in [-1,1]:
-    oval('Ear',s*.14,.004,.16,.05,.034,.063,'Fur')
-    oval('Bright eye',s*.059,-.111,.164,.024,.017,.029,'RoofSlate')
-    oval('Catchlight',s*.059-.005,-.126,.174,.008,.005,.009,'Amber')
+bellrunner.head(bellrunner.Tailor(group,paint('BellrunnerCloth')))
 begin('LanternMoth')
-# A pointed forewing and a scalloped hindwing share a single hinged shell on each side.
-oval('Velvet head',0,-.077,.012,.049,.051,.045,'ElderBark')
-oval('Lantern thorax',0,-.008,.011,.063,.088,.052,'Brass')
-oval('Lantern abdomen',0,.086,-.008,.052,.085,.043,'MothLamp')
-for side,name in [(-1,'Left'),(1,'Right')]:
-    x=side
-    stem('Feeler base',(x*.018,-.096,.036),(x*.049,-.143,.081),.006,.004,'Brass')
-    stem('Bent feeler',(x*.049,-.143,.081),(x*.093,-.162,.092),.004,.002,'Brass')
-    oval('Moth eye',x*.035,-.106,.018,.012,.016,.015,'RoofSlate')
-    outline=[(.034,-.052,.016),(.12,-.093,.04),(.224,-.102,.059),(.301,-.073,.08),
-             (.268,-.021,.071),(.204,.031,.062),(.156,.055,.046),(.212,.065,.052),
-             (.22,.097,.063),(.181,.116,.049),(.15,.116,.045),(.125,.135,.036),
-             (.089,.113,.028),(.05,.064,.021)]
-    n=len(outline)
-    pts=[(x*u,v,w+dz) for dz in (-.009,.009) for u,v,w in outline]
-    # The lower and upper polygon share a thin band of faces. Give the thin edge its own UV area.
-    faces=[tuple(reversed(range(n))),tuple(range(n,2*n))]
-    faces.extend((i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n))
-    data=bpy.data.meshes.new(name+' scales');data.from_pydata(pts,[],faces);data.update()
-    wing=bpy.data.objects.new(name+'Wing',data);group.objects.link(wing);data.materials.append(paint('MothWing'))
-    uv=data.uv_layers.new()
-    for face in data.polygons:
-        for j,li in enumerate(face.loop_indices):
-            i=data.loops[li].vertex_index%n
-            u,v,w=outline[i]
-            uv.data[li].uv=((u-.028)/.284,(v+.109)/.25) if face.index<2 else [(0,.02),(.4,.02),(.4,.08),(0,.08)][j]
-    if side<0:
-        for face in data.polygons:face.flip()
-    pivot(wing,(x*.034,0,.013))
+river_fauna.moth(bellrunner.Tailor(group,paint('RiverFauna'),river_fauna_paint.TILES),paint('MothLamp'))
 begin('GroveBank')
 bank=mesh('Bellroot clearing',[(0,0,-1.3,12,10),(0,0,-.33,13,11),(0,0,-.07,5.3,4),(0,0,0,2.86,1.57)],'ChoirLoam',32)
 for v in bank.data.vertices:
@@ -220,20 +183,9 @@ oval('River droplet',0,0,.68,.031,.031,.047,'SeaGlass')
 for height in [.14,.18,.22,.26]:
     mesh('Twine collar',[(0,0,height,.032,.032),(0,0,height+.012,.033,.033)],'SeaCloth',8)
 begin('RillBeetle')
-pivot(oval('Shell',0,0,.244,.28,.36,.187,'KilnGlaze'),(0,0,.244))
-oval('Face',0,-.28,.19,.18,.16,.135,'BellMetal')
-for s in [-1,1]:
-    oval('Eye',s*.105,-.407,.219,.04,.03,.042,'Amber')
-    for j in range(3):
-        stem('Foot',(s*.17,(j-1)*.19,.19),(s*.31,(j-1)*.24,.012),.043,.026,'Wood')
+river_fauna.beetle(bellrunner.Tailor(group,paint('RiverFauna'),river_fauna_paint.TILES))
 begin('MireSkipper')
-oval('Speckled hide',0,.04,.166,.255,.32,.143,'MossRock')
-pivot(oval('Broad jaw',0,-.17,.19,.25,.21,.12,'Leaves'),(0,-.10,.19))
-for s in [-1,1]:
-    oval('Eye ridge',s*.13,-.18,.285,.075,.087,.088,'Leaves')
-    oval('Golden iris',s*.14,-.247,.3,.043,.025,.039,'Amber')
-    oval('Long haunch',s*.226,.155,.116,.103,.17,.106,'Moss')
-    stem('Webbed foot',(s*.22,.16,.064),(s*.36,-.08,.016),.052,.033,'Leaves')
+river_fauna.skipper(bellrunner.Tailor(group,paint('RiverFauna'),river_fauna_paint.TILES))
 begin('Waystall')
 for s in [-1,1]:
     for t in [-1,1]:stem('Oak post',(s*.81,t*.37,-.45),(s*.81,t*.37,1.86),.07,.061,'Wood')

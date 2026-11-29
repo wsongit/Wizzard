@@ -14,6 +14,7 @@ import { earnedRelics, relicLeaves, actLetter } from "./relic_album.js";
 import { PilgrimScene, pilgrimJson, pilgrimSpawn, drawPilgrimMap } from "./pilgrim_scene.js";
 import { HouseVisits, houseSpawn } from "./houses.js";
 import { TrackedRunner } from "./vr.js";
+import { Bellrunner } from "./bellrunner.js";
 import { loadCollision, separateBody } from "./collision.js";
 import { gunzipSync } from "three/examples/jsm/libs/fflate.module.js";
 import { Capsule } from "three/examples/jsm/math/Capsule.js";
@@ -317,10 +318,21 @@ async function loadPackedAsset(source) {
 async function loadModel(key) {
   return (await loader.parseAsync(await loadPackedAsset(data.models[key]), "")).scene;
 }
+// The avatar and the controller meshes are resident together and share one painted atlas.
+let runnerCloth;
 async function loadTrackedLimb(key) {
   const limb = await loadModel(key);
   limb.traverse(part => {
-    if (part.isMesh) preparePaint(part.material, part.material.name);
+    if (!part.isMesh) return;
+    const paint = part.material;
+    if (paint.name === "BellrunnerCloth" && runnerCloth && runnerCloth !== paint) {
+      part.material = runnerCloth;
+      paint.map?.dispose();
+      paint.dispose();
+    } else {
+      preparePaint(paint, paint.name);
+      if (paint.name === "BellrunnerCloth") runnerCloth = paint;
+    }
   });
   return limb;
 }
@@ -346,6 +358,37 @@ function bytes(encoded) {
   for (let i = 0; i < b.length; i++) array[i] = b.charCodeAt(i);
   return array.buffer;
 }
+const runner = new Bellrunner(scene, loadTrackedLimb);
+const runnerView = $("runner-view");
+let turningRunner = null;
+async function showRunner() {
+  if (vr.session || runnerView.open) return;
+  runnerView.showModal();
+  $("runner-status").textContent = runner.body ? "" : "Opening…";
+  try {
+    await runner.ready();
+    $("runner-status").textContent = "";
+  } catch {
+    $("runner-status").textContent = "The bellrunner could not load. Go back and try again.";
+  }
+}
+$("runner-title").onclick = $("runner-book").onclick = showRunner;
+$("runner-left").onclick = () => runner.turn(-Math.PI / 6);
+$("runner-right").onclick = () => runner.turn(Math.PI / 6);
+$("runner-close").onclick = () => runnerView.close();
+runnerView.onclose = () => { turningRunner = null; };
+runnerView.onpointerdown = event => {
+  if (event.target.closest("button") || !event.isPrimary) return;
+  turningRunner = event.clientX;
+  runnerView.setPointerCapture(event.pointerId);
+};
+runnerView.onpointermove = event => {
+  if (turningRunner === null || !event.isPrimary) return;
+  runner.turn((event.clientX - turningRunner) * .012);
+  turningRunner = event.clientX;
+};
+runnerView.onlostpointercapture = () => { turningRunner = null; };
+
 const houses = new HouseVisits(data,scene);
 const pilgrimSet = new PilgrimScene(data, loadPackedAsset);
 let pilgrimReplies = [],
@@ -1981,6 +2024,9 @@ function toggleBook(open) {
 $("start").onclick = () => {
   if (busy) return;
   started = true;
+  runner.ready().catch(() => {
+    say("Bellrunner", "Open Your bellrunner in the witness book to reload your model.", 6);
+  });
   resetFeet();
   $("cover").hidden = true;
   $("hud").hidden = false;
@@ -2014,6 +2060,14 @@ $("sound").onclick = () => {
 };
 $("sound").textContent = muted ? "Enable sound" : "Mute sound";
 addEventListener("keydown", (e) => {
+  if (runnerView.open) {
+    const direction = e.code === "ArrowLeft" ? -1 : e.code === "ArrowRight" ? 1 : 0;
+    if (direction) {
+      e.preventDefault();
+      runner.turn(direction * Math.PI / 12);
+    }
+    return;
+  }
   if (!started) return;
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
@@ -2100,7 +2154,27 @@ function adapt(interval) {
   slow = 0;
   fast = 0;
 }
+const runnerDirection = new T.Vector3();
+function renderWorld(delta) {
+  const xr = Boolean(vr.ready && vr.session);
+  const eye = xr ? vr.head : camera.position;
+  const direction = xr ? vr.direction : camera.getWorldDirection(runnerDirection);
+  const floor = xr ? vr.body.start.y - .23 : capsule.start.y - .26;
+  runner.follow(eye, direction, floor, started && !book && !dialogueShade.visible && !vr.guard.visible, xr, delta);
+  renderer.render(scene, camera);
+}
 function loop(time, frame) {
+  if (runnerView.open && !vr.session) {
+    previous = time;
+    runner.portrait(renderer, innerWidth / innerHeight);
+    // An in-flight room load can be waiting for a presentation frame.
+    if (resolveFrame) {
+      const ready = resolveFrame;
+      resolveFrame = null;
+      ready();
+    }
+    return;
+  }
   updatePaintClock(time * .001);
   const interval = time - previous;
   frameReport?.frame(vr.session, time, started && !busy && !book, activePlace(), renderer.info.memory);
@@ -2152,7 +2226,7 @@ function loop(time, frame) {
       vr.caption(leaf.title + "  " + (albumPage + 1) + "/" + album.length, leaf.text,
         "Trigger · Next     Left grip · Previous     Stick · Witness book");
     }
-    renderer.render(scene, camera);
+    renderWorld(delta);
     return;
   }
   if(handoffSpawn && !vr.pending)handoffSpawn=null;
@@ -2167,7 +2241,7 @@ function loop(time, frame) {
     }
     pilgrimFrame(time,delta);
     sky.position.copy(vr.session ? vr.head : camera.position);
-    renderer.render(scene,camera);
+    renderWorld(delta);
     return;
   }
   if(houses.active){
@@ -2176,7 +2250,7 @@ function loop(time, frame) {
     const d=houses.active,caption=houses.reading?d.lore:at==="exit"?"E / trigger · Go outside":at==="note"?"E / trigger · Read the record":"";
     $("prompt").textContent=houses.reading?"E / trigger · Close":caption;$("prompt").hidden=!caption;
     if(vr.session)vr.caption(houses.reading?d.objectName:d.name||"A private house",caption);
-    renderer.render(scene,camera);return;
+    renderWorld(delta);return;
   }
   if (walking || visiting) {
     if (visiting && grove.cells.length) grove.update(vr.session ? vr.head : camera.position);
@@ -2217,7 +2291,7 @@ function loop(time, frame) {
       }
     }
     sky.position.copy(vr.session ? vr.head : camera.position);
-    renderer.render(scene,camera);
+    renderWorld(delta);
     return;
   }
   if (grove.cells.length) grove.update(vr.session ? vr.head : camera.position);
@@ -2345,7 +2419,7 @@ function loop(time, frame) {
     else vr.caption(title, text);
   }
   sky.position.copy(vr.session ? vr.head : camera.position);
-  renderer.render(scene, camera);
+  renderWorld(delta);
 }
 if (__TEST__)
   window.bellProbe = () => ({

@@ -6,6 +6,7 @@ from atelier import geometry, load_paint
 
 from resident_designs import COSTUMES, CREW, FACES, face_patch
 from resident_paint import PIGMENTS
+from resident_cut import arm_pose, cut, trade_token
 
 
 class Carver:
@@ -61,7 +62,7 @@ class Carver:
                     )
         return geometry(
             self.name + " · " + name,
-            [self.transform @ Vector(v) for v in verts],
+            [self.transform @ Vector(arm_pose(self.name, name, cut(self.name, name, v))) for v in verts],
             faces,
             "ResidentCloth",
             self.group,
@@ -426,7 +427,11 @@ def make(name, foot, height, heading, groups):
         )
     headwear(c, dress.head)
     facial_hair(c, face.mark)
+    trade_token(c)
     c.transform = head_transform
+    if name == "Ina":
+        from ina_art import flood_watch
+        flood_watch(c)
     return tuple(transform @ Vector(neck)), tuple(
         transform @ Vector((left[0] + lean, left[1], left[2]))
     )

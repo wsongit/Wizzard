@@ -15,7 +15,7 @@ namespace Wizzard
         public bool floorAssist = true;
         Transform leftBoot, rightBoot;
         Quaternion leftRest, rightRest;
-        float stride;
+        float stride, walkingSwing;
         public bool MovementLocked { get; set; }
         public bool ConversationActive { get; set; }
         public LayerMask surfaces=1<<MeadowWorld.GroundLayer;
@@ -131,20 +131,26 @@ namespace Wizzard
                 hand.position=touching[i]?previous[i]:targets[i]+(transform.position-start);
                 if(!touching[i]) previous[i]=hand.position;
             }
-            float eyeHeight = head.position.y - transform.position.y;
-            float bodyScale = Mathf.Clamp(eyeHeight / 1.25f, .30f, 1f);
+            // The courier's boots are .36 m below the model origin; its standing
+            // eye line is .69 m from the soles. Scale the costume to the user's
+            // floor-space height independently of the hand contact spheres.
+            float eyeHeight = Mathf.Max(.12f, head.position.y - transform.position.y);
+            float bodyScale = Mathf.Min(2.2f, eyeHeight / .69f);
+            body.rotation=Quaternion.Euler(0,head.eulerAngles.y,0);
             body.localScale = Vector3.one * bodyScale;
-            body.position = head.position - Vector3.up * Mathf.Min(.49f, eyeHeight * .4f);
-            float speed = Vector3.ProjectOnPlane(transform.position-start,Vector3.up).magnitude / dt;
-            stride += dt * (2.8f + Mathf.Min(speed,5)*3);
-            float kick = Mathf.Sin(stride) * (4+Mathf.Min(speed,5)*4);
+            Vector3 feet = new Vector3(head.position.x,transform.position.y,head.position.z);
+            body.position = feet + (Vector3.up*.36f - body.forward*.065f)*bodyScale;
+            float step = Vector3.ProjectOnPlane(transform.position-start,Vector3.up).magnitude;
+            stride += step * 7f;
+            float swing = Mathf.Clamp01(.65f * step / dt) * 17f;
+            walkingSwing = Mathf.Lerp(walkingSwing,swing,1f-Mathf.Exp(-12f*dt));
+            float kick = Mathf.Sin(stride) * walkingSwing;
             if (leftBoot != null) leftBoot.localRotation = Quaternion.AngleAxis(kick,Vector3.right)*leftRest;
             if (rightBoot != null) rightBoot.localRotation = Quaternion.AngleAxis(-kick,Vector3.right)*rightRest;
-            body.rotation=Quaternion.Euler(0,head.eulerAngles.y,0);
             for(int i=0;i<2;i++)
             {
                 if (!tracked[i]) continue;
-                Vector3 shoulder=body.position+body.right*(i==0?-.18f:.18f)*bodyScale+Vector3.up*.18f;
+                Vector3 shoulder=body.position+(body.right*(i==0?-.174f:.174f)+Vector3.up*.107f)*bodyScale;
                 Vector3 palm=(i==0?leftHand:rightHand).position;
                 arms[i].position=(shoulder+palm)*.5f;
                 arms[i].up=shoulder-palm;

@@ -25,3 +25,8 @@ for file in files:
         if obj.type == "MESH":
             batches[obj["batch"]].append(obj)
     export(file.stem)
+
+# The assembled player uses the same wearable parts as the first-person rig.
+if not names or "BellrunnerPreview" in names or "Wayfarer" in names:
+    from bellrunner_preview import export_preview
+    export_preview()

@@ -1,23 +1,25 @@
 """Paint the residents' faces and bolts of cloth onto a single original 512 px sheet."""
 
-from pathlib import Path
-import numpy as np
-from PIL import Image, ImageDraw
 import math
 import random
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
 from resident_designs import COSTUMES, FACES, face_patch
+from resident_portraits import paint_features, paint_jerkin
 
 # Face placement is shared with the UV builder. Each portrait appears once.
 # skin, hair, jacket, edging, scarf, inner cloth
 DYES = (
-    ("c79170", "443830", "455d70", "91ab9e", "c67648", "ddd2ae"),
-    ("996744", "332d28", "587355", "abc18a", "d7a453", "d4c6a1"),
-    ("ce986e", "783d2c", "9d5339", "d9a964", "546e74", "e4cba2"),
-    ("926044", "473733", "4d7180", "8cb3bb", "ae6850", "cfc7ab"),
-    ("d7aa81", "685646", "695576", "b59aaa", "c79952", "d9d3b5"),
-    ("a97154", "302a2e", "8e6849", "c2a780", "6c9390", "f0d7aa"),
-    ("b88a6d", "9c9482", "536253", "97a681", "9b4640", "dfd3bb"),
-    ("d6a17a", "614237", "a16c3b", "e1c580", "596972", "e5dbc1"),
+    ("d7a27f", "392e36", "345a7d", "a5c8b6", "d88438", "eddebb"),
+    ("a87553", "302731", "32654f", "bfd29a", "d69441", "ddcfaa"),
+    ("dba47b", "70382e", "a14d35", "e4b563", "3c7678", "efdbac"),
+    ("ae795b", "3b2e39", "366676", "9bc8c5", "c57552", "dacfae"),
+    ("deb490", "654a3f", "634a73", "cab2bf", "dbaa5e", "e2d9b6"),
+    ("b98064", "342836", "925d42", "dbba8a", "609a99", "efdab6"),
+    ("c79775", "98978c", "465d56", "bbc298", "ad4846", "e2d6b6"),
+    ("dca782", "49343a", "94603e", "ebc77f", "456880", "eadfbf"),
 )
 PIGMENTS = (
     "skin",
@@ -136,90 +138,8 @@ def paint(path):
                     max(0, int(base[1] - 6 * blush)),
                     max(0, int(base[2] - 5 * blush)),
                 )
-        d = ImageDraw.Draw(face)
+        paint_features(face, name, visage, colors)
         tilt = visage.brow
-        for s in (-1, 1):
-
-            def line(points, col, width=1):
-                d.line([(32 + s * x, y) for x, y in points], fill=col, width=width)
-
-            def poly(points, col):
-                d.polygon([(32 + s * x, y) for x, y in points], fill=col)
-
-            # Inner eye sits lower than its far corner on the alert expression. Use a dark upper lid.
-            high = visage.lid
-            poly(
-                [
-                    (5, 29),
-                    (8, 25 + high),
-                    (13, 24 + tilt),
-                    (21, 27 + tilt),
-                    (17, 31 + high),
-                    (10, 32),
-                ],
-                shade(skin, -39),
-            )
-            poly(
-                [
-                    (6, 29),
-                    (10, 26 + high),
-                    (15, 25 + tilt),
-                    (20, 27 + tilt),
-                    (16, 30 + high),
-                    (10, 31),
-                ],
-                (235, 222, 193),
-            )
-            poly(
-                [(10, 26), (15, 26), (15, 30), (12, 31), (10, 29)],
-                (72, 72 + kind * 2, 54 + kind * 3),
-            )
-            line([(12, 26), (12, 30)], (49, 40, 36), 2)
-            line([(11, 26), (12, 26)], (234, 224, 188))
-            line(
-                [(5, 29), (9, 25 + high), (15, 24 + tilt), (21, 26 + tilt)],
-                shade(hair, -12),
-                2,
-            )
-            poly(
-                [
-                    (5, 22),
-                    (8, 19),
-                    (15, 17 + tilt),
-                    (22, 20 + tilt),
-                    (15, 20 + tilt),
-                    (8, 22),
-                ],
-                shade(hair, -6),
-            )
-            line([(17, 33 + high), (21, 32 + high)], shade(skin, -16))
-            if visage.mark in ("age", "jawbeard", "smile"):
-                line([(19, 35), (23, 34)], shade(skin, -18))
-                line([(18, 37), (21, 37)], shade(skin, -13))
-            if visage.mark == "freckles":
-                for x, y in ((13, 36), (17, 35), (21, 37), (15, 38)):
-                    d.point((32 + s * x, y), fill=shade(skin, -27))
-        d.line([(29, 40), (31, 41), (34, 40)], fill=shade(skin, -34))
-        mouth = [(24, 48), (29, 47), (33, 48), (38, 47), (40, 46 - kind % 2)]
-        d.line(mouth, fill=shade(skin, -56), width=1)
-        d.line([(29, 50), (32, 51), (36, 50)], fill=shade(skin, 14))
-        if visage.mark == "scar":
-            d.line([(41, 17), (40, 22), (43, 29), (45, 35)], fill=shade(skin, 16))
-        if visage.mark == "mole":
-            d.ellipse((44, 39, 45, 40), fill=shade(hair, -4))
-        if visage.mark == "soot":
-            for xx, yy in ((15, 36), (17, 36), (16, 37), (19, 35), (14, 37), (20, 36)):
-                d.point((xx, yy), fill=shade(skin, -23))
-        if visage.mark == "stubble":
-            for yy in range(46, 61, 2):
-                for xx in range(14 + (yy % 3), 49, 3):
-                    if abs(xx - 32) > 9 or yy > 51:
-                        d.point((xx + rng.randint(0, 1), yy), fill=shade(skin, -16))
-        if visage.mark == "age":
-            d.line([(13, 37), (17, 40), (19, 41)], fill=shade(skin, -17))
-            d.line([(23, 45), (20, 49), (20, 51)], fill=shade(skin, -20))
-            d.line([(43, 46), (45, 49)], fill=shade(skin, -19))
-            d.line([(23, 14), (31, 13), (41, 14)], fill=shade(skin, -10))
         sheet.paste(face, face_patch(name))
         eyelids(sheet, face, face_index, skin, hair, tilt)
     for kind in range(8):
@@ -271,6 +191,7 @@ def paint(path):
         middle = np.median(samples, axis=(0, 1))
         pigment = np.asarray(colors[2]) + (samples - middle) * 0.85
         pigment = np.uint8(np.clip(np.rint(pigment), 0, 255))
+        pigment = np.asarray(paint_jerkin(Image.fromarray(pigment), kind, colors))
         sheet.paste(
             Image.fromarray(np.pad(pigment, ((3, 3), (3, 3), (0, 0)), mode="edge")),
             ((kind % 4) * 64, 256 + (kind // 4) * 96),

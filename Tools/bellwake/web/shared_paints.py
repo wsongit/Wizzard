@@ -4,13 +4,22 @@ import json
 import struct
 
 SHARED_PAINTS = (
+    "Amber",
+    "BellMetal",
+    "BellrunnerCloth",
+    "Brass",
     "CabinetBindings",
     "CountryBeyond",
     "HardwareTrims",
     "HouseEdges",
+    "Joinery",
+    "KeeperVisages",
     "KilnFire",
+    "Masonry",
     "ResidentCloth",
     "ShopWindows",
+    "TaviAtelier",
+    "Wood",
     "YardGoods",
 )
 

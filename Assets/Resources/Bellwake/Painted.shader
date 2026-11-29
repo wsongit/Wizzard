@@ -1,5 +1,5 @@
 Shader "Wizzard/BellwakePaint" {
- Properties { _MainTex ("Paint",2D)="white"{} _GroundBrush ("Ground brushwork",2D)="gray"{} _GroundProfile ("Ground material",Float)=2 _Glow ("Inner light",Range(0,1))=0 _Window ("Lamplit glass",Range(0,1))=0 }
+ Properties { _MainTex ("Paint",2D)="white"{} _GroundBrush ("Ground brushwork",2D)="gray"{} _GroundProfile ("Ground material",Float)=2 _Glow ("Inner light",Range(0,1))=0 _Window ("Lamplit glass",Range(0,1))=0 [HideInInspector] _TaviPortrait ("Atelier portrait",Float)=0 }
  SubShader { Tags { "RenderType"="Opaque" } Cull Off
  Pass { Tags {"LightMode"="ForwardBase"} CGPROGRAM
  #pragma target 3.0
@@ -35,10 +35,12 @@ Shader "Wizzard/BellwakePaint" {
  #endif
  o.shade=.60+.15*n.y+.34*saturate(dot(n,normalize(_WorldSpaceLightPos0.xyz)));
  UNITY_TRANSFER_FOG(o,o.pos);return o;}
+ half _TaviPortrait;
  fixed4 frag(F i):SV_Target {UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
  float2 paintUV=i.uv;
  #if defined(BELLWAKE_PORTRAIT)
- float2 px=BellwakeEyes(float2(i.uv.x,1.0-i.uv.y)*512.0,_Time.y)/512.0;
+ float2 faceUV=float2(i.uv.x,1.0-i.uv.y);
+ float2 px=_TaviPortrait > .5 ? BellwakeTaviEyes(faceUV,_Time.y) : BellwakeEyes(faceUV*512.0,_Time.y)/512.0;
  paintUV=float2(px.x,1.0-px.y);
  #endif
  fixed4 c=BellwakeTile(_MainTex,paintUV,_MainTex_TexelSize,ddx(i.uv),ddy(i.uv));

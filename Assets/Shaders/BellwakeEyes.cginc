@@ -24,3 +24,17 @@ float2 BellwakeEyes(float2 pixel, float seconds)
     float start = column < 11.0 ? column * 23.0 : 320.0 + (column - 11.0) * 23.0;
     return float2(start + 1.0 + eyeX - 3.5, 449.0 + row * 16.0 + local.y - 23.0);
 }
+
+// Tavi's loupe and clothes share this 256-unit unwrap with her face. Only the
+// two eye windows change; the hidden nape holds the lowered and shut lids.
+float2 BellwakeTaviEyes(float2 uv, float seconds)
+{
+    float2 pixel = uv * 256.0;
+    float leftX = pixel.x < 128.0 ? pixel.x : 256.0 - pixel.x;
+    if (leftX < 86.0 || leftX >= 120.0 || pixel.y < 51.0 || pixel.y >= 71.0) return uv;
+    float shifted = seconds + 1.3;
+    float beat = shifted - 4.37 * floor(shifted / 4.37);
+    if (beat >= .21) return uv;
+    float frame = (beat >= .052 && beat < .152) ? 1.0 : 0.0;
+    return (float2(leftX - 84.0, pixel.y - 49.0) + float2(2.0 + 42.0*frame, 2.0)) / 256.0;
+}

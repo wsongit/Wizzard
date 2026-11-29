@@ -12,19 +12,19 @@ from atelier import RES, geometry, mats, origins
 ATLAS = "TaviAtelier"
 # Each four-column swatch occupies a 64 × 32 rectangle below the face.
 PIGMENTS = {
-    "hair": (70, 37, 33),
-    "fringe": (101, 53, 40),
-    "hairLight": (126, 69, 47),
+    "hair": (77, 41, 47),
+    "fringe": (131, 66, 50),
+    "hairLight": (168, 93, 60),
     "skin": (197, 132, 96),
-    "shirt": (84, 128, 128),
-    "shirtLight": (122, 157, 144),
-    "apron": (117, 64, 46),
-    "apronEdge": (152, 85, 52),
+    "shirt": (45, 123, 126),
+    "shirtLight": (177, 190, 158),
+    "apron": (125, 64, 51),
+    "apronEdge": (166, 94, 54),
     "pants": (65, 70, 82),
     "boots": (74, 55, 49),
     "welt": (105, 75, 54),
-    "brass": (203, 158, 79),
-    "kerchief": (173, 78, 59),
+    "brass": (223, 170, 84),
+    "kerchief": (206, 86, 57),
     "linen": (220, 196, 149),
     "iron": (78, 89, 91),
     "seam": (114, 87, 59),
@@ -63,28 +63,24 @@ def paint_atlas():
         def stroke(coords, ink, width=1):
             d.line(points(coords), fill=ink, width=width)
 
-        stroke([(94, 54), (101, 51), (110, 52), (115, 56)], (144, 87, 69), 2)
-        poly(
-            [(94, 62), (99, 58), (105, 57), (111, 58), (116, 63), (111, 65), (104, 67), (99, 65)],
-            (235, 216, 179),
-        )
-        poly([(92,63),(98,56),(105,54),(112,56),(118,62),(113,67),(104,69),(97,67)], (241,223,190))
-        cx = 149 if flip else 106
-        d.ellipse((cx - 5, 56, cx + 4, 68), fill=(56, 102, 91))
-        d.ellipse((cx - 2, 57, cx + 2, 66), fill=(54, 41, 35))
-        d.rectangle((cx - 2, 57, cx, 59), fill=(252, 233, 201))
-        stroke([(93, 60), (96, 62), (100, 58), (105, 57), (111, 58), (116, 62)], (71, 42, 36), 2)
-        stroke([(99, 66), (104, 67), (110, 66)], (168, 106, 85))
-        poly(
-            [(94, 51), (98, 47), (104, 46), (111, 48), (116, 51), (115, 53), (107, 50), (99, 49)],
-            (86, 49, 40),
-        )
-        for a, b in ((99, 72), (103, 74), (109, 73), (95, 75), (112, 71)):
-            stroke([(a, b), (a + 1, b)], (156, 96, 74))
-    d.line([(147, 47), (146, 51)], fill=(211, 151, 112), width=2)
-    d.line([(124, 81), (126, 82), (128, 81), (130, 82), (132, 81)], fill=(142, 85, 65), width=1)
-    d.line([(117, 94), (123, 94), (127, 93), (131, 94), (137, 92)], fill=(119, 65, 55), width=2)
-    d.line([(122, 97), (129, 98), (134, 96)], fill=(215, 151, 116), width=2)
+        # The planes of the cheek, stepped highlights and heavy upper lids stay
+        # legible at the cropped face's final resolution of roughly 34 pixels.
+        poly([(86,63),(98,68),(116,66),(112,74),(100,79),(89,75)], (204,132,99))
+        poly([(98,73),(110,69),(115,70),(109,74),(102,76)], (224,155,117))
+        poly([(88,62),(95,55),(104,51),(113,53),(119,61),(113,68),(101,70),(94,66)], (92,52,49))
+        poly([(92,62),(99,56),(106,54),(113,56),(117,61),(111,66),(102,68),(97,66)], (250,228,188))
+        poly([(101,55),(107,53),(112,56),(113,62),(109,67),(104,67),(100,63)], (35,64,64))
+        poly([(101,61),(105,62),(111,59),(110,65),(106,67),(103,65)], (73,159,137))
+        poly([(106,55),(110,55),(111,60),(108,64),(105,62)], (42,44,42))
+        poly([(102,56),(106,55),(106,58),(103,60),(101,59)], (255,242,199))
+        stroke([(88,59),(94,59),(100,54),(107,52),(113,54),(119,59)], (64,38,44), 3)
+        poly([(89,50),(91,45),(99,40),(108,42),(117,48),(116,51),(107,46),(99,45)], (92,49,44))
+        for a,b in ((95,73),(100,75),(106,72),(111,74)):
+            stroke([(a,b),(a+1,b+1)], (142,87,68), 2)
+    d.polygon([(124,62),(126,61),(129,75),(132,81),(126,79)], fill=(223,157,119))
+    d.line([(122,81),(126,83),(129,82),(133,81)], fill=(147,83,64), width=2)
+    d.polygon([(112,93),(119,94),(126,92),(131,93),(138,90),(136,94),(128,97),(119,97)], fill=(120,63,57))
+    d.line([(120,98),(127,99),(134,97)], fill=(236,163,129),width=2)
     for i, (key, color) in enumerate(PIGMENTS.items()):
         cy, cx = divmod(i, 4)
         grain = rng.normal(0, 2.3, (32, 64)) + 2 * np.sin(np.arange(64)[None, :] * 0.91)
@@ -93,6 +89,31 @@ def paint_atlas():
         tile = np.clip(np.array(color) + grain[..., None], 0, 255).astype("uint8")
         swatch = tinted(CLOTH[key], color, 11, (64,32)) if key in CLOTH else Image.fromarray(tile)
         im.paste(swatch, (cx * 64, 128 + cy * 32))
+    # A single 32-by-16 finished leather panel carries the copper piping, stitch
+    # and chime scallops. Both split apron halves have deliberate garment UVs.
+    ox, oy = 128, 160
+    def seam(points, color, width):
+        d.line([(ox+u,oy+v) for u,v in points], fill=color, width=width)
+    for y in (21,26):
+        seam([(4,y-1),(17,y+2),(29,y-2),(40,y+1),(57,y-2)], (94,51,47), 3)
+        seam([(4,y-2),(17,y),(29,y-4),(40,y-1),(57,y-3)], (223,159,85), 2)
+    for x in range(9, 58, 8):
+        seam([(x,5),(x+2,6)], (199,131,88), 2)
+    # Two lid drawings share the hidden nape of the face unwrap. Keep a
+    # two-source-pixel gutter so the three-point paint filter can cross the edge.
+    bare = Image.fromarray(np.uint8(np.clip(base, 0, 255)))
+    for frame in range(2):
+        lid = im.crop((84, 49, 122, 73))
+        lid.paste(bare.crop((86, 51, 120, 71)), (2, 2))
+        lay = ImageDraw.Draw(lid)
+        if frame == 0:
+            lay.polygon([(7,13),(14,11),(23,11),(32,13),(26,17),(17,18),(11,16)], fill=(237,208,168))
+            lay.polygon([(17,12),(24,11),(27,14),(24,17),(20,17)], fill=(52,94,85))
+            lay.line([(5,12),(12,11),(21,10),(29,11),(34,13)], fill=(70,41,41), width=3)
+        else:
+            lay.line([(5,12),(11,15),(20,16),(27,15),(33,13)], fill=(76,44,43), width=3)
+            lay.line([(13,18),(19,19),(25,18)], fill=(213,145,107), width=2)
+        im.paste(lid, (2 + 42*frame, 2))
     im.resize((128,128),Image.Resampling.LANCZOS).save(path, optimize=True)
     if ATLAS in mats:
         # init() may already have packed the preceding version of this atlas.
@@ -287,7 +308,12 @@ def make_tavi(x, y, z, height=1.84, heading=0, repaint=True):
                     a = (j - 1) * 6 + i
                     f = (a, a + 1, a + 7, a + 6)
                     fs.append(f if sign == 1 else f[::-1])
-        mesh("Oxhide apron panel", pts, fs, "apron")
+        apron_uv = []
+        for face in fs:
+            for i in face:
+                level, width = divmod(i, 6)
+                apron_uv.append(((132+width*11)/256, 1-(163+25*(1-level/5))/256))
+        mesh("Oxhide apron panel", pts, fs, "apron", apron_uv)
     for sign in (-1, 1):
         tube(
             "Apron suspender",
@@ -312,6 +338,25 @@ def make_tavi(x, y, z, height=1.84, heading=0, repaint=True):
         "apronEdge",
     )
     tube("Pocket piping", (-0.11, -0.18, 0.929), (0.114, -0.18, 0.929), 0.006, 0.006, "linen")
+    # The tool roll and bell-shouldered capelet give the maker a distinct front,
+    # profile and three-quarter silhouette, even with her head turned.
+    for sign in (-1, 1):
+        part = groups[2] if sign == -1 else groups[0]
+        shoulder = sign * .198
+        rings("Reinforced sailcloth shoulder", [
+            (1.185,.108,.106,shoulder,0),
+            (1.21,.109,.103,shoulder,0),
+            (1.295,.077,.089,sign*.178,.009),
+            (1.323,.040,.055,sign*.148,.010)
+        ], "shirt", 8)
+        rings("Ochre shoulder piping", [
+            (1.185,.109,.107,shoulder,0),
+            (1.202,.110,.106,shoulder,0)
+        ], "brass", 8)
+    part = groups[0]
+    for cy in (.024,.092):
+        tube("Rolled awl pocket",(.212,cy,.718),(.214,cy,.883),.030,.036,"welt",6)
+        tube("Beech awl handle",(.214,cy,.86),(.219,cy,.952),.013,.016,"linen",6)
     # Tavi wears her old apprentice badge. Its flared bell outline is cut from brass.
     badge = [
         (-0.048, 1.124),
@@ -472,5 +517,39 @@ def make_tavi(x, y, z, height=1.84, heading=0, repaint=True):
             "brass",
             6,
         )
+    rings("Folded waxed headband", [
+        (1.723,.189,.175,0,.013),(1.755,.193,.178,0,.013),
+        (1.781,.181,.168,0,.015)
+    ], "shirt", 14)
+    rings("Waxed cap crown", [
+        (1.763,.185,.171,0,.014),(1.81,.168,.148,-.018,.029),
+        (1.849,.113,.106,-.046,.045),(1.86,.054,.063,-.069,.046)
+    ], "shirt", 12)
+    # One pivoted magnifier on Tavi's brow, with a real rim, recessed lens
+    # and off-centre reflection. Its angled face catches the market lantern.
+    center = Vector((.064,-.150,1.767))
+    side = Vector((.95,.28,.14)).normalized()
+    top = Vector((-.13,-.05,1)).normalized()
+    normal = side.cross(top).normalized()
+    def lens_ring(radius, depth):
+        return [tuple(center + side*(radius*math.cos(a*math.tau/10)) +
+                      top*(radius*math.sin(a*math.tau/10)) + normal*depth) for a in range(10)]
+    pts = lens_ring(.067,0) + lens_ring(.063,.022) + lens_ring(.048,.024) + lens_ring(.048,0)
+    mesh("Riveted listening lens", pts,
+         [(j,(j+1)%10,(j+1)%10+10,j+10) for j in range(10)] +
+         [(j+10,(j+1)%10+10,(j+1)%10+20,j+20) for j in range(10)] +
+         [(j+20,(j+1)%10+20,(j+1)%10+30,j+30) for j in range(10)] +
+         [(j+30,(j+1)%10+30,(j+1)%10,j) for j in range(10)], "brass")
+    mesh("Verdigris listening glass", lens_ring(.049,.018), [tuple(range(10))], "shirt")
+    def fleck(name, coords, pigment):
+        mesh(name, [tuple(center+side*u+top*v+normal*.022) for u,v in coords],
+             [tuple(range(len(coords)))], pigment)
+    fleck("Lens glint", [(-.034,.003),(-.008,.033),(.015,.026),(-.023,-.009)], "linen")
+    # Two locks fly out from the knot and fold back into the nape.
+    for offset in (0,.052):
+        mesh("Curled temple ribbon", [
+            (-.12,.058,1.738+offset),(-.164,.043,1.75+offset),
+            (-.229,.064,1.69+offset),(-.264,.041,1.641+offset),
+            (-.185,.09,1.681+offset)],[(0,1,2),(0,2,4),(4,2,3)], "kerchief")
     for group, pivot in zip(groups, [(0, 0, 0), (0, 0, 1.395), (-0.207, 0, 1.244)]):
         origins[group] = tuple(transform @ Vector(pivot))

@@ -121,7 +121,7 @@ data = dict(
     },
     models={
         key: render_model(key)
-        for key in rooms + ["LeftPalm", "RightPalm", "RunnerArm"]
+        for key in rooms + ["LeftPalm", "RightPalm", "RunnerArm", "BellrunnerPreview"]
     },
     sounds={
         p.stem: asset(p)

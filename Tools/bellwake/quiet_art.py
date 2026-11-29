@@ -182,68 +182,8 @@ def keeper(x, y):
         0,
         group,
     )
-    for side in (-1, 1):
-        enamel(
-            "White mask lobe",
-            [
-                (side * 0.035, -0.44, 3.36),
-                (side * 0.26, -0.42, 3.51),
-                (side * 0.50, -0.28, 3.41),
-                (side * 0.42, -0.33, 3.12),
-                (side * 0.17, -0.39, 2.91),
-                (0, -0.46, 2.81),
-            ],
-            0.10,
-            7,
-            group,
-        )
-        ring = [
-            (side * 0.075, -0.534, 3.25),
-            (side * 0.22, -0.536, 3.37),
-            (side * 0.408, -0.445, 3.33),
-            (side * 0.34, -0.491, 3.19),
-            (side * 0.21, -0.546, 3.11),
-        ]
-        enamel("Copper orbital rim", ring, 0.023, 5, group)
-        cx, cy, cz = side * 0.242, -0.568, 3.238
-        enamel(
-            "Obsidian eye",
-            [(cx + (px - cx) * 0.78, py - 0.030, cz + (pz - cz) * 0.73) for px, py, pz in ring],
-            0.02,
-            8,
-            group,
-        )
-        enamel(
-            "Amber iris",
-            [
-                (cx - 0.035, cy - 0.012, cz),
-                (cx, cy - 0.016, cz + 0.060),
-                (cx + 0.035, cy - 0.015, cz),
-                (cx, cy - 0.015, cz - 0.058),
-            ],
-            0.012,
-            15,
-            group,
-        )
-        enamel(
-            "Swept ear vane",
-            [
-                (side * 0.33, -0.14, 3.44),
-                (side * 0.65, 0.08, 3.75),
-                (side * 0.54, 0.12, 3.38),
-                (side * 0.43, 0.08, 3.28),
-            ],
-            0.055,
-            2,
-            group,
-        )
-    enamel(
-        "Clapper beak",
-        [(0, -0.49, 3.25), (0.115, -0.51, 3.15), (0, -0.62, 2.90), (-0.115, -0.51, 3.15)],
-        0.20,
-        6,
-        group,
-    )
+    from keeper_visages import head, place
+    head(3, place(x, y, 0), group)
     enamel(
         "Escapement frame",
         [(0, -0.46, 2.23), (0.205, -0.46, 2.00), (0, -0.44, 1.73), (-0.205, -0.46, 2.00)],

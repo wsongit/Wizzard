@@ -114,7 +114,8 @@ namespace Wizzard.Editor
             // Close-ups still use the three-texel filter in the world shader.
             bool blendMips = districtGround || assetPath.EndsWith("/GroundBrush.png") ||
                 assetPath.EndsWith("/HouseEdges.png") || assetPath.EndsWith("/RimeFir.png") ||
-                assetPath.EndsWith("/ResidentCloth.png") || assetPath.EndsWith("/YardGoods.png");
+                assetPath.EndsWith("/ResidentCloth.png") || assetPath.EndsWith("/YardGoods.png") ||
+                assetPath.EndsWith("/BellrunnerCloth.png") || assetPath.EndsWith("/RiverFauna.png");
             tile.filterMode = blendMips ? FilterMode.Trilinear : FilterMode.Bilinear;
             tile.anisoLevel = 2;
             tile.textureCompression = TextureImporterCompression.Uncompressed;

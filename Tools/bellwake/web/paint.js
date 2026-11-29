@@ -62,12 +62,20 @@ export function updatePaintClock(seconds) {
   paintSeconds.value = seconds;
 }
 
-function applyResidentFilter(shader) {
+function applyFaceFilter(shader, coordinates) {
   applyPaintFilter(shader);
   shader.uniforms.residentSeconds = paintSeconds;
   shader.fragmentShader = shader.fragmentShader
     .replace("void main() {", "uniform float residentSeconds;\n" + residentEyes.replaceAll("float2","vec2") + "\nvoid main() {")
-    .replace("bellwakePaint(map, vMapUv)", "bellwakePaintGradient(map, BellwakeEyes(vMapUv * 512.0, residentSeconds) / 512.0, dFdx(vMapUv), dFdy(vMapUv))");
+    .replace("bellwakePaint(map, vMapUv)", `bellwakePaintGradient(map, ${coordinates}, dFdx(vMapUv), dFdy(vMapUv))`);
+}
+
+function applyResidentFilter(shader) {
+  applyFaceFilter(shader, "BellwakeEyes(vMapUv * 512.0, residentSeconds) / 512.0");
+}
+
+function applyTaviFilter(shader) {
+  applyFaceFilter(shader, "BellwakeTaviEyes(vMapUv, residentSeconds)");
 }
 
 function applyKilnFilter(shader) {
@@ -103,6 +111,7 @@ export function preparePaint(material, name) {
   material.onBeforeCompile = name === "WindowDark" || name === "WindowLight" ? applyWindowFilter : applyPaintFilter;
   if (name === "ShopWindows") material.onBeforeCompile = applyShopFilter;
   if (name === "KilnFire") material.onBeforeCompile = applyKilnFilter;
+  if (name === "TaviAtelier") material.onBeforeCompile = applyTaviFilter;
   if (name === "ResidentCloth") material.onBeforeCompile = applyResidentFilter;
   if (name === "BanksidePlants" || name === "RoadSorrel") material.alphaTest = .45;
   material.map.magFilter = LinearFilter;
