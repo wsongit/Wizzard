@@ -109,7 +109,7 @@ internal sealed class PilgrimSurvey
     public Texture2D Field(PilgrimDungeon site, PilgrimCheckpoint save, Vector3 feet)
     {
         Paper();
-        var field = site.field;
+        var field = site.rooms[save.room].road ? site.relief : site.field;
         float minX = field.south[0], maxX = minX, minZ = field.south[2], maxZ = minZ;
         void Include(float[] p)
         {
@@ -127,7 +127,7 @@ internal sealed class PilgrimSurvey
                            Mathf.RoundToInt(Height / 2f - (z - (minZ + maxZ) / 2) * scale));
         Vector2Int Pin(float[] p) => XY(p[0], p[2]);
         var previous = Pin(field.south);
-        for (int i = 0; i < save.surveyStep; i++)
+        for (int i = 0; field.route != null && i < save.surveyStep; i++)
         {
             var next = Pin(field.sites[field.route[i]].point);
             int length = Mathf.Max(Mathf.Abs(next.x - previous.x), Mathf.Abs(next.y - previous.y), 1);
@@ -141,6 +141,11 @@ internal sealed class PilgrimSurvey
         for (int i = 0; i < field.sites.Length; i++)
         {
             var point = Pin(field.sites[i].point);
+            if (!string.IsNullOrEmpty(field.sites[i].record))
+            {
+                Fill(point.x - 2, point.y - 3, 5, 7, (save.waysides & save.WaysideBit(i)) != 0 ? gold : faint);
+                continue;
+            }
             Fill(point.x - 5, point.y - 7, 11, 15, deep);
             for (int j = 0; j < 15; j++)
                 if (Digits[i][j] == '1')

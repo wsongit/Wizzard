@@ -7,6 +7,7 @@ import re
 
 import east
 import west
+from relief import commission
 from boards import trial
 from surveys import SURVEYS
 from vaults import build_vault
@@ -197,10 +198,31 @@ def extend_vault(dungeon, number, layouts):
     dungeon["vault"] = vault
 
 
+def open_return_road(d, number, geography):
+    rooms = d["rooms"]
+    entry, field = rooms[:2]
+    direction = next(i for i, link in enumerate(field["links"]) if link > 0)
+    back = (direction + 2) % 4
+    next_room = field["links"][direction]
+    index = len(rooms)
+    district = commission(number, d["region"], geography)
+    d["relief"] = district
+    road = dict(name=district["title"], kind="field", road=True, southLink=1,
+                art=d["region"]+"Return", wing=-1, links=[-1]*4, locks=[0]*4,
+                x=field["x"], z=field["z"])
+    for room in (entry, field):
+        room["x"] += DIR[back][0]
+        room["z"] += DIR[back][1]
+    road["links"][direction], road["links"][back] = next_room, 1
+    rooms[next_room]["links"][back] = field["links"][direction] = index
+    rooms.append(road)
+
+
 def compile_journey():
     result = []
     vault_sites = json.loads((OUT.parent / "Art/VaultSites.json").read_text())
     sites = json.loads((OUT.parent / "SurveySites.json").read_text())
+    roads = json.loads((OUT.parent / "ReturnSites.json").read_text())
     for number, source in enumerate([*west.DUNGEONS, *east.DUNGEONS]):
         d = {
             **source,
@@ -235,6 +257,7 @@ def compile_journey():
         d["trial"] = trial(d["region"], number, random.Random(54117 + number))
         d["rooms"] = room_plan(d, rng)
         extend_vault(d, number, vault_sites)
+        open_return_road(d, number, roads[d["region"]])
         result.append(d)
     return dict(version=1, dungeons=result)
 

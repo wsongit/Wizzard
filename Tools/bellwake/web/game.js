@@ -83,7 +83,7 @@ let works = new Underworks(
 const pilgrim = new PilgrimJourney(data.pilgrimage, savedPilgrimage);
 const roomRadius = () => {
   if (pilgrim.progress.active) {
-    if (pilgrim.room.kind === "field") return pilgrim.volume.field.span / 2;
+    if (pilgrim.room.kind === "field") return pilgrim.field.span / 2;
     return (pilgrim.room.span || 22) / 2;
   }
   if (visiting) return places.get(visiting).halfSpan || 20;
@@ -323,7 +323,22 @@ async function loadTrackedLimb(key) {
   });
   return limb;
 }
+// Five printable characters carry four bytes. Decode only the active room's blobs.
+const base85 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;:=>?@^_" + String.fromCharCode(96) + "{|}~";
+const base85Digits = new Uint8Array(128);
+for (let i = 0; i < 85; i++) base85Digits[base85.charCodeAt(i)] = i;
 function bytes(encoded) {
+  if (encoded.startsWith("~85:")) {
+    const raw = new Uint8Array(Math.floor((encoded.length - 4) * 4 / 5));
+    for (let i = 4, out = 0; i < encoded.length; i += 5, out += 4) {
+      let n = 0;
+      for (let j = 0; j < 5; j++)
+        n = n * 85 + (i + j < encoded.length ? base85Digits[encoded.charCodeAt(i+j)] : 84);
+      for (let j = 0; j < 4 && out + j < raw.length; j++)
+        raw[out + j] = n >>> ((3 - j) * 8);
+    }
+    return raw.buffer;
+  }
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(encoded).buffer;
   let b = atob(encoded),
     array = new Uint8Array(b.length);
@@ -411,17 +426,32 @@ async function enterPilgrimChamber(from = null) {
     snow: 0x8795b1,
   }[pilgrim.volume.region];
   const extent = outdoors
-    ? pilgrim.volume.field.span
+    ? pilgrim.field.span
     : r.kind === "vault"
       ? r.span
       : 30;
   camera.far = Math.max(115, extent * 3);
   camera.updateProjectionMatrix();
-  sky.visible = false;
+  sky.visible = !!r.road;
   scene.background = outdoors ? new T.Color(skyColor) : null;
   scene.fog = outdoors
     ? new T.Fog(skyColor, extent * 0.95, extent * 3.25)
     : null;
+  daylight.release();
+  sky.material.map?.dispose();
+  sky.material.map = null;
+  if (r.road) {
+    const theme = { coast: "Saltwake", wood: "RootChoir", glass: "SaffronKilns", snow: "RimePost" }[pilgrim.volume.region];
+    const panorama = await new T.TextureLoader().loadAsync(assetURL("skies", theme, "image/jpeg"));
+    panorama.colorSpace = T.SRGBColorSpace;
+    sky.material.map = panorama;
+    sky.scale.setScalar(camera.far / 115);
+    scene.fog.near = extent * .45;
+    scene.fog.far = extent * 1.6;
+    daylight.bind(theme, scene.fog, [], minutes);
+  }
+  sky.material.needsUpdate = true;
+  pilgrimSet.material.color.setRGB(1,1,1);
   resetFeet();
   if (outdoors || r.kind === "vault") {
     const pos = nodes.Spawn.position;
@@ -445,7 +475,7 @@ async function enterPilgrimChamber(from = null) {
   $("clock").hidden = true;
   if (started) {
     playMusic();
-    if (outdoors) say(pilgrim.volume.field.title, pilgrim.page(), 10);
+    if (outdoors) say(pilgrim.field.title, pilgrim.page(), 10);
     if (
       r.kind === "vault" &&
       pilgrim.progress.visited.filter(
@@ -510,6 +540,7 @@ async function usePilgrim() {
   } else {
     if (r.chime) tone(2);
     if (
+      (pilgrim.room.road && r.chime) ||
       previousSeals !== before.seals ||
       previousRound !== before.round ||
       previousMark !== before.surveyStep ||
@@ -662,10 +693,9 @@ function pilgrimFrame(time, delta) {
     text =
       compass +
       " · " +
-      pilgrim.progress.surveyStep +
+      (r.road ? pilgrim.progress.job : pilgrim.progress.surveyStep) +
       "/" +
-      pilgrim.volume.field.route.length +
-      " survey marks";
+      (r.road ? pilgrim.field.jobs.length + " commissions" : pilgrim.field.route.length + " survey marks");
   }
   $("prompt").toggleAttribute("data-compass", !t && r.kind === "field");
   if ($("prompt").textContent !== text) $("prompt").textContent = text;
@@ -1277,7 +1307,7 @@ function sync() {
 }
 function welcome() {
   if(pilgrim.progress.active){
-    if(pilgrim.room.kind==="field")say(pilgrim.volume.field.title,pilgrim.page(),10);
+    if(pilgrim.room.kind==="field")say(pilgrim.field.title,pilgrim.page(),10);
     else say(pilgrim.volume.keeper,pilgrim.room.kind==="entry"?pilgrim.volume.intro:pilgrim.room.name+" · Open the field book for your map and evidence.",10);
     return;
   }
@@ -2121,7 +2151,22 @@ function loop(time, frame) {
     return;
   }
   if(handoffSpawn && !vr.pending)handoffSpawn=null;
-  if(pilgrim.progress.active){pilgrimFrame(time,delta);renderer.render(scene,camera);return;}
+  if (pilgrim.progress.active) {
+    if (started && pilgrim.room.road && !book && !document.hidden) {
+      minutes=(minutes+delta*1.5)%1440;
+      lightInterval+=delta;
+      if (lightInterval>=.25) {
+        daylight.apply(minutes);
+        const night=daylight.night.value;
+        pilgrimSet.material.color.setRGB(1-night*.55,1-night*.49,1-night*.30);
+        lightInterval=0;
+      }
+    }
+    pilgrimFrame(time,delta);
+    sky.position.copy(vr.session ? vr.head : camera.position);
+    renderer.render(scene,camera);
+    return;
+  }
   if(houses.active){
     if(!vr.session && !houses.reading){const n=Math.max(1,Math.ceil(delta/.016));for(let i=0;i<n;i++)move(delta/n);}
     const at=houses.indoorTarget(vr.session?vr.head:camera.position,vr.session?vr.direction:camera.getWorldDirection(forward));

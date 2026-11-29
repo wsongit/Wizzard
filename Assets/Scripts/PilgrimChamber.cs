@@ -37,10 +37,10 @@ internal sealed class PilgrimChamber : IDisposable
     readonly Dictionary<string, Mesh> shells = new Dictionary<string, Mesh>();
     readonly Dictionary<string, Mesh> solids = new Dictionary<string, Mesh>();
     readonly List<string> recentArt = new List<string>();
-    readonly TextMesh[] signs = new TextMesh[10];
+    readonly TextMesh[] signs = new TextMesh[14];
     readonly PilgrimPictures relic, board;
     readonly PilgrimSurvey survey = new PilgrimSurvey();
-    readonly Transform[] stations = new Transform[10];
+    readonly Transform[] stations = new Transform[14];
     readonly Color paper = new Color(.98f, .87f, .60f), closed = new Color(.88f, .62f, .52f),
                    ink = new Color(.61f, .88f, .77f);
     readonly GameObject chamber;
@@ -61,6 +61,7 @@ internal sealed class PilgrimChamber : IDisposable
     PilgrimRoom Room => Site.rooms[save.room];
     PilgrimWing Wing => Site.wings[Room.wing];
     bool InVault => Room.kind == "vault";
+    PilgrimField Field => Room.road ? Site.relief : Site.field;
     bool InField => Room.kind == "field";
     bool IsWorkshop => Room.kind == "workshop";
     PilgrimMachine Mechanism => IsWorkshop ? Wing.followup : Wing.machine;
@@ -72,7 +73,9 @@ internal sealed class PilgrimChamber : IDisposable
                            : Site.region == "glass" ? "PilgrimGlass"
                            : Site.region == "snow"  ? "PilgrimStars"
                                                     : "PilgrimTide";
-    public float FarPlane => InField   ? Mathf.Max(270, Site.field.span * 2)
+    public string Panorama => !Room.road ? null : Site.region == "wood" ? "RootChoir" :
+        Site.region == "glass" ? "SaffronKilns" : Site.region == "snow" ? "RimePost" : "Saltwake";
+    public float FarPlane => InField   ? Mathf.Max(270, Field.span * 2)
                              : InVault ? Mathf.Max(90, Room.span * 2)
                                        : 48;
     public string Title => Room.name;
@@ -206,10 +209,10 @@ internal sealed class PilgrimChamber : IDisposable
         Quaternion facing = Quaternion.LookRotation(-direction);
         if (InField)
         {
-            var field = Site.field;
+            var field = Field;
             var south = Local(field.south);
             var north = Local(field.north);
-            bool fromSouth = save.entrance == 0 || Room.links[save.entrance - 1] == 0;
+            bool fromSouth = save.entrance == 0 || Room.links[save.entrance - 1] == Room.southLink;
             Vector3 towards = fromSouth ? north - south : south - north;
             towards.y = 0;
             towards.Normalize();
@@ -271,19 +274,19 @@ internal sealed class PilgrimChamber : IDisposable
         {
             Vector3 foot = Directions[i] * 9.25f;
             if (InField)
-                foot = Local(Room.links[i] == 0 ? Site.field.south : Site.field.north);
+                foot = Local(Room.links[i] == Room.southLink ? Field.south : Field.north);
             if (InVault && Room.links[i] >= 0)
                 foot = Local(Room.doorPoints[i].point);
             stations[i].localPosition = foot + Vector3.up * (InField || InVault ? 1.3f : 1.45f);
         }
         for (int i = 4; i < stations.Length; i++)
-            stations[i].localPosition = InField   ? Local(Site.field.sites[i - 4].point)
+            stations[i].localPosition = InField && i - 4 < Field.sites.Length ? Local(Field.sites[i - 4].point)
                                         : InVault ? Local(Room.station)
                                         : i < 7   ? Desks[i - 4]
                                                   : Vector3.zero;
     }
 
-    string SurveyClue() => save.SurveyDone(Site) ? "Your field notes are complete. Follow the north threshold."
+    string SurveyClue() => Room.road ? save.CommissionNote(Site) : save.SurveyDone(Site) ? "Your field notes are complete. Follow the north threshold."
                                                  : Site.field.clues[save.surveyStep];
 
     void ReleaseFixture()
@@ -353,7 +356,7 @@ internal sealed class PilgrimChamber : IDisposable
         case "vault":
             return Site.vault.brief + " " + Room.text;
         case "field":
-            return Site.field.brief + " " + SurveyClue();
+            return Field.brief + " " + SurveyClue();
         case "clue":
             return "Read the evidence at " + Wing.source + ". Your field book keeps a copy.";
         case "machine":
@@ -378,7 +381,7 @@ internal sealed class PilgrimChamber : IDisposable
             int next = Room.links[i];
             bool locked = save.Door(Site, Room, i) != PilgrimLock.Open;
             SetSign(i,
-                    next >= 0 ? (InField ? (next == 0 ? "South threshold" : "North threshold") : Compass[i]) + "\n" +
+                    next >= 0 ? (InField ? (next == Room.southLink ? "South threshold" : "North threshold") : Compass[i]) + "\n" +
                                     Site.rooms[next].name
                               : "",
                     locked ? closed : ink);
@@ -387,7 +390,11 @@ internal sealed class PilgrimChamber : IDisposable
         {
             if (InField)
             {
-                SetSign(i + 4, Site.field.sites[i].name, paper);
+                var place = i < Field.sites.Length ? Field.sites[i] : null;
+                string label = place?.name ?? "";
+                if (Room.road && place != null)
+                    label += string.IsNullOrEmpty(place.record) ? $"\nWorkshop · {save.job}/{Field.jobs.Length}" : "\nWayside register";
+                SetSign(i + 4, label, paper);
                 continue;
             }
             if (i >= 3)
@@ -443,7 +450,7 @@ internal sealed class PilgrimChamber : IDisposable
         // Field landmarks already carry their names on painted timber signs.
         // Keep the interaction object available for focus and its journal entry.
         var renderer = sign.GetComponent<Renderer>();
-        renderer.enabled = !(InField && i >= 4);
+        renderer.enabled = !(InField && !Room.road && i >= 4);
         sign.text = BellwakeDisplay.Wrap(text, 26);
         sign.color = color;
         sign.gameObject.SetActive(text.Length > 0);
@@ -487,6 +494,8 @@ internal sealed class PilgrimChamber : IDisposable
         {
         case PilgrimLock.Seals:
             return "Required seals · " + MissingSeals(Room.locks[direction]);
+        case PilgrimLock.Commission:
+            return save.CommissionNote(Site);
         case PilgrimLock.Survey:
             return SurveyClue();
         case PilgrimLock.Trial:
@@ -544,7 +553,7 @@ internal sealed class PilgrimChamber : IDisposable
             {
                 if (!signs[i].gameObject.activeSelf)
                     continue;
-                if (!InField || i < 4)
+                if (!InField || Room.road || i < 4)
                     display.Face(signs[i]);
                 Consider(i, stations[i].position);
                 if (i == 5 && Room.kind == "altar")
@@ -655,7 +664,7 @@ internal sealed class PilgrimChamber : IDisposable
                                        : Room.@switch >= 0 ? "E / trigger · Change " + Site.vault.switches[Room.@switch]
                                                            : "E / trigger · Read");
             else if (InField)
-                display.Say(Site.field.sites[target - 4].name, "E / trigger · Examine landmark");
+                display.Say(Field.sites[target - 4].name, "E / trigger · Examine landmark");
             else if (target >= signs.Length)
                 display.Say(Site.trial.rounds[save.trialRound].name,
                             Site.trial.rounds[save.trialRound].rule + "    ·    E / trigger to set plate");
@@ -710,7 +719,26 @@ internal sealed class PilgrimChamber : IDisposable
         if (InField)
         {
             int landmark = target - 4, step = save.surveyStep;
-            var site = Site.field.sites[landmark];
+            var site = Field.sites[landmark];
+            if (Room.road)
+            {
+                if (!string.IsNullOrEmpty(site.record))
+                {
+                    int bit = save.WaysideBit(landmark);
+                    if ((save.waysides & bit) == 0) Ring(2);
+                    save.waysides |= bit;
+                    MarkFieldCamp();
+                    write();
+                    Tell(site.name, site.record, 12f);
+                    return PilgrimStep.Stay;
+                }
+                if (save.WorkCommission(Site, landmark)) Ring(2);
+                MarkFieldCamp();
+                RefreshSigns();
+                write();
+                Tell(site.name, save.CommissionNote(Site), 12f);
+                return PilgrimStep.Stay;
+            }
             if (save.Record(Site, landmark))
             {
                 MarkFieldCamp();
@@ -831,8 +859,12 @@ internal sealed class PilgrimChamber : IDisposable
             if (InField)
             {
                 lines.Clear();
-                for (int i = 0; i < Site.field.sites.Length; i++)
-                    lines.Add((i + 1) + " · " + Site.field.sites[i].name);
+                for (int i = 0; i < Field.sites.Length; i++)
+                {
+                    var place = Field.sites[i];
+                    if (string.IsNullOrEmpty(place.record)) lines.Add((i + 1) + " · " + place.name);
+                    else if ((save.waysides & save.WaysideBit(i)) != 0) lines.Add(place.name + " · " + place.record);
+                }
                 body = string.Join("   ", lines) + "\n" + SurveyClue();
             }
             else

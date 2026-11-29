@@ -29,6 +29,8 @@ def asset(path, payload=None, *, compress=False):
         (out.parent / relative).parent.mkdir(exist_ok=True)
         (out.parent / relative).write_bytes(payload)
         return relative.as_posix()
+    if path.suffix in (".glb", ".bvh"):
+        return "~85:" + base64.b85encode(payload).replace(b"<", b":").decode("ascii")
     return base64.b64encode(payload).decode("ascii")
 
 

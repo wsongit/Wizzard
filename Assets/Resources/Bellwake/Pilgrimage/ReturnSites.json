@@ -1,0 +1,398 @@
+{
+  "coast": {
+    "span": 720,
+    "south": [
+      0,
+      21.406,
+      327
+    ],
+    "north": [
+      0,
+      29.195,
+      -327
+    ],
+    "sites": [
+      {
+        "name": "Net Loft",
+        "point": [
+          -228,
+          16.587,
+          204.3
+        ]
+      },
+      {
+        "name": "Copper Buoy",
+        "point": [
+          204,
+          36.311,
+          241.3
+        ]
+      },
+      {
+        "name": "Salt Oven",
+        "point": [
+          -280,
+          25.326,
+          8.3
+        ]
+      },
+      {
+        "name": "Tern Beacon",
+        "point": [
+          276,
+          16.741,
+          -24.7
+        ]
+      },
+      {
+        "name": "Slip Crane",
+        "point": [
+          -192,
+          40.437,
+          -238.7
+        ]
+      },
+      {
+        "name": "Ferry Steps",
+        "point": [
+          203,
+          28.368,
+          -225.7
+        ]
+      },
+      {
+        "name": "Keel on the Meadow",
+        "record": "The blue cut in this keel sits well above the wildflowers. The sea left this boat here. Nobody dragged it up.",
+        "point": [
+          -17,
+          40.223,
+          55.85
+        ]
+      },
+      {
+        "name": "Floodstaff",
+        "record": "The small notch below the red band reads 'Pip standing on Dad\u2019s shoulders'. Someone has since cut a taller one.",
+        "point": [
+          11,
+          29.393,
+          -102.15
+        ]
+      },
+      {
+        "name": "The Dry Sail",
+        "record": "In the hem, a sailmaker has stitched seven names in the shape of waves. The last name is stitched in a different hand.",
+        "point": [
+          -142,
+          29.977,
+          129.85
+        ]
+      },
+      {
+        "name": "The Waiting Lamps",
+        "record": "One lamp faces inland. When the harbour was dark, its keeper watched for families coming down from the fields.",
+        "point": [
+          120,
+          20.762,
+          -129.15
+        ]
+      }
+    ]
+  },
+  "wood": {
+    "span": 720,
+    "south": [
+      0,
+      40.273,
+      327
+    ],
+    "north": [
+      0,
+      27.258,
+      -327
+    ],
+    "sites": [
+      {
+        "name": "Beech Still",
+        "point": [
+          -192,
+          27.12,
+          242.3
+        ]
+      },
+      {
+        "name": "Spindle Mill",
+        "point": [
+          235,
+          17.067,
+          185.3
+        ]
+      },
+      {
+        "name": "Willow Weir",
+        "point": [
+          -265,
+          43.623,
+          -30.7
+        ]
+      },
+      {
+        "name": "Grafting Bench",
+        "point": [
+          281,
+          31.454,
+          32.3
+        ]
+      },
+      {
+        "name": "Bee Smoker",
+        "point": [
+          -224,
+          29.174,
+          -219.7
+        ]
+      },
+      {
+        "name": "Charcoal Clamp",
+        "point": [
+          168,
+          34.205,
+          -264.7
+        ]
+      },
+      {
+        "name": "The Barrow Stage",
+        "record": "The wheels still bear two shades of mud. The stage gave one performance on each bank and never charged either audience.",
+        "point": [
+          -17,
+          39.973,
+          55.85
+        ]
+      },
+      {
+        "name": "The Hollow Trunk",
+        "record": "Inside the dead tree, a living whip grows around a bent key. Above it someone scratched 'The forest keeps one too'.",
+        "point": [
+          11,
+          21.876,
+          -102.15
+        ]
+      },
+      {
+        "name": "The Moth Screens",
+        "record": "A torn square was mended with green wool. Mara left a fingertip-wide gap for the moth that always flew late.",
+        "point": [
+          -142,
+          33.715,
+          129.85
+        ]
+      },
+      {
+        "name": "Wheel Without Water",
+        "record": "The axle has a child's height marks cut into it. For one winter the mill stood still long enough to be a home.",
+        "point": [
+          120,
+          18.61,
+          -129.15
+        ]
+      }
+    ]
+  },
+  "glass": {
+    "span": 720,
+    "south": [
+      0,
+      39.826,
+      327
+    ],
+    "north": [
+      0,
+      32.797,
+      -327
+    ],
+    "sites": [
+      {
+        "name": "Annealing Arch",
+        "point": [
+          -208,
+          43.035,
+          208.3
+        ]
+      },
+      {
+        "name": "Prism Well",
+        "point": [
+          231,
+          22.842,
+          236.3
+        ]
+      },
+      {
+        "name": "Bellows House",
+        "point": [
+          -289,
+          37.254,
+          -52.7
+        ]
+      },
+      {
+        "name": "Ochre Yard",
+        "point": [
+          274,
+          40.23,
+          -8.7
+        ]
+      },
+      {
+        "name": "Copper Gantry",
+        "point": [
+          -165,
+          16.575,
+          -251.7
+        ]
+      },
+      {
+        "name": "Kiln Mouth",
+        "point": [
+          227,
+          31.369,
+          -208.7
+        ]
+      },
+      {
+        "name": "The Settling Jars",
+        "record": "Each jar holds a different layer from one bucket of floodwater. The top layer is clear enough to catch your reflection.",
+        "point": [
+          -17,
+          17.96,
+          55.85
+        ]
+      },
+      {
+        "name": "The Unstruck Bell",
+        "record": "The casting has no clapper. A maker's note reads 'The night crew deserves one thing that stays quiet'.",
+        "point": [
+          11,
+          29.846,
+          -102.15
+        ]
+      },
+      {
+        "name": "Orchard of Shards",
+        "record": "Against the light, the green shards carry faint thumbprints. Each belonged to a different lamp maker.",
+        "point": [
+          -142,
+          28.571,
+          129.85
+        ]
+      },
+      {
+        "name": "The Sun Table",
+        "record": "A brass line points to where the washhouse used to stand. A second, newer line points to its door today.",
+        "point": [
+          120,
+          38.668,
+          -129.15
+        ]
+      }
+    ]
+  },
+  "snow": {
+    "span": 720,
+    "south": [
+      0,
+      20.985,
+      327
+    ],
+    "north": [
+      0,
+      34.41,
+      -327
+    ],
+    "sites": [
+      {
+        "name": "Stove Shelter",
+        "point": [
+          -245,
+          37.038,
+          174.3
+        ]
+      },
+      {
+        "name": "Star Clock",
+        "point": [
+          172,
+          28.378,
+          245.3
+        ]
+      },
+      {
+        "name": "Blue Ice Well",
+        "point": [
+          -280,
+          18.418,
+          36.3
+        ]
+      },
+      {
+        "name": "Sledge Gantry",
+        "point": [
+          264,
+          26.17,
+          -47.7
+        ]
+      },
+      {
+        "name": "Rope Chair",
+        "point": [
+          -206,
+          30.033,
+          -248.7
+        ]
+      },
+      {
+        "name": "Dawn Lantern",
+        "point": [
+          210,
+          28.516,
+          -229.7
+        ]
+      },
+      {
+        "name": "The Empty Sledge",
+        "record": "Two front runners, three sets of bootprints on the footboard. The last passenger stood all the way home.",
+        "point": [
+          -17,
+          19.495,
+          55.85
+        ]
+      },
+      {
+        "name": "The Measuring Spire",
+        "record": "The highest winter mark is far above the writing. A watchkeeper had to stand on the snow itself to cut it.",
+        "point": [
+          11,
+          36.898,
+          -102.15
+        ]
+      },
+      {
+        "name": "The Mitten Line",
+        "record": "A red mitten hangs higher than all the rest. The note inside says 'When you reach this hook, take somebody smaller along'.",
+        "point": [
+          -142,
+          25.133,
+          129.85
+        ]
+      },
+      {
+        "name": "Window of Six Stars",
+        "record": "Five panes have a star cut into them. The sixth has a small round hole where you can look through and supply your own.",
+        "point": [
+          120,
+          39.648,
+          -129.15
+        ]
+      }
+    ]
+  }
+}

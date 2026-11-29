@@ -26,9 +26,9 @@ export function pilgrimSpawn(from, journey, tree) {
   if (field || vault) {
     const direction =
       from ?? (journey.progress.entry < 0 ? null : journey.progress.entry);
-    const f = field ? journey.volume.field : r;
+    const f = field ? journey.field : r;
     const chosen = field
-      ? r.links[direction] === 0 || direction == null
+      ? r.links[direction] === (r.southLink || 0) || direction == null
         ? f.south
         : f.north
       : r.doors[direction ?? r.links.findIndex((i) => i >= 0)];
@@ -203,14 +203,14 @@ export class PilgrimScene {
       this.board = null;
     }
     const targets = (this.targets = []),
-      field = journey.room.kind === "field" ? journey.volume.field : null,
+      field = journey.room.kind === "field" ? journey.field : null,
       vault = journey.room.kind === "vault";
     for (let i = 0; i < 4; i++) {
       const d = journey.door(i);
       if (d) {
         const p = field
           ? new T.Vector3(
-              ...(journey.room.links[i] === 0 ? field.south : field.north),
+              ...(journey.room.links[i] === (journey.room.southLink || 0) ? field.south : field.north),
             )
           : new T.Vector3(...(vault ? journey.room.doors[i] : gates[i]));
         if (field || vault) p.y += 1.3;
@@ -248,10 +248,10 @@ export class PilgrimScene {
     if (!targets.length) return;
     const canvas = document.createElement("canvas");
     canvas.width = 512;
-    canvas.height = 512;
+    canvas.height = targets.length > 8 ? 1024 : 512;
     const c = canvas.getContext("2d"),
       pieces = [];
-    for (const [i, t] of targets.filter((t) => t.type !== "site").entries()) {
+    for (const [i, t] of targets.filter((t) => journey.room.road || t.type !== "site").entries()) {
       const x = (i % 2) * 256,
         y = (i >> 1) * 128;
       c.fillStyle = "#31291f";
@@ -274,7 +274,7 @@ export class PilgrimScene {
           ? t.label.split(" · ")[0].toUpperCase() +
               (t.locked ? "  ·  SEALED" : "")
           : field
-            ? "SURVEY MARK"
+            ? journey.room.road ? field.sites[t.index].record ? "WAYSIDE REGISTER" : "WORKSHOP  ·  " + journey.progress.job + "/" + field.jobs.length : "SURVEY MARK"
             : vault
               ? "VAULT REGISTER"
               : journey.room.kind === "altar"
@@ -303,7 +303,7 @@ export class PilgrimScene {
         uv.setXY(
           j,
           (x + 2 + 252 * uv.getX(j)) / 512,
-          1 - (y + 126 - 124 * uv.getY(j)) / 512,
+          1 - (y + 126 - 124 * uv.getY(j)) / canvas.height,
         );
       if (vault && !door && journey.room.stationFeet) {
         const foot = journey.room.stationFeet;
@@ -612,7 +612,12 @@ function fieldMap(canvas, f, p, player) {
   }
   f.sites.forEach((site, i) => {
     const [x, y] = point(site.point),
-      marked = f.route.slice(0, p.surveyStep).includes(i);
+      marked = (f.route || []).slice(0, p.surveyStep).includes(i);
+    if (site.record) {
+      c.fillStyle = p.waysides & (1 << (4 * Math.floor(p.dungeon / 8) + i - 6)) ? "#426659" : "#845e36";
+      c.fillRect(x - 4, y - 6, 9, 12);
+      return;
+    }
     c.fillStyle = marked ? "#577058" : "#5c4f3b";
     c.beginPath();
     c.arc(x, y, 10, 0, Math.PI * 2);
@@ -636,17 +641,14 @@ function fieldMap(canvas, f, p, player) {
   c.font = "bold 15px Georgia";
   c.fillText(
     "● Your position   ·   " +
-      p.surveyStep +
-      "/" +
-      f.route.length +
-      " surveyed",
+      (f.jobs ? p.job + "/" + f.jobs.length + " commissions" : p.surveyStep + "/" + f.route.length + " surveyed"),
     24,
     h - 22,
   );
 }
 export function drawPilgrimMap(canvas, journey, player) {
   if (journey.room.kind === "field") {
-    fieldMap(canvas, journey.volume.field, journey.progress, player);
+    fieldMap(canvas, journey.field, journey.progress, player);
     return;
   }
   const rooms = journey.volume.rooms,

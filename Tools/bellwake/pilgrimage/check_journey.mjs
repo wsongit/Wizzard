@@ -10,6 +10,47 @@ if (!routePath)
   );
 const book = JSON.parse(readFileSync(contentPath)),
   routes = JSON.parse(readFileSync(routePath));
+// A wrong repair and an optional wayside must both survive a reload without
+// completing the job. Every reachable state must still have a way to finish.
+let repairRetries = 0, waysideVisits = 0;
+for (const [dungeon, volume] of book.dungeons.entries()) {
+  const room = volume.rooms.findIndex(r => r.road);
+  const jobs = volume.relief.jobs;
+  for (const job of jobs) {
+    const reached = new Set([job.start]), solved = new Set();
+    for (const frame of reached)
+      for (const next of job.states[frame].next) {
+        if (next === -2) solved.add(frame);
+        else if (next >= 0) reached.add(next);
+      }
+    let previous;
+    do {
+      previous = solved.size;
+      for (const i of reached)
+        if (job.states[i].next.some(n => solved.has(n))) solved.add(i);
+    } while (solved.size > previous);
+    assert.equal(reached.size, solved.size, volume.title + " · " + job.title);
+  }
+  const run = new PilgrimJourney(book, { active: true, dungeon, room, job: 3, jobFrame: 3 });
+  const choices = jobs[3].states[3].next;
+  run.activate("site", choices.indexOf(6));
+  assert.equal(run.progress.jobFrame, 6);
+  const retry = new PilgrimJourney(book, JSON.parse(JSON.stringify(run.progress)));
+  assert.ok(retry.reliefNote().length);
+  retry.activate("site", choices.indexOf(4));
+  assert.equal(retry.progress.jobFrame, 4);
+  repairRetries++;
+  for (const [i, site] of volume.relief.sites.entries()) {
+    if (!site.record) continue;
+    assert.equal(retry.activate("site", i).text, site.record);
+    assert.equal(retry.activate("site", i).chime, false);
+    assert.equal(retry.progress.jobFrame, 4);
+    const restored = new PilgrimJourney(book, JSON.parse(JSON.stringify(retry.progress)));
+    assert.ok(restored.progress.waysides & restored.waysideBit(i));
+    waysideVisits++;
+  }
+}
+console.log("Recovered from " + repairRetries + " failed repairs and read " + waysideVisits + " optional wayside entries.");
 let game = new PilgrimJourney(book);
 game.begin();
 let inputs = 0,
@@ -49,7 +90,13 @@ for (const [dungeon, route] of routes.entries()) {
       assert.equal(JSON.stringify(game.progress), before);
       deniedGates++;
     }
-    if (type === "site") {
+    if (type === "site" && game.room.road) {
+      const before = JSON.stringify(game.progress);
+      for (const [i, target] of game.room.links.entries())
+        if (target >= 0 && target !== game.room.southLink) assert.ok(game.door(i).locked);
+      assert.equal(JSON.stringify(game.progress), before);
+    }
+    if (type === "site" && !game.room.road) {
       const back = data.links.indexOf(0);
       assert.equal(
         game.door(back).locked,

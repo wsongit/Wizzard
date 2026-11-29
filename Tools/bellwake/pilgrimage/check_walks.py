@@ -55,7 +55,7 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def build_test_page():
+def build_test_page(wall_clock=False):
     shipped = (PLAY / "index.html").read_bytes()
     release = shipped.decode("utf-8")
     marker = "window.BELLWAKE="
@@ -92,9 +92,20 @@ def build_test_page():
     hook = "renderer.setAnimationLoop(loop);"
     if source.count(hook) != 1:
         raise ValueError("Could not locate the desktop frame loop")
+    if wall_clock:
+        # Keep the production animation loop and performance.now. Only GPU draw
+        # submission is suppressed when timing simultaneous independent routes.
+        replacement = """
+renderer.render = (s,c) => {
+  s.updateMatrixWorld();
+  if (c.parent === null) c.updateMatrixWorld();
+};
+""" + hook
+    else:
+        replacement = SIMULATE
     script = subprocess.check_output(
         [esbuild, *options, "--define:__TEST__=true", "--sourcefile=game.js"],
-        input=source.replace(hook, SIMULATE),
+        input=source.replace(hook, replacement),
         cwd=WEB,
         text=True,
     )
@@ -106,7 +117,8 @@ def build_test_page():
         "sourceCatalogueSHA256": sha(catalogue),
         "testPageSHA256": sha(page.encode()),
         "collisionTrees": len(manifest["pilgrimCollision"]),
-        "simulation": "Keyboard and look events, 60 Hz physics and game clock. GPU draws suppressed. No player timing or frame-rate measurement.",
+        "simulation": ("Normal sprint and interactions on the real browser clock, GPU draws suppressed." if wall_clock
+                       else "Keyboard and look events, fixed 60 Hz physics and game clock. GPU draws suppressed."),
     }
 
 
@@ -156,8 +168,10 @@ async def verify_volume(browser, index, url):
             "index": index,
             "volume": volume["title"],
             "normalInputCount": result["inputs"],
+            "activeSeconds": result["activeSeconds"],
+            "returnRoadSeconds": result["returnRoadSeconds"],
             "simulatedWalkedMeters": result["walkedMeters"],
-            "physicsTicks": await page.evaluate("bellTestTicks()"),
+            "physicsTicks": await page.evaluate("window.bellTestTicks?.() ?? null"),
             "savedNextIndex": saved["dungeon"],
             "savedCompletion": saved["done"],
             "errors": errors,
@@ -205,9 +219,10 @@ def main():
         type=Path,
         help="Also walk the original story from an empty save to both endings, using these district navigation grids.",
     )
+    parser.add_argument("--wall-clock", action="store_true", help="Walk at real browser speed with GPU draws suppressed.")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    html, info = build_test_page()
+    html, info = build_test_page(args.wall_clock)
     fingerprint = args.output / "source.json"
     if fingerprint.exists() and json.loads(fingerprint.read_text()) != info:
         raise ValueError("Use a new result directory for a different test build")

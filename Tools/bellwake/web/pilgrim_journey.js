@@ -24,7 +24,12 @@ export class PilgrimJourney {
       saved.frame < rounds[round].frames.length
         ? saved.frame
         : rounds[round]?.start || 0;
+    const jobs = volume.relief?.jobs || [];
+    const job = Number.isInteger(saved?.job) && saved.job >= 0 && saved.job <= jobs.length ? saved.job : 0;
+    const current = jobs[job];
+    const jobFrame = Number.isInteger(saved?.jobFrame) && current?.states[saved.jobFrame] ? saved.jobFrame : current?.start || 0;
     this.progress = {
+      job, jobFrame, waysides: (saved?.waysides || 0) & 65535,
       phases:
         (Number.isInteger(saved?.phases)
           ? saved.phases
@@ -90,6 +95,20 @@ export class PilgrimJourney {
   get room() {
     return this.volume.rooms[this.progress.room];
   }
+  get field() {
+    return this.room.road ? this.volume.relief : this.volume.field;
+  }
+  get currentJob() {
+    return this.volume.relief?.jobs[this.progress.job];
+  }
+  waysideBit(i) {
+    return 1 << (4 * Math.floor(this.progress.dungeon / 8) + i - 6);
+  }
+  reliefNote() {
+    const job = this.currentJob;
+    return job ? job.title + " · " + job.states[this.progress.jobFrame].text
+      : this.volume.relief.ending + " Follow the north road.";
+  }
   get wing() {
     return this.volume.wings[this.room.wing];
   }
@@ -123,8 +142,9 @@ export class PilgrimJourney {
       to = d.rooms[target],
       missing = this.missing(room.locks[i]);
     if (missing) return "Seals required: " + missing;
+    if (room.road && target !== room.southLink && this.currentJob) return this.reliefNote();
     if (
-      room.kind === "field" &&
+      room.kind === "field" && !room.road &&
       target !== 0 &&
       p.surveyStep < d.field.route.length
     )
@@ -174,7 +194,7 @@ export class PilgrimJourney {
       index: i,
       label:
         (room.kind === "field"
-          ? target === 0
+          ? target === (room.southLink || 0)
             ? "South"
             : "North"
           : bearing[i]) +
@@ -263,6 +283,22 @@ export class PilgrimJourney {
       p.room = r.links[i];
       if (!p.visited.includes(p.room)) p.visited.push(p.room);
       return { travel: true, from: (i + 2) % 4 };
+    }
+    if (type === "site" && r.road) {
+      const job = this.currentJob, site = this.field.sites[i];
+      if (!site) return null;
+      if (site.record) {
+        const bit = this.waysideBit(i);
+        const first = !(p.waysides & bit);
+        p.waysides |= bit;
+        return {title: site.name, text: site.record, chime: first};
+      }
+      const next = job?.states[p.jobFrame].next[i] ?? -1;
+      if (next === -2) {
+        p.job++;
+        p.jobFrame = this.currentJob?.start || 0;
+      } else if (next >= 0) p.jobFrame = next;
+      return {title: site.name, text: this.reliefNote(), chime: next !== -1};
     }
     if (type === "site" && r.kind === "field") {
       const f = this.volume.field,
@@ -443,6 +479,8 @@ export class PilgrimJourney {
       p.phases = this.volume.vault?.initial || 0;
       p.camp = null;
       p.surveyStep = 0;
+      p.job = 0;
+      p.jobFrame = this.currentJob?.start || 0;
       p.visited = [0];
       p.room = p.round = 0;
       p.frame = this.trialRound()?.start || 0;
@@ -463,6 +501,7 @@ export class PilgrimJourney {
         ? "Mechanism set"
         : this.mechanism().states[(a ? p.followups : p.machines)[r.wing]].text;
     }
+    if (r.road) return this.reliefNote();
     if (r.kind === "field")
       return (
         this.volume.field.clues[p.surveyStep] ||
@@ -524,7 +563,14 @@ export class PilgrimJourney {
           .join("; "),
       );
     }
-    if (v.field && (this.room.kind === "field" || p.surveyStep)) {
+    if (this.room.road) {
+      pages.push(v.relief.brief + " " + this.reliefNote());
+      v.relief.sites.forEach((site, i) => {
+        if (site.record && (p.waysides & this.waysideBit(i)))
+          pages.push(site.name + " · " + site.record);
+      });
+    }
+    if (v.field && (!this.room.road && this.room.kind === "field" || p.surveyStep)) {
       pages.push(v.field.title + " · " + v.field.brief);
       for (let i = 0; i < p.surveyStep; i++)
         pages.push(

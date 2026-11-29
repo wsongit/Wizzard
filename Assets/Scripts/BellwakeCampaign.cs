@@ -817,6 +817,7 @@ namespace Wizzard
                 Save();
             }
             pilgrimChamber=new PilgrimChamber(catalogue,progress,player,display,MarkCheckpoint,chimes);
+            Cubemap roadSky=null;
             float previousFar=cam.farClipPlane;
             try
             {
@@ -830,6 +831,27 @@ namespace Wizzard
                         yield return music;
                         score.clip=music.asset as AudioClip;
                         if (score.clip) score.Play();
+                    }
+                    if (pilgrimChamber.Panorama != null)
+                    {
+                        var horizon=Resources.LoadAsync<Cubemap>(Path+"Skies/"+pilgrimChamber.Panorama);
+                        yield return horizon;
+                        roadSky=horizon.asset as Cubemap;
+                        BellwakeDaylight.SetPanorama(sky,roadSky);
+                        RenderSettings.skybox=sky;
+                        cam.clearFlags=CameraClearFlags.Skybox;
+                        daylight.SetHorizon(new Color(.62f,.71f,.71f),true);
+                        RenderSettings.fogStartDistance=320;
+                        RenderSettings.fogEndDistance=1150;
+                    }
+                    else if (roadSky)
+                    {
+                        BellwakeDaylight.SetPanorama(sky,null);
+                        RenderSettings.skybox=null;
+                        Resources.UnloadAsset(roadSky);
+                        roadSky=null;
+                        cam.clearFlags=CameraClearFlags.SolidColor;
+                        daylight.SetHorizon(new Color(.12f,.13f,.17f),false);
                     }
                     cam.farClipPlane=pilgrimChamber.FarPlane;
                     yield return pilgrimChamber.PrepareArt();
@@ -874,6 +896,12 @@ namespace Wizzard
             }
             finally
             {
+                if (roadSky)
+                {
+                    BellwakeDaylight.SetPanorama(sky,null);
+                    RenderSettings.skybox=null;
+                    Resources.UnloadAsset(roadSky);
+                }
                 if (cam) cam.farClipPlane=previousFar;
                 pilgrimChamber?.Dispose();
                 pilgrimChamber=null;

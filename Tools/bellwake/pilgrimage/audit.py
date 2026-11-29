@@ -15,6 +15,7 @@ from collections import Counter, deque
 from dataclasses import dataclass
 from pathlib import Path
 from math import dist
+from relief import shortest_walk
 from statistics import median
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -364,7 +365,7 @@ def plan(volume):
     field = volume.get("field")
     if field:
         require(
-            sum(r["kind"] == "field" for r in rooms) == 1, "Field quest needs one room"
+            sum(r["kind"] == "field" and not r.get("road") for r in rooms) == 1, "Field quest needs one room"
         )
         ids = field["route"]
         require(
@@ -386,15 +387,18 @@ def plan(volume):
             )
         words += sum(len(part.split()) for part in [*field["clues"], *field["records"]])
     here = mask = 0
-    surveyed = False
+    surveyed = relieved = False
     events = []
 
     def travel(destination):
-        nonlocal here, surveyed
+        nonlocal here, surveyed, relieved
         for direction in route(here, mask, destination):
             events.append([here, "door", direction])
             here = rooms[here]["links"][direction]
-            if field and not surveyed and rooms[here]["kind"] == "field":
+            if rooms[here].get("road") and not relieved:
+                events.extend([here, "site", i] for i in shortest_walk(volume["relief"])[1])
+                relieved = True
+            elif field and not surveyed and rooms[here]["kind"] == "field" and not rooms[here].get("road"):
                 events.extend([here, "site", i] for i in field["route"])
                 surveyed = True
 
@@ -437,13 +441,13 @@ def approach_distance(volume, events):
 
     def interaction(r, action, button):
         if r["kind"] == "field":
-            field = volume["field"]
+            field = volume["relief"] if r.get("road") else volume["field"]
             p = (
                 field["sites"][button]["point"]
                 if action == "site"
                 else field[
                     "south"
-                    if volume["rooms"][r["links"][button]]["kind"] == "entry"
+                    if r["links"][button] == r.get("southLink", 0)
                     else "north"
                 ]
             )

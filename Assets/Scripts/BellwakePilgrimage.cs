@@ -18,7 +18,7 @@ public sealed class PilgrimDungeon
     public PilgrimWing[] wings;
     public PilgrimRoom[] rooms;
     public PilgrimTrial trial;
-    public PilgrimField field;
+    public PilgrimField field, relief;
     public PilgrimVault vault;
 }
 
@@ -44,13 +44,15 @@ public enum PilgrimLock
     Survey,
     Trial,
     Switches,
-    Items
+    Items,
+    Commission
 }
 
 [Serializable]
 public sealed class PilgrimField
 {
-    public string title, brief;
+    public string title, brief, ending;
+    public PilgrimJob[] jobs;
     public float span;
     public float[] north, south;
     public PilgrimLandmark[] sites;
@@ -59,9 +61,17 @@ public sealed class PilgrimField
 }
 
 [Serializable]
+public sealed class PilgrimJob
+{
+    public string title;
+    public int start;
+    public PilgrimMachineState[] states;
+}
+
+[Serializable]
 public sealed class PilgrimLandmark
 {
-    public string name;
+    public string name, record;
     public float[] point;
 }
 
@@ -92,7 +102,8 @@ public sealed class PilgrimRoom
 {
     public string name, art, kind;
     public int[] links, locks;
-    public int wing, x, z, @switch, item;
+    public int wing, x, z, @switch, item, southLink;
+    public bool road;
     public float span;
     public PilgrimPoint[] doorPoints;
     public float[] station;
@@ -137,7 +148,8 @@ public sealed class PilgrimCheckpoint
     public int entrance;
     public int trialRound, trialFrame;
     public bool trialStarted, hasFieldCamp;
-    public int surveyStep, phases, items;
+    public int surveyStep, phases, items, job, jobFrame, waysides;
+    public bool jobStarted;
     public bool vaultBegun;
     public float campX, campY, campZ, campYaw;
     public float[] seconds;
@@ -170,6 +182,17 @@ public sealed class PilgrimCheckpoint
         visited[room] = true;
         entrance = Mathf.Clamp(entrance, 0, 4);
         surveyStep = site.field?.route == null ? 0 : Mathf.Clamp(surveyStep, 0, site.field.route.Length);
+        if (site.relief?.jobs != null)
+        {
+            job = Mathf.Clamp(job, 0, site.relief.jobs.Length);
+            if (job < site.relief.jobs.Length)
+            {
+                var current = site.relief.jobs[job];
+                if (!jobStarted || jobFrame < 0 || jobFrame >= current.states.Length)
+                    jobFrame = current.start;
+                jobStarted = true;
+            }
+        }
         if (site.rooms[room].kind != "field")
             hasFieldCamp = false;
         int mask = (1 << site.wings.Length) - 1;
@@ -209,11 +232,38 @@ public sealed class PilgrimCheckpoint
         return values;
     }
 
+    public int WaysideBit(int landmark) => 1 << (4 * (dungeon / 8) + landmark - 6);
+
+    public string CommissionNote(PilgrimDungeon site)
+    {
+        if (job >= site.relief.jobs.Length)
+            return site.relief.ending + " Follow the north road.";
+        var current = site.relief.jobs[job];
+        return current.title + " · " + current.states[jobFrame].text;
+    }
+
+    public bool WorkCommission(PilgrimDungeon site, int landmark)
+    {
+        if (!site.rooms[room].road || job >= site.relief.jobs.Length)
+            return false;
+        var actions = site.relief.jobs[job].states[jobFrame].next;
+        if (landmark < 0 || landmark >= actions.Length || actions[landmark] == -1)
+            return false;
+        int next = actions[landmark];
+        if (next == -2)
+        {
+            job++;
+            jobFrame = job < site.relief.jobs.Length ? site.relief.jobs[job].start : 0;
+        }
+        else jobFrame = next;
+        return true;
+    }
+
     public bool SurveyDone(PilgrimDungeon site) => site.field?.route == null || surveyStep >= site.field.route.Length;
 
     public bool Record(PilgrimDungeon site, int landmark)
     {
-        if (site.rooms[room].kind != "field" || SurveyDone(site) || site.field.route[surveyStep] != landmark)
+        if (site.rooms[room].kind != "field" || site.rooms[room].road || SurveyDone(site) || site.field.route[surveyStep] != landmark)
             return false;
         surveyStep++;
         return true;
@@ -230,7 +280,9 @@ public sealed class PilgrimCheckpoint
             return PilgrimLock.Seals;
         int next = from.links[direction];
         var to = site.rooms[next];
-        if (from.kind == "field" && next != 0 && !SurveyDone(site))
+        if (from.road && next != from.southLink && job < site.relief.jobs.Length)
+            return PilgrimLock.Commission;
+        if (from.kind == "field" && !from.road && next != 0 && !SurveyDone(site))
             return PilgrimLock.Survey;
         if (from.kind == "trial" && to.kind == "vault" && !TrialCleared(site))
             return PilgrimLock.Trial;
@@ -353,7 +405,8 @@ public sealed class PilgrimCheckpoint
         hasFieldCamp = false;
         vaultBegun = false;
         phases = items = 0;
-        surveyStep = 0;
+        surveyStep = job = jobFrame = 0;
+        jobStarted = false;
         trialStarted = false;
         trialFrame = trialRound = 0;
         room = entrance = seen = tuned = worked = seals = 0;

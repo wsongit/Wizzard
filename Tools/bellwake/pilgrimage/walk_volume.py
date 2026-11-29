@@ -67,6 +67,8 @@ def navigation(volume, collisions):
             grids[art] = dict(nodes=nodes, links=[sorted(row) for row in links])
             continue
         origin, step = (-volume["field"]["span"] / 2, 0.75) if field else (-8.25, 0.375)
+        if room.get("road"):
+            origin, step = -volume["relief"]["span"] / 2, 2.0
         size = round((-2 * origin) / step) + 1
         coords = origin + np.arange(size) * step
         blocked = np.zeros((size, size), dtype=bool)
@@ -164,6 +166,7 @@ DRIVE = """async ([room,type,index])=>{
   if(j===0||j===path.length-1||Math.abs(path[j][0]*2-path[j-1][0]-path[j+1][0])>.01||
      Math.abs(path[j][1]*2-path[j-1][1]-path[j+1][1])>.01)points.push(path[j]);
  }
+ if(r.road)points.push([goal[0],goal[2]]);
  key('keydown','ShiftLeft');key('keydown','KeyW');
  try{
   for(const [gx,gz] of points){
@@ -224,19 +227,20 @@ async def walk_from_entry(page, volume, volume_index):
       };
       window.walkFrameRequest=requestAnimationFrame(measure);
     }""")
-    phase_times = {"field": 0.0, "vault": 0.0}
+    phase_times = {"field": 0.0, "vault": 0.0, "road": 0.0}
     elapsed_expr = "id=>bellProbe().secondsByPlace[id]||0"
     initial_time = await page.evaluate(elapsed_expr, volume["id"])
     for n, (room, kind, i) in enumerate(actions):
         await page.wait_for_function("bellProbe().started && !bellProbe().busy")
         before = await page.evaluate("bellProbe().pilgrimage")
         current = volume["rooms"][room]
-        outdoor = current["kind"] in phase_times
+        phase = "road" if current.get("road") else current["kind"]
+        outdoor = phase in phase_times
         if outdoor:
             start_field = await page.evaluate(elapsed_expr, volume["id"])
         await page.evaluate(DRIVE, [room, kind, i])
         if outdoor:
-            phase_times[current["kind"]] += (
+            phase_times[phase] += (
                 await page.evaluate(elapsed_expr, volume["id"]) - start_field
             )
         if kind == "station" and current["kind"] == "vault":
@@ -262,7 +266,10 @@ async def walk_from_entry(page, volume, volume_index):
                     i,
                     after,
                 )
-        if kind == "site":
+        if kind == "site" and current.get("road"):
+            after = await page.evaluate("bellProbe().pilgrimage")
+            assert (after["job"], after["jobFrame"]) != (before["job"], before["jobFrame"])
+        if kind == "site" and not current.get("road"):
             step = await page.evaluate("bellProbe().pilgrimage.surveyStep")
             assert step == before["surveyStep"] + 1, (n, step, before["surveyStep"])
         if kind == "station" and current["kind"] in (
@@ -316,7 +323,8 @@ async def walk_from_entry(page, volume, volume_index):
     return dict(
         frameIntervals=frames,
         walkedMeters={phase: round(meters, 2) for phase, meters in walked.items()},
-        fieldActiveSeconds=round(phase_times["field"], 2),
+        fieldActiveSeconds=round(phase_times["field"] + phase_times["road"], 2),
+        returnRoadSeconds=round(phase_times["road"], 2),
         vaultActiveSeconds=round(phase_times["vault"], 2),
         indoorActiveSeconds=round(active - sum(phase_times.values()), 2),
         volume=volume["title"],

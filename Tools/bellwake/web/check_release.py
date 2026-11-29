@@ -43,8 +43,9 @@ def verify(directory):
             elif isinstance(a, str) and a.startswith("assets/"):
                 payload = (directory / a).read_bytes()
                 assert "-" + hashlib.sha256(payload).hexdigest()[:12] + "." in a, a
+                decoded = base64.b85decode(b[4:].replace(":", "<")) if b.startswith("~85:") else base64.b64decode(b, validate=True)
                 assert (
-                    base64.b64decode(b, validate=True)
+                    decoded
                     == payload
                     == apk.read("assets/" + a)
                 ), key

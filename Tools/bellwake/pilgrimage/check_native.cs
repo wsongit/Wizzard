@@ -104,6 +104,11 @@ internal sealed class PilgrimageReplay
         case "entry":
             break;
         case "field":
+            if (room.road)
+            {
+                Check(save.WorkCommission(site, choice), "Commission rejected a legal station action");
+                break;
+            }
             Check(type == "site", "Unexpected field action");
             Check(!save.Record(site, (choice + 1) % site.field.sites.Length), "Incorrect landmark accepted");
             Check(save.Record(site, choice), "Correct landmark rejected");
