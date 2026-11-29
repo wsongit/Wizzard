@@ -69,12 +69,16 @@ internal sealed class PilgrimChamber : IDisposable
     int AllSeals => (1 << Site.wings.Length) - 1;
 
     public bool BookOpen => bookOpen;
-    public string Theme => Site.region == "wood"    ? "PilgrimAlder"
-                           : Site.region == "glass" ? "PilgrimGlass"
-                           : Site.region == "snow"  ? "PilgrimStars"
-                                                    : "PilgrimTide";
+    public string Theme => Site.region switch
+    {
+        "wood" => Room.road ? "NightAlder" : "PilgrimAlder",
+        "glass" => Room.road ? "NightEmber" : "PilgrimGlass",
+        "snow" => Room.road ? "NightSnow" : "PilgrimStars",
+        _ => Room.road ? "NightTide" : "PilgrimTide"
+    };
     public string Panorama => !Room.road ? null : Site.region == "wood" ? "RootChoir" :
         Site.region == "glass" ? "SaffronKilns" : Site.region == "snow" ? "RimePost" : "Saltwake";
+    public bool OpenAir => InField;
     public float FarPlane => InField   ? Mathf.Max(270, Field.span * 2)
                              : InVault ? Mathf.Max(90, Room.span * 2)
                                        : 48;
@@ -91,6 +95,8 @@ internal sealed class PilgrimChamber : IDisposable
         paint = new Material(Shader.Find("Wizzard/HousePaint"));
         paint.mainTexture = Resources.Load<Texture2D>(Root + "Art/PilgrimPaint");
         residentCloth = new Material(paint) { mainTexture = Resources.Load<Texture2D>(Root + "Art/PilgrimCast") };
+        paint.SetFloat("_PilgrimAtlas",1);
+        residentCloth.SetVector("_Tint",new Vector4(.94f,.88f,.83f,1));
         if (!paint.mainTexture)
             throw new InvalidOperationException("Missing pilgrimage painting.");
         chamber = new GameObject("Pilgrimage chamber");
@@ -188,6 +194,7 @@ internal sealed class PilgrimChamber : IDisposable
     public void Open()
     {
         string key = Room.art;
+        paint.SetVector("_Tint", InField ? new Vector4(.59f,.69f,.80f,1) : new Vector4(.96f,.85f,.78f,1));
         model.sharedMesh = shells[key];
         surface.sharedMesh = solids[key];
         chamber.name = Title;

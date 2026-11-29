@@ -20,6 +20,12 @@ async def run(url):
         page = await browser.new_page(viewport={"width": 480, "height": 300})
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
+        # A fresh story opens a required pilgrimage on some district arrivals.
+        # Finish that prerequisite in the fixture so every exterior is visited.
+        await page.add_init_script(
+            "localStorage.setItem('wizzard.bellwake.desktop.v1',"
+            " JSON.stringify({number:0,pilgrimage:{done:true}}))"
+        )
         await page.goto(url)
         await page.click("#start", timeout=90000)
         await page.wait_for_function(
@@ -29,17 +35,18 @@ async def run(url):
             "BELLWAKE.story.rooms.concat(BELLWAKE.regions.map(r=>r.key),BELLWAKE.works.rooms.map(r=>r.key))"
         )
         rooms = await page.evaluate(
-            "BELLWAKE.houses.districts.filter(r=>r.doors.length).map(r=>r.key)"
+            "Object.fromEntries(BELLWAKE.houses.districts.map(r=>[r.key,r.doors.length]))"
         )
         count = 0
         for index, key in enumerate([*keys, "HighroadBrowser"]):
-            if key not in rooms:
+            if not rooms.get(key):
                 continue
             if key == "HighroadBrowser":
                 await page.evaluate("bellTestHighroad()")
             else:
                 await page.evaluate("i=>bellTravel(i)", index)
             doors = await page.evaluate("bellDoors()")
+            assert len(doors) == rooms[key], (key, rooms[key], len(doors))
             for n, door in enumerate(doors):
                 x, y, z = door["point"]
                 nx, _, nz = door["normal"]

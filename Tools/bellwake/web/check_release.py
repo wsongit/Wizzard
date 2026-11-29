@@ -13,19 +13,21 @@ def manifest(path):
     text = path.read_text(encoding="utf-8")
     marker = "window.BELLWAKE="
     data, end = json.JSONDecoder().raw_decode(text, text.index(marker) + len(marker))
+    shell = text[: text.index(marker) + len(marker)] + text[end:]
     for hook in ("bellStand", "bellProbe", "bellTravel"):
-        if hook in text[end:]:
+        if hook in shell:
             raise ValueError(f"Debug hook {hook} in {path.name}")
-    return data
+    return data, shell
 
 
 def verify(directory):
-    desktop = manifest(directory / "Bellwake.html")
+    desktop, desktop_shell = manifest(directory / "Bellwake.html")
     archive = desktop.pop("pilgrimArchive")
     desktop.update(
         json.loads(gzip.decompress(base64.b64decode(archive, validate=True)))
     )
-    stream = manifest(directory / "index.html")
+    stream, stream_shell = manifest(directory / "index.html")
+    assert desktop_shell == stream_shell, "Desktop and streamed pages contain different game code or UI"
     assert desktop.pop("streamed") is False and stream.pop("streamed") is True
     packaged = set()
     with zipfile.ZipFile(directory / "Wizzard-Bellwake-WebXR.apk") as apk:

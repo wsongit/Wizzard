@@ -102,6 +102,27 @@ async def main():
                 print("PASS", flag)
                 await browser.close()
                 return
+        if "--pilgrim-unload" in sys.argv:
+            await page.goto(url)
+            await page.click("#start", timeout=60000)
+            await page.evaluate("bellTravel(35)")  # Rowan Hollow, with its panorama rendered.
+            await page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+            await page.evaluate("bellTravel(1)")  # Fresh stories take the first pilgrimage here.
+            await page.wait_for_function("!bellProbe().busy && !!bellProbe().pilgrimage")
+            await devtools.send("HeapProfiler.collectGarbage")
+            remaining = await page.evaluate("bellProbe().retiredAlive")
+            assert remaining == 0 and not errors, (remaining, errors)
+            Path(destination).write_text(json.dumps({"retiredAlive": remaining}))
+            print("PASS outdoor district unloading into pilgrimage")
+            await browser.close()
+            return
+        # The district streaming and interrupted-download checks need the named
+        # district model, even when the main story has a pilgrimage due there.
+        await page.add_init_script(
+            "if (!localStorage.getItem('wizzard.bellwake.desktop.v1')) "
+            "localStorage.setItem('wizzard.bellwake.desktop.v1',"
+            "JSON.stringify({number:0,pilgrimage:{done:true}}))"
+        )
         await page.goto(url)
         await page.click("#start", timeout=60000)
         initial = [u for u in requests if ".glb" in u]

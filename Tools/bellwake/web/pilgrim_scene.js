@@ -72,13 +72,33 @@ function wrap(ctx, text, width) {
   return lines;
 }
 
-function paintedGeometry(m) {
+// Four regional palettes occupy matched pairs of rows in PilgrimPaint.
+// Signs and distant panoramas below the material swatches carry their own light.
+const moonSurface = [.40, .51, .71], moonPath = [.61, .68, .81];
+const torchSurface = [.80, .69, .69], torchFloor = [.92, .79, .73];
+const lamplight = [1.38, 1.12, .79], detail = [1, 1, 1];
+
+function pilgrimIllumination(u, v, outside) {
+  const column = Math.floor(u * 16), row = Math.floor((1 - v) * 16);
+  if (row >= 8) return detail;
+  const lower = row % 2 === 1;
+  if ((!lower && column === 6) || (lower && (column === 0 || column === 2 || column === 14))) return lamplight;
+  const walkway = !lower && (column === 0 || column === 9 || column === 14);
+  if (outside) return walkway ? moonPath : moonSurface;
+  return walkway ? torchFloor : torchSurface;
+}
+
+function paintedGeometry(m, sceneArt) {
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(m.pos, 3));
   g.setAttribute("uv", new T.Float32BufferAttribute(m.uv, 2));
   const colors = new Float32Array(m.light.length * 3);
-  for (let i = 0; i < m.light.length; i++)
-    colors.fill(m.light[i], 3 * i, 3 * i + 3);
+  const outside = sceneArt && /(?:Field|Return)$/.test(sceneArt);
+  for (let i = 0; i < m.light.length; i++) {
+    // Portraits, relics and machines use different atlases.
+    const tint = sceneArt ? pilgrimIllumination(m.uv[2*i], m.uv[2*i+1], outside) : detail;
+    for (let c = 0; c < 3; c++) colors[3*i+c] = m.light[i] * tint[c];
+  }
   g.setAttribute("color", new T.BufferAttribute(colors, 3));
   g.setIndex(m.indices);
   return g;
@@ -166,7 +186,7 @@ export class PilgrimScene {
         toneMapped: false,
       });
     }
-    const body = new T.Mesh(paintedGeometry(m), this.material);
+    const body = new T.Mesh(paintedGeometry(m, art), this.material);
     this.keeper = null;
     this.relicFrame =
       this.fixture =

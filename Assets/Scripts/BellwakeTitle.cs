@@ -79,10 +79,9 @@ namespace Wizzard
             sky=new Material(Shader.Find("Wizzard/BellwakeSky"));
             sky.SetTexture("_Stars",stars.asset as Cubemap);
             BellwakeDaylight.SetPanorama(sky,panorama.asset as Cubemap);
-            BellwakeDaylight.SetSkyClock(420f);
             RenderSettings.skybox=sky;
             player.head.GetComponent<Camera>().clearFlags=CameraClearFlags.Skybox;
-            stage=new GameObject("Bellroot at first light").transform;
+            stage=new GameObject("Bellroot by moonlight").transform;
             Vector3 forward=Vector3.ProjectOnPlane(player.head.forward,Vector3.up).normalized;
             if(forward.sqrMagnitude<.1f) forward=Vector3.forward;
             Vector3 clearing = player.head.position + forward*3.85f;

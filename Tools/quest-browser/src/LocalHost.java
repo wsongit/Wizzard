@@ -15,6 +15,7 @@ final class LocalHost implements Closeable {
     }
     private final Files files;
     private final ServerSocket socket;
+    private final Thread acceptor;
     private final ThreadPoolExecutor workers = new ThreadPoolExecutor(4, 4, 0, TimeUnit.SECONDS, new ArrayBlockingQueue<Runnable>(32));
     LocalHost(Files files) throws IOException {
         this.files = files;
@@ -22,7 +23,7 @@ final class LocalHost implements Closeable {
         socket.setReuseAddress(true);
         try { socket.bind(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT)); }
         catch (IOException e) { socket.close(); throw e; }
-        new Thread(() -> {
+        acceptor = new Thread(() -> {
             while (!socket.isClosed()) {
                 try {
                     Socket client = socket.accept();
@@ -30,10 +31,13 @@ final class LocalHost implements Closeable {
                     catch (RejectedExecutionException e) { client.close(); }
                 } catch (IOException e) { break; }
             }
-        }, "Bellwake loopback").start();
+        }, "Bellwake loopback");
+        acceptor.start();
     }
     public void close() {
         try { socket.close(); } catch (IOException ignored) {}
+        // The blocked accept must unwind before the next service binds this port.
+        try { acceptor.join(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
         workers.shutdown();
     }
     private static String line(InputStream input) throws IOException {

@@ -41,19 +41,22 @@ for side in [-1,1]:
 place('LanternMoth',(.61,-.44,.88),-.85)
 cam=bpy.data.objects.new('Ledger illustration',bpy.data.cameras.new('Lens'));sc.collection.objects.link(cam);sc.camera=cam
 cam.location=(2.67,-7.2,2.20);cam.rotation_euler=(Vector((-.25,0,1.23))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.lens=42
-sc.world=bpy.data.worlds.new('Dawn');sc.world.use_nodes=True
-bg=sc.world.node_tree.nodes.get('Background');bg.inputs['Color'].default_value=(.50,.48,.36,1);bg.inputs['Strength'].default_value=.65
+sc.world=bpy.data.worlds.new('Bellroot night sky');sc.world.use_nodes=True
+bg=sc.world.node_tree.nodes.get('Background');bg.inputs['Strength'].default_value=.78
 env=sc.world.node_tree.nodes.new('ShaderNodeTexEnvironment')
 env.image=bpy.data.images.load(str(root/'Assets/Resources/Bellwake/Skies/Bellmarket.jpg'))
 sc.world.node_tree.links.new(env.outputs['Color'],bg.inputs['Color'])
-for loc,power,col,size in [((-2,-4,6),580,(1,.84,.57),4),((3,-1,3),130,(.7,.86,1),2)]:
-    light=bpy.data.lights.new('Daybreak','AREA');light.energy=power;light.color=col;light.shape='DISK';light.size=size
-    obj=bpy.data.objects.new('Daybreak',light);sc.collection.objects.link(obj);obj.location=loc
+for name,loc,power,col,size in [('Moon through branches',(-2,1,6),330,(.55,.68,1),3),
+                                ('Clearing fill',(2,-4,3),100,(.64,.80,.90),4)]:
+    light=bpy.data.lights.new(name,'AREA');light.energy=power;light.color=col;light.shape='DISK';light.size=size
+    obj=bpy.data.objects.new(name,light);sc.collection.objects.link(obj);obj.location=loc
     obj.rotation_euler=(Vector((0,0,.7))-obj.location).to_track_quat('-Z','Y').to_euler()
+glow=bpy.data.lights.new('Pip’s lantern','POINT');glow.energy=16;glow.color=(1,.53,.17);glow.shadow_soft_size=.18
+ember=bpy.data.objects.new('Pip’s lantern',glow);sc.collection.objects.link(ember);ember.location=(.66,-.58,.99)
 sc.render.engine='CYCLES';sc.cycles.samples=20;sc.cycles.use_denoising=False
 sc.render.resolution_percentage=100;sc.render.resolution_x=750;sc.render.resolution_y=445
 sc.render.image_settings.file_format='JPEG';sc.render.image_settings.quality=91
 dst=root/'Documentation/Bellwake/bellroot-waking.jpg'
 sc.render.filepath=str(dst);bpy.ops.render.render(write_still=True)
 im=Image.open(dst).convert('RGB').resize((256,152),Image.Resampling.BOX)
-im.quantize(colors=112,method=Image.Quantize.MEDIANCUT).convert('RGB').save(root/'Assets/Resources/Bellwake/Letters/BellrootDawn.png')
+im.quantize(colors=112,method=Image.Quantize.MAXCOVERAGE).convert('RGB').save(root/'Assets/Resources/Bellwake/Letters/BellrootDawn.png')

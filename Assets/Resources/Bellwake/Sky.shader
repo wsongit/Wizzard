@@ -12,7 +12,7 @@ Shader "Wizzard/BellwakeSky" {
  struct F { float4 pos:SV_POSITION; float3 dir:TEXCOORD0; UNITY_VERTEX_OUTPUT_STEREO };
  samplerCUBE _Panorama, _Stars;
  half _BellwakeNight, _BellwakeDusk;
- float3 _BellwakeSunDir;
+ float3 _BellwakeMoonDir;
  F vert(V v){
      F o;UNITY_SETUP_INSTANCE_ID(v);UNITY_INITIALIZE_OUTPUT(F,o);UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
      o.pos=UnityObjectToClipPos(v.vertex);o.dir=v.vertex.xyz;return o;
@@ -22,18 +22,19 @@ Shader "Wizzard/BellwakeSky" {
      float3 d=normalize(i.dir);
      half3 sky=texCUBE(_Panorama,d).rgb;
      #ifdef BELLWAKE_OUTDOOR_SKY
-     half dusk=_BellwakeDusk*saturate(1.15-2*abs(d.y));
-     sky=lerp(sky,sky*half3(1.04,.64,.64)+half3(.16,.029,.006),dusk*.72);
-     sky*=lerp(half3(1,1,1),half3(.045,.069,.145),_BellwakeNight);
-     float solar=dot(d,_BellwakeSunDir);
-     half above=smoothstep(.18,.28,d.y);
-     float sun=smoothstep(.99930,.99952,solar)*(1-_BellwakeNight);
-     float moon=smoothstep(.99947,.99965,-solar)*_BellwakeNight;
-     sky+=above*(sun*half3(.9,.67,.34)+moon*half3(.58,.67,.79));
-     UNITY_BRANCH if (_BellwakeNight>.005)
-         sky+=texCUBE(_Stars,d).rgb * above * _BellwakeNight;
+     // The panorama already carries its painted night values. Keep the forest
+     // silhouettes, then place the moon and star chart above the treetops.
+     half horizon=1-saturate(2*abs(d.y));
+     sky=sky*lerp(1.0,.91,_BellwakeNight)+half3(.025,.013,.017)*horizon*_BellwakeDusk;
+     float facing=dot(d,_BellwakeMoonDir);
+     half above=smoothstep(.50,.56,d.y);
+     float disc=smoothstep(.99949,.99968,facing);
+     float halo=saturate((facing-.990)*100.0);
+     half clearSky=1-smoothstep(.20,.47,dot(sky,half3(.21,.72,.07)));
+     sky+=above*(texCUBE(_Stars,d).rgb*(.65*_BellwakeNight)*clearSky*(1-disc)
+         +halo*halo*half3(.070,.079,.114)+disc*half3(.78,.77,.65));
      #else
-     sky*=lerp(half3(1,1,1),half3(.12,.18,.36),_BellwakeNight);
+     sky*=half3(.80,.71,.71);
      #endif
      return half4(sky,1);
  }

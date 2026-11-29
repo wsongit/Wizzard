@@ -19,6 +19,33 @@ function panel(point, normal, width, height, cell, columns, rows) {
   g.translate(point.x, point.y, point.z);
   return g;
 }
+function roomLighting(room, layout) {
+  const colors = new Float32Array(room.pos.length);
+  const baker = layout.toLowerCase().includes("baker"), forge = layout.toLowerCase().includes("forge");
+  for(let i=0; i<room.light.length; i++){
+    const j = 3*i, x = room.pos[j], y = room.pos[j+1], z = room.pos[j+2];
+    const tile = Math.floor(room.uv[2*i] * 8) + 8 * Math.floor((1-room.uv[2*i+1]) * 4);
+    // The writing table sits opposite the street door in each layout.
+    let warm = 1 / (1+.22*(x*x + (y-1.35)**2 + (z+2.56)**2));
+    if(baker || forge) {
+      const dz = z + (forge ? 1.68 : .92);
+      warm += .88 / (1+.48*((x+2.8)**2 + (y-1.1)**2 + dz*dz));
+    }
+    const pane = 1 / (1+.45*((Math.abs(x)-3.95)**2 + (y-2.05)**2 + (Math.abs(z)-1.43)**2));
+    const light = room.light[i];
+    if(tile===15 || tile===26){
+      colors.set([1.35,1.10,.75],j);
+    } else if(tile===23 || tile===30){
+      colors.set([.92,.94,1.0],j);
+    } else {
+      colors[j] = light*(.55+.66*warm+.08*pane);
+      colors[j+1] = light*(.50+.37*warm+.17*pane);
+      colors[j+2] = light*(.55+.12*warm+.30*pane);
+    }
+  }
+  return colors;
+}
+
 export class HouseVisits {
   constructor(data, scene) {
     this.data = data;
@@ -92,7 +119,9 @@ export class HouseVisits {
       if (!pieces.length) continue;
       const g = mergeGeometries(pieces);
       pieces.forEach((p) => p.dispose());
-      this.boards.add(new T.Mesh(g, await this.texture(key)));
+      const material = await this.texture(key);
+      material.color.setHex(key === "signs" ? 0xffe2bb : 0xb1bac9);
+      this.boards.add(new T.Mesh(g, material));
     }
   }
   target(origin, forward, tree) {
@@ -127,10 +156,7 @@ export class HouseVisits {
     g.setAttribute("uv", new T.Float32BufferAttribute(room.uv, 2));
     g.setAttribute(
       "color",
-      new T.Float32BufferAttribute(
-        room.light.flatMap((l) => [l, l, l]),
-        3,
-      ),
+      new T.BufferAttribute(roomLighting(room, d.layout), 3),
     );
     g.setIndex(room.indices);
     this.shell = new T.Mesh(g, m);

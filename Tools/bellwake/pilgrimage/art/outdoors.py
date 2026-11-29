@@ -1,9 +1,9 @@
 """Pixel-painted field materials and loopable 360-degree matte paintings."""
 
-import math
 import random
 
 import numpy as np
+from nightfall import survey_sky
 from PIL import Image, ImageDraw, ImageFont
 
 LAND = (
@@ -24,12 +24,7 @@ LAND = (
     "signal",
     "flag",
 )
-SKY = [
-    [(78, 132, 154), (178, 207, 191), (96, 136, 138), (64, 101, 103)],
-    [(84, 136, 154), (198, 215, 168), (99, 137, 111), (57, 91, 79)],
-    [(82, 76, 111), (225, 158, 115), (154, 111, 121), (84, 72, 83)],
-    [(36, 49, 90), (158, 174, 210), (111, 128, 166), (71, 87, 123)],
-]
+SIGN_TINTS = [(64, 101, 103), (57, 91, 79), (84, 72, 83), (71, 87, 123)]
 LANDP = [
     [
         (113, 132, 68),
@@ -197,117 +192,18 @@ def groundtile(r, k, wash):
 
 
 def skyline(region):
-    rng = random.Random(291 + region * 107)
-    top, horizon, far, near = SKY[region]
-    W, H = 1024, 124
-    arr = np.zeros((H, W, 3), dtype=np.uint8)
-    for y in range(H):
-        t = min(1, (y / 94) ** 0.84)
-        for x in range(W):
-            glow = (1 + math.cos(math.tau * x / W - 0.7)) / 2
-            v = palette(top, horizon, t)
-            arr[y, x] = [min(255, max(0, int(c + 4 * glow - 2))) for c in v]
-    img = Image.fromarray(arr)
-    g = ImageDraw.Draw(img)
-    # Layer pencil clouds in little cells, continuing the sky across the wrap seam.
-    for _ in range(54):
-        x = rng.randrange(W)
-        y = rng.randrange(10, 77)
-        length = rng.randrange(12, 82)
-        col = palette(
-            palette(top, horizon, min(1, y / 85)),
-            (213, 211, 198),
-            0.30 if region != 3 else 0.12,
-        )
-        for shift in (-W, 0, W):
-            g.polygon(
-                [
-                    (x + shift, y + 2),
-                    (x + shift + length * 0.15, y - 2),
-                    (x + shift + length * 0.35, y - 2),
-                    (x + shift + length * 0.53, y - 5),
-                    (x + shift + length * 0.75, y - 4),
-                    (x + shift + length * 0.84, y - 1),
-                    (x + shift + length, y),
-                    (x + shift + length * 0.84, y + 2),
-                ],
-                fill=col,
-            )
-    if region == 3:
-        for i in range(180):
-            x, y = rng.randrange(W), rng.randrange(1, 73)
-            g.point((x, y), fill=palette(horizon, (237, 236, 216), rng.random()))
-            if i % 19 == 0:
-                g.line((x - 1, y, x + 1, y), fill=(202, 210, 221))
-                g.line((x, y - 1, x, y + 1), fill=(202, 210, 221))
-        g.ellipse((321, 16, 341, 36), fill=(236, 230, 205))
-        g.ellipse((330, 12, 347, 31), fill=palette(top, horizon, 0.25))
-    else:
-        g.ellipse(
-            (233, 25, 253, 45), fill=(247, 223, 172) if region != 2 else (240, 200, 145)
-        )
-    for layer, base in enumerate((far, near)):
-        step = 16 if layer == 0 else 8
-        n = W // step
-        heights = []
-        for j in range(n):
-            a = j * math.tau / n
-            height = (
-                86
-                + layer * 13
-                + 8 * math.cos(3 * a + region)
-                + 5 * math.cos(7 * a + 1)
-                - rng.uniform(0, 8)
-            )
-            if region == 2:
-                height -= 14 * (max(0, math.cos(4 * a))) ** 9
-            if region == 3:
-                height -= 17 * abs(math.sin(a * 6 + 0.2)) ** 5
-            heights.append(height)
-        heights.append(heights[0])
-        g.polygon(
-            [(0, H)] + [(j * step, yy) for j, yy in enumerate(heights)] + [(W, H)],
-            fill=base,
-        )
-        for j in range(n):
-            yy = heights[j]
-            xx = j * step
-            ny = heights[j + 1]
-            if region == 3 and j % 3 != 1:
-                g.polygon(
-                    [
-                        (xx, yy),
-                        (xx + step, ny),
-                        (xx + step * 0.7, max(yy, ny) + 3),
-                        (xx + step * 0.4, max(yy, ny) + 1),
-                        (xx, max(yy, ny) + 3),
-                    ],
-                    fill=palette(base, horizon, 0.6),
-                )
-            elif region == 1 and layer:
-                for q in range(3):
-                    x = xx + q * 3
-                    y = yy + rng.randrange(-1, 2)
-                    g.polygon(
-                        [(x - 3, y + 1), (x + 1, y - 6), (x + 4, y + 2)], fill=base
-                    )
-            elif j % 3 == 0:
-                g.line(
-                    [(xx, yy + 1), (xx + 3, yy + 4), (xx + 8, yy + 6)],
-                    fill=shade(base, 9),
-                )
     # The upper 96 pixels carry the panorama. Signwriters share the unused atlas
     # strip below it, one cursive site sign in each 128 by 32 cell.
     from site_names import NAMES
 
     panel = Image.new("RGB", (1024, 128), (62, 52, 43))
-    panel.paste(img.resize((1024, 94), Image.Resampling.LANCZOS), (0, 1))
+    panel.paste(survey_sky(region), (0, 1))
     panel.paste(panel.crop((0, 1, 1024, 2)), (0, 0))
     panel.paste(panel.crop((0, 94, 1024, 95)), (0, 95))
     g = ImageDraw.Draw(panel)
     for j, name in enumerate((*NAMES[region], "South Road", "North Road")):
         x = 128 * j
-        bg = palette(SKY[region][3], (62, 53, 41), 0.5)
+        bg = palette(SIGN_TINTS[region], (62, 53, 41), 0.5)
         g.rectangle((x, 97, x + 127, 127), fill=bg)
         g.rectangle((x + 3, 99, x + 124, 125), outline=(190, 155, 97))
         for size in range(19, 10, -1):

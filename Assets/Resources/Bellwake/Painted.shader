@@ -49,8 +49,11 @@ Shader "Wizzard/BellwakePaint" {
  clip(c.a-.45);
  #endif
  #if defined(BELLWAKE_SHOP_WINDOW)
- half3 lamplit = c.rgb * half3(1.55, .99, .61);
- c.rgb=lerp(WizzardSurfaceLight(c.rgb,i.shade,0,0),lamplit,_BellwakeNight*.91);
+ // Warm the painted glimpses inside each shop. Dark shelves still silhouette
+ // against the glass because the lamp follows the value of the original tile.
+ half pane=saturate(dot(c.rgb,half3(.37,.49,.14))*3);
+ half3 lamplit=c.rgb*half3(1.48,1.03,.72)+pane*half3(.24,.11,.025);
+ c.rgb=lerp(WizzardSurfaceLight(c.rgb,i.shade,0,0),lamplit,_BellwakeNight*.94);
  #else
  c.rgb=WizzardSurfaceLight(c.rgb,i.shade,_Glow,_Window);
  #endif

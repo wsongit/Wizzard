@@ -1,4 +1,4 @@
-import { fitGroundBrush, preparePaint, updatePaintClock } from "./paint.js";
+import { applyMarketLamplight, bakeMarketLamplight, fitGroundBrush, preparePaint, updatePaintClock } from "./paint.js";
 import {ValleyLight, marketLife} from "./market.js";
 import {Grove} from "./grove.js";
 import {ForestCall,callAngle} from "./forest_call.js";
@@ -137,6 +137,7 @@ window.addEventListener("pagehide", () => {
   if (started && !busy) save(true);
 });
 document.addEventListener("visibilitychange", () => {
+  if (document.hidden) marketAnimation?.silence();
   if (document.hidden && started && !busy) save(true);
 });
 function fail(error) {
@@ -192,14 +193,14 @@ let music = null,
   musicGeneration = 0;
 const themeKey = () => (works.active ? works.room.theme : state().ending ? "Morning" : locationKey());
 const pilgrimScore = {
-  coast: "PilgrimTide",
-  wood: "PilgrimAlder",
-  glass: "PilgrimGlass",
-  snow: "PilgrimStars",
+  coast: ["PilgrimTide", "NightTide"],
+  wood: ["PilgrimAlder", "NightAlder"],
+  glass: ["PilgrimGlass", "NightEmber"],
+  snow: ["PilgrimStars", "NightSnow"],
 };
 const musicKey = () =>
   pilgrim.progress.active
-    ? pilgrimScore[pilgrim.volume.region] || "StillBelfry"
+    ? pilgrimScore[pilgrim.volume.region]?.[pilgrim.room.road ? 1 : 0] || "StillBelfry"
     : walking || visiting
       ? "Bellmarket"
       : (works.active && works.room.score) || themeKey();
@@ -420,10 +421,10 @@ async function enterPilgrimChamber(from = null) {
   nodes = { Spawn: { position: pilgrimSpawn(from, pilgrim, tree) } };
   const outdoors = r.kind === "field";
   const skyColor = {
-    coast: 0xa8c8c1,
-    wood: 0x98b9a0,
-    glass: 0xbdae91,
-    snow: 0x8795b1,
+    coast: 0x28394b,
+    wood: 0x253347,
+    glass: 0x362f49,
+    snow: 0x2a354e,
   }[pilgrim.volume.region];
   const extent = outdoors
     ? pilgrim.field.span
@@ -451,7 +452,6 @@ async function enterPilgrimChamber(from = null) {
     daylight.bind(theme, scene.fog, [], minutes);
   }
   sky.material.needsUpdate = true;
-  pilgrimSet.material.color.setRGB(1,1,1);
   resetFeet();
   if (outdoors || r.kind === "vault") {
     const pos = nodes.Spawn.position;
@@ -735,6 +735,7 @@ async function visitHouse(d){
   const feet=(vr.session?vr.body.start:capsule.start).clone();feet.y-=vr.session ? .23 : .26;
   try{
     await loadingFrame();await houses.enter(d);
+    marketAnimation?.silence();
     houseReturn={feet,yaw,pitch,title:$("location").textContent,journalHidden:$("journal").hidden};
     $("journal").hidden=true;
     streetTree=tree;tree=houses.collision;group.visible=false;sky.visible=false;
@@ -1010,10 +1011,13 @@ async function loadRoom() {
     if (o.name.startsWith("A_")) markers.push(o);
     if (o.isMesh) {
       const old = o.material;
+      const nearLantern = key === "Bellmarket" && (old.name === "TaviAtelier" || old.name === "ResidentCloth");
+      if (nearLantern) bakeMarketLamplight(o);
       if (works.active && old.name === key + "Survey") surveyImage = old.map.source.data;
       if (!palette.has(old)) {
         const paint = new T.MeshLambertMaterial({ map: old.map, color: old.color, side: T.DoubleSide });
         preparePaint(paint, old.name);
+        if (nearLantern) applyMarketLamplight(paint);
         if (old.name === key + "Ground" && key !== "SillwaterOffice") {
           const p = data.groundPrints;
           const profile = p.field.includes(key) ? 0 : p.earth.includes(key) ? 1 : p.snow.includes(key) ? 3 : 2;
@@ -2000,6 +2004,7 @@ $("timings").onclick = () => {
 };
 $("sound").onclick = () => {
   muted = !muted;
+  if (muted) marketAnimation?.silence();
   effects.forEach((a) => (a.muted = muted));
   if (music) music.muted = muted;
   if (pilotReply) pilotReply.muted=muted;
@@ -2133,7 +2138,7 @@ function loop(time, frame) {
       waterwheel.speed+=T.MathUtils.clamp(target-waterwheel.speed,-12*delta,12*delta);
       if(waterwheel.speed>0)waterwheel.wheel.rotateOnAxis(waterwheel.axis,waterwheel.speed*delta*Math.PI/180);
     }
-    marketAnimation?.update(delta,daylight.night.value,vr.session ? vr.head : camera.position,muted);
+    marketAnimation?.update(delta,daylight.yardNight,vr.session ? vr.head : camera.position,muted);
   }
   if (vr.session) {
     vr.update(frame, delta, book || dialogueShade.visible || houses.reading, dialogueShade.visible);
@@ -2157,8 +2162,6 @@ function loop(time, frame) {
       lightInterval+=delta;
       if (lightInterval>=.25) {
         daylight.apply(minutes);
-        const night=daylight.night.value;
-        pilgrimSet.material.color.setRGB(1-night*.55,1-night*.49,1-night*.30);
         lightInterval=0;
       }
     }

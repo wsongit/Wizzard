@@ -6,6 +6,8 @@ from scipy.signal import butter, sosfilt
 from scipy.io import wavfile
 import subprocess, tempfile, sys
 
+from night_music import field_tones
+
 dst = Path(__file__).resolve().parents[2] / "Assets/Resources/Bellwake/Audio"
 rate = 22050
 
@@ -134,6 +136,9 @@ for idx, (name, beat, roots, line, instr) in enumerate(sets):
     noise = np.random.default_rng(904 + idx).normal(0, 1, n)
     air = sosfilt(butter(2, [160, 1250], btype="bandpass", fs=rate, output="sos"), noise)
     audio += air * 0.023 * (0.65 + 0.35 * np.cos(np.arange(n) * 2 * np.pi / n))
+    if name in ("Bellmarket", "RootChoir"):
+        region = "alder" if name == "RootChoir" else "tide"
+        audio += .52 * field_tones(region, n / rate, rate, 561 + idx)
     save(name, audio)
 for name, note in [("Leaf", 67), ("Ember", 62), ("Tide", 57), ("Toll", 39)]:
     if sys.argv[1:] and name not in sys.argv[1:]: continue

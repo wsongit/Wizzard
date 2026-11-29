@@ -1,7 +1,6 @@
 """Paint the cut-bank, stair stone and turf for the opening village at 64 texels per tile."""
 from pathlib import Path
 import numpy as np
-from scipy.ndimage import gaussian_filter
 from PIL import Image
 from surface_paint import save_tile
 
@@ -20,7 +19,20 @@ def well_materials():
             cord[j,i]=np.array((148,121,77))+(14 if turn<2 else -18 if turn>5 else 2)+rng.uniform(-6,6)
     save('FlaxCord',cord)
 
+def lantern_spill(pixels):
+    # The painted panes hang 48 cm out from the posts at (-4,-7) and (4,-7).
+    # Keep the original path grain and the feet of the cast shadows in the wash.
+    height, width = pixels.shape[:2]
+    row, column = np.ogrid[:height, :width]
+    x = (column + .5) * 40 / width - 20
+    y = 20 - (row + .5) * 40 / height
+    nearest = np.minimum((x + 3.52) ** 2, (x - 4.48) ** 2) + (y + 7) ** 2
+    falloff = np.maximum(0, 1 - nearest / 3.6 ** 2) ** 2
+    warm = pixels * np.array([.54, .20, -.11]) + np.array([17, 9, 2])
+    return np.clip(pixels + falloff[:, :, None] * warm, 0, 255)
+
 def make():
+    from scipy.ndimage import gaussian_filter
     well_materials()
     save_tile("MarketCutbank", out)
 

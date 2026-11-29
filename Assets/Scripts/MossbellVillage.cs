@@ -70,7 +70,7 @@ namespace Wizzard
             previousShadowDistance=QualitySettings.shadowDistance;previousShadowQuality=QualitySettings.shadows;
             previousShadowResolution=QualitySettings.shadowResolution;previousShadowCascades=QualitySettings.shadowCascades;
             previousStepOffset=player.GetComponent<CharacterController>().stepOffset;
-            var sunObject=GameObject.Find("Afternoon sun");sun=sunObject!=null?sunObject.GetComponent<Light>():null;
+            sun=RenderSettings.sun;
             if(sun!=null) { previousSunShadows=sun.shadows;previousSunRotation=sun.transform.rotation; }
             villageSky=new Material(Shader.Find("Wizzard/BellwakeSky"));
             BellwakeDaylight.SetPanorama(villageSky,Resources.Load<Cubemap>("Bellwake/Skies/Bellmarket"));

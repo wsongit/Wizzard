@@ -40,13 +40,26 @@ namespace Wizzard
             if(outside && !material.GetTexture("_Stars"))
                 material.SetTexture("_Stars",Resources.Load<Cubemap>("Bellwake/Skies/HillStars"));
         }
-        public static Vector3 SetSkyClock(float minutes)
+        // The bell clock still drives schedules. Its 24 hours move the moon through a
+        // shallow arc over the woods, from blue hour to the deepest part of the night.
+        static Vector3 SetSkyClock(float arc, float phase, bool outside)
         {
+            var moon=new Vector3(Mathf.Cos(arc),.80f-.12f*phase,phase).normalized;
+            Shader.SetGlobalVector("_BellwakeMoonDir",moon);
+            Shader.SetGlobalFloat("_BellwakeNight",outside ? .87f-.11f*phase : .10f);
+            Shader.SetGlobalFloat("_BellwakeDusk",outside ? .23f*(1+phase) : 1f);
+            return moon;
+        }
+        public static void LightOpening(Light light)
+        {
+            const float minutes=420;
             float arc=(minutes/1440f-.25f)*2*Mathf.PI;
-            float cross=Mathf.Cos(arc);
-            var solar=new Vector3(.85f*cross,Mathf.Sin(arc),.527f*cross).normalized;
-            Shader.SetGlobalVector("_BellwakeSunDir",solar);
-            return solar;
+            Vector3 moon=SetSkyClock(arc,Mathf.Sin(arc),true);
+            light.transform.rotation=Quaternion.LookRotation(-moon,Vector3.up);
+            light.color=new Color(.74f,.82f,.96f);
+            light.intensity=.62f;
+            RenderSettings.ambientLight=new Color(.30f,.36f,.45f);
+            RenderSettings.fogColor=new Color(.38f,.43f,.51f);
         }
         public void Bind(BellwakeSatchel value) { clock=value; }
         public void SetHorizon(Color color,bool outside=true) { daylightFog=color; outdoor=outside; Apply(); }
@@ -61,25 +74,22 @@ namespace Wizzard
         void Apply()
         {
             if(clock==null)return;
-            Vector3 solar=SetSkyClock(clock.minutes);
-            float sunHeight=solar.y;
-            float day=outdoor ? Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.25f,.32f,sunHeight)) : 1;
-            float sunset=outdoor ? 1-Mathf.Clamp01(Mathf.Abs(sunHeight)*4) : 0;
-            Night=1-day;
-            Shader.SetGlobalFloat("_BellwakeNight",Night);
-            Shader.SetGlobalFloat("_BellwakeDusk",sunset);
+            float arc=(clock.minutes/1440f-.25f)*2*Mathf.PI;
+            float phase=Mathf.Sin(arc);
+            Vector3 moon=SetSkyClock(arc,phase,outdoor);
+            // Yard routines and the timepiece follow the same sunrise/sunset as saved games.
+            Night=outdoor ? 1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.25f,.32f,phase)) : 0;
             var sun=RenderSettings.sun;
             if(sun!=null)
             {
-                float side=day*2-1;
-                Vector3 direct=new Vector3(solar.x*side,Mathf.Max(.24f,Mathf.Abs(sunHeight)),solar.z*side);
-                sun.transform.rotation=outdoor ? Quaternion.LookRotation(-direct,Vector3.forward) : Quaternion.Euler(51,-33,0);
-                sun.color=Color.Lerp(new Color(.98f,.97f,.87f),new Color(1,.68f,.42f),sunset);
-                sun.intensity=Mathf.Lerp(.30f,1.08f,day);
+                sun.transform.rotation=outdoor ? Quaternion.LookRotation(-moon,Vector3.up) : Quaternion.Euler(51,-33,0);
+                sun.color=outdoor ? new Color(.70f,.79f,1f) : new Color(1f,.80f,.58f);
+                sun.intensity=outdoor ? .56f+.08f*phase : .80f;
             }
-            var glow=Color.Lerp(daylightFog,new Color(.72f,.48f,.39f),sunset*.42f);
-            RenderSettings.fogColor=Color.Lerp(new Color(.075f,.11f,.19f),glow,day);
-            RenderSettings.ambientLight=Color.Lerp(new Color(.19f,.24f,.34f),new Color(.65f,.69f,.52f),day);
+            Color mist=Color.Lerp(new Color(.30f,.35f,.44f),new Color(.38f,.43f,.51f),.5f+.5f*phase);
+            RenderSettings.fogColor=outdoor ? Color.Lerp(mist,daylightFog,.09f) :
+                Color.Lerp(new Color(.23f,.19f,.24f),daylightFog,.15f);
+            RenderSettings.ambientLight=outdoor ? new Color(.30f,.36f,.45f) : new Color(.46f,.38f,.32f);
             var view=Camera.main;
             if(view!=null && view.clearFlags==CameraClearFlags.SolidColor)
                 view.backgroundColor=RenderSettings.fogColor;

@@ -827,32 +827,37 @@ namespace Wizzard
                     string theme=pilgrimChamber.Theme;
                     if (!score.clip || score.clip.name!=theme)
                     {
+                        var priorScore=score.clip;
+                        score.Stop();
+                        score.clip=null;
+                        if (priorScore) Resources.UnloadAsset(priorScore);
                         var music=Resources.LoadAsync<AudioClip>(Path+"Audio/"+theme);
                         yield return music;
                         score.clip=music.asset as AudioClip;
                         if (score.clip) score.Play();
                     }
-                    if (pilgrimChamber.Panorama != null)
-                    {
-                        var horizon=Resources.LoadAsync<Cubemap>(Path+"Skies/"+pilgrimChamber.Panorama);
-                        yield return horizon;
-                        roadSky=horizon.asset as Cubemap;
-                        BellwakeDaylight.SetPanorama(sky,roadSky);
-                        RenderSettings.skybox=sky;
-                        cam.clearFlags=CameraClearFlags.Skybox;
-                        daylight.SetHorizon(new Color(.62f,.71f,.71f),true);
-                        RenderSettings.fogStartDistance=320;
-                        RenderSettings.fogEndDistance=1150;
-                    }
-                    else if (roadSky)
+                    string panorama=pilgrimChamber.Panorama;
+                    if (roadSky && roadSky.name!=panorama)
                     {
                         BellwakeDaylight.SetPanorama(sky,null);
                         RenderSettings.skybox=null;
                         Resources.UnloadAsset(roadSky);
                         roadSky=null;
-                        cam.clearFlags=CameraClearFlags.SolidColor;
-                        daylight.SetHorizon(new Color(.12f,.13f,.17f),false);
                     }
+                    if (panorama!=null && !roadSky)
+                    {
+                        var horizon=Resources.LoadAsync<Cubemap>(Path+"Skies/"+panorama);
+                        yield return horizon;
+                        roadSky=horizon.asset as Cubemap;
+                        BellwakeDaylight.SetPanorama(sky,roadSky);
+                    }
+                    bool openAir=pilgrimChamber.OpenAir;
+                    RenderSettings.skybox=roadSky ? sky : null;
+                    cam.clearFlags=roadSky ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+                    // Survey fields have painted horizon geometry. All other chambers are enclosed.
+                    daylight.SetHorizon(openAir ? new Color(.38f,.43f,.51f) : new Color(.23f,.19f,.24f),openAir);
+                    RenderSettings.fogStartDistance=openAir ? 320 : 24;
+                    RenderSettings.fogEndDistance=openAir ? 1150 : pilgrimChamber.FarPlane*1.5f;
                     cam.farClipPlane=pilgrimChamber.FarPlane;
                     yield return pilgrimChamber.PrepareArt();
                     pilgrimChamber.Open();
@@ -965,6 +970,17 @@ namespace Wizzard
         void PrepareMovingScenery(string key)
         {
             houses.Bind(key, nodes, set.transform);
+            if (key=="Bellmarket")
+            {
+                // Tavi stands just inside the western lantern's pool. Reuse the
+                // warm glazing tint on her three animated parts without adding a light.
+                var reflectedLight=new MaterialPropertyBlock();
+                reflectedLight.SetFloat("_Window",.30f);
+                reflectedLight.SetFloat("_Glow",.10f);
+                foreach (string part in new[] {"Speaker","SpeakerArm","SpeakerHead"})
+                    if (nodes.TryGetValue(part,out var bodyPart) && bodyPart.TryGetComponent<MeshRenderer>(out var renderer))
+                        renderer.SetPropertyBlock(reflectedLight);
+            }
             if (nodes.TryGetValue("MillWheel",out var wheel))
                 wheel.gameObject.AddComponent<BellwakeWaterwheel>().Initialize(nodes["WheelAxle"].position-wheel.position,story);
             if (nodes.ContainsKey("MillSails"))

@@ -4,10 +4,16 @@ import android.app.*;
 import android.content.Intent;
 import android.os.*;
 import java.io.*;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 public class GameHost extends Service {
     private static final String CHANNEL = "bellwake-game";
-    private final java.util.concurrent.ExecutorService lifecycle = java.util.concurrent.Executors.newSingleThreadExecutor();
+    // Consecutive service instances share the port. Finish closing the previous
+    // listener before a quick Stop / Open starts the next one.
+    private static final ThreadPoolExecutor HOST_LIFECYCLE = new ThreadPoolExecutor(
+            0, 1, 10, TimeUnit.SECONDS, new LinkedBlockingQueue<Runnable>());
     private LocalHost server;
     @Override public void onCreate() {
         super.onCreate();
@@ -22,7 +28,7 @@ public class GameHost extends Service {
     @Override public int onStartCommand(Intent intent, int flags, int id) {
         if (intent != null && "stop".equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
         final ResultReceiver ready = intent == null ? null : intent.getParcelableExtra("ready");
-        lifecycle.execute(() -> startHost(ready, id));
+        HOST_LIFECYCLE.execute(() -> startHost(ready, id));
         return START_STICKY;
     }
     private void startHost(ResultReceiver ready, int id) {
@@ -42,8 +48,7 @@ public class GameHost extends Service {
     }
     @Override public IBinder onBind(Intent intent) { return null; }
     @Override public void onDestroy() {
-        lifecycle.execute(() -> { if (server != null) server.close(); });
-        lifecycle.shutdown();
+        HOST_LIFECYCLE.execute(() -> { if (server != null) server.close(); });
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }

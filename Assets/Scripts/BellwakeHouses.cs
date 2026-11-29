@@ -285,6 +285,7 @@ public sealed class BellwakeHouses
         room.transform.position = roomOrigin;
         room.layer = MeadowWorld.GroundLayer;
         roomMaterial = Paint("RoomPaint");
+        roomMaterial.SetVector("_Tint",new Vector4(1f,.88f,.78f,1));
         room.AddComponent<MeshFilter>().sharedMesh = roomMesh;
         room.AddComponent<MeshRenderer>().sharedMaterial = roomMaterial;
         room.AddComponent<MeshCollider>().sharedMesh = roomMesh;

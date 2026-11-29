@@ -43,6 +43,34 @@ TILES = [
 ]
 
 
+def night_pane(glasshouse, rng):
+    """Tiny reflected trees between the lead cames, with a warm glint from the room."""
+    tile = Image.new("RGB", (60, 60))
+    pen = ImageDraw.Draw(tile)
+    top = np.array((46, 51, 76) if not glasshouse else (39, 55, 65))
+    horizon = np.array((94, 110, 125) if not glasshouse else (91, 111, 110))
+    for y in range(60):
+        cloud = 2 * math.sin(y * .41)
+        colour = top + (horizon - top) * min(1, y / 42) + cloud
+        pen.line((0,y,59,y), fill=tuple(map(int, colour)))
+    for distance, base in [(0, (55,68,78)), (1, (41,54,62))]:
+        x = -6
+        while x < 65:
+            span = int(rng.integers(4, 10))
+            peak = int(rng.integers(25, 43)) + distance*6
+            pen.polygon([(x-span,60), (x,peak), (x+span,60)], fill=base)
+            x += span
+    # Few broken highlights keep the glass distinct from a hole in the wall.
+    pen.line((23,21,30,10), fill=(134,145,146))
+    pen.line((34,20,36,17), fill=(101,119,132))
+    pen.line((50,52,54,47), fill=(154,131,105))
+    for x in (1,20,39,58):
+        pen.line((x,0,x,59), fill=(53,48,43), width=3)
+    for y in (2,29,57):
+        pen.line((0,y,59,y), fill=(71,59,46), width=3)
+    return tile
+
+
 def paint():
     atlas = Image.new("RGB", (512, 256))
     for i, name in enumerate(TILES):
@@ -73,11 +101,7 @@ def paint():
             tile = Image.fromarray(a)
             pen = ImageDraw.Draw(tile)
             if name in ("window", "glass"):
-                for x in (1, 20, 39, 58):
-                    pen.line((x, 0, x, 60), fill=(66, 66, 48), width=3)
-                for y in (2, 29, 57):
-                    pen.line((0, y, 60, y), fill=(82, 67, 45), width=3)
-                pen.line((23, 24, 32, 9), fill=(202, 205, 169), width=3)
+                tile = night_pane(name == "glass", rng)
             elif name == "door":
                 for x in range(1, 60, 12):
                     pen.line((x, 0, x, 59), fill=(55, 40, 29), width=2)

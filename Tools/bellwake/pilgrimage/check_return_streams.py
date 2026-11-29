@@ -13,6 +13,12 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 STORE = "wizzard.bellwake.desktop.v1"
+REGIONAL_SCORES = {
+    "coast": ("PilgrimTide", "NightTide"),
+    "wood": ("PilgrimAlder", "NightAlder"),
+    "glass": ("PilgrimGlass", "NightEmber"),
+    "snow": ("PilgrimStars", "NightSnow"),
+}
 AIM = """async type => {
     function frame() { return new Promise(requestAnimationFrame); }
     for (let i=0; i<6 && bellProbe().dialogue; i++) {
@@ -83,9 +89,15 @@ async def region(browser, url, index):
         )
         samples.append(
             await page.evaluate(
-                "()=>({room:bellProbe().pilgrimage.room,gpu:bellProbe().gpu,draws:bellProbe().calls,triangles:bellProbe().tris})"
+                """() => {
+                    const p = bellProbe();
+                    return {room:p.pilgrimage.room, gpu:p.gpu, draws:p.calls, triangles:p.tris, score:p.musicTheme};
+                }"""
             )
         )
+        room = volume["rooms"][samples[-1]["room"]]
+        indoor, road_score = REGIONAL_SCORES[volume["region"]]
+        assert samples[-1]["score"] == (road_score if room.get("road") else indoor), samples[-1]
     for i in (4, 5, 6, 7):
         prior, latest = samples[i - 2], samples[i]
         assert prior["room"] == latest["room"]

@@ -1,7 +1,7 @@
 import groundPrint from "../../../Assets/Shaders/BellwakeGroundPrint.cginc";
 import kilnPaint from "../../../Assets/Shaders/BellwakeKiln.cginc";
 import residentEyes from "../../../Assets/Shaders/BellwakeEyes.cginc";
-import { LinearFilter, LinearMipmapLinearFilter } from "three";
+import { Float32BufferAttribute, LinearFilter, LinearMipmapLinearFilter, Matrix3, Vector3 } from "three";
 
 // Match the Unity world's three-point magnification. At a distance, sample the
 // ordinary anisotropic mip chain so small leaves and roof edges stay steady in VR.
@@ -108,4 +108,39 @@ export function preparePaint(material, name) {
   material.map.magFilter = LinearFilter;
   material.map.minFilter = LinearMipmapLinearFilter;
   material.map.anisotropy = 2;
+}
+
+// Bellmarket's two hanging horn lanterns sit on fixed crooks (sets.py, lamp).
+// Bake their contribution into each nearby resident once, in the resting pose.
+export function bakeMarketLamplight(mesh) {
+  mesh.updateWorldMatrix(true, false);
+  const geometry = mesh.geometry;
+  const normals = geometry.getAttribute("normal");
+  const points = geometry.getAttribute("position");
+  const weights = new Float32Array(points.count);
+  const p = new Vector3(), n = new Vector3();
+  const normalMatrix = new Matrix3().getNormalMatrix(mesh.matrixWorld);
+  for (let i = 0; i < points.count; i++) {
+    p.fromBufferAttribute(points, i).applyMatrix4(mesh.matrixWorld);
+    n.fromBufferAttribute(normals, i).applyNormalMatrix(normalMatrix);
+    const dx = (p.x < .48 ? -3.52 : 4.48) - p.x, dy = 2.15 - p.y, dz = 7 - p.z;
+    const distanceSq = dx*dx + dy*dy + dz*dz;
+    const reach = Math.max(0, 1 - distanceSq / 21);
+    const facing = Math.max(0, (n.x*dx + n.y*dy + n.z*dz) / Math.sqrt(Math.max(.01, distanceSq)));
+    weights[i] = reach*reach * (.29 + .71*facing);
+  }
+  geometry.setAttribute("lampWeight", new Float32BufferAttribute(weights, 1));
+}
+
+export function applyMarketLamplight(material) {
+  const compile = material.onBeforeCompile;
+  const program = material.customProgramCacheKey();
+  material.onBeforeCompile = shader => {
+    compile(shader);
+    shader.vertexShader = "attribute float lampWeight; varying float lanternSpill;\n" + shader.vertexShader
+      .replace("#include <color_vertex>", "#include <color_vertex>\n lanternSpill = lampWeight;");
+    shader.fragmentShader = "varying float lanternSpill;\n" + shader.fragmentShader
+      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(1.42,.64,.19) * lanternSpill;");
+  };
+  material.customProgramCacheKey = () => program + "_market_lanterns";
 }

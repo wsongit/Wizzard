@@ -42,6 +42,7 @@ export class TrackedRunner {
     this.canvas = document.createElement("canvas");
     this.canvas.width = 896;
     this.canvas.height = 240;
+    this.captionScale = 1;
     this.ink = new T.CanvasTexture(this.canvas);
     this.ink.colorSpace = T.SRGBColorSpace;
     this.card = new T.Mesh(
@@ -335,7 +336,7 @@ export class TrackedRunner {
       this.guard.quaternion.copy(this.rotation);
     }
     this.card.position
-      .set(0, this.mapMode ? -0.06 : -0.38, -1.63)
+      .set(0, this.mapMode ? -0.06 : Math.min(-0.06, -0.38 + (this.captionScale - 1) * 0.19), -1.63)
       .applyQuaternion(this.rotation)
       .add(this.head);
     this.card.quaternion.copy(this.rotation);
@@ -359,7 +360,7 @@ export class TrackedRunner {
   releaseSheet() {
     if (!this.mapInk) return;
     this.card.material.map = this.ink;
-    this.card.scale.y = 1;
+    this.card.scale.y = this.captionScale;
     this.mapMode = false;
     this.mapInk.dispose();
     this.mapInk = null;
@@ -367,7 +368,7 @@ export class TrackedRunner {
   caption(title, words, footer = "") {
     if (this.mapMode) {
       this.card.material.map = this.ink;
-      this.card.scale.y = 1;
+      this.card.scale.y = this.captionScale;
       this.mapMode = false;
     }
     if (!this.ready) return;
@@ -377,29 +378,40 @@ export class TrackedRunner {
     if (key === this.cached) return;
     this.cached = key;
     const c = this.canvas.getContext("2d");
-    c.fillStyle = "#172923";
-    c.fillRect(0, 0, 896, 240);
-    c.fillStyle = "#d5ae68";
-    c.fillRect(0, 0, 7, 240);
-    c.font = "bold 24px sans-serif";
-    c.fillText(title.toUpperCase(), 30, 40);
     c.font = "32px Georgia, serif";
-    c.fillStyle = "#fff2cf";
-    let line = "",
-      y = 86;
+    const lines = [];
+    let line = "";
     for (const w of words.split(/\s+/)) {
       const next = line ? line + " " + w : w;
       if (line && c.measureText(next).width > 830) {
-        c.fillText(line, 30, y);
-        y += 37;
+        lines.push(line);
         line = w;
       } else line = next;
     }
-    c.fillText(line, 30, y);
+    lines.push(line);
+    const lastBaseline = 86 + 37 * (lines.length - 1);
+    const height = Math.max(240, lastBaseline + (footer ? 49 : 22));
+    if (height > this.canvas.height) {
+      this.ink.dispose();
+      this.canvas.height = height;
+    }
+    this.ink.repeat.y = height / this.canvas.height;
+    this.ink.offset.y = 1 - this.ink.repeat.y;
+    this.captionScale = height / 240;
+    this.card.scale.y = this.captionScale;
+    c.fillStyle = "#152427";
+    c.fillRect(0, 0, 896, height);
+    c.fillStyle = "#d5ae68";
+    c.fillRect(0, 0, 7, height);
+    c.font = "bold 24px sans-serif";
+    c.fillText(title.toUpperCase(), 30, 40, 836);
+    c.font = "32px Georgia, serif";
+    c.fillStyle = "#fff2cf";
+    lines.forEach((text, i) => c.fillText(text, 30, 86 + 37 * i, 836));
     if (footer) {
       c.fillStyle = "#d5ae68";
       c.font = "20px sans-serif";
-      c.fillText(footer, 30, 229);
+      c.fillText(footer, 30, height - 11, 836);
     }
     this.ink.needsUpdate = true;
   }

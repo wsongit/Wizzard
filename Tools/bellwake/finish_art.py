@@ -286,6 +286,9 @@ def bake_ground(key, height=None):
     pixels = np.array(Image.open(base), dtype=float) * (
         1 - np.array(shade)[:, :, None] / 255 * np.array([0.99, 0.91, 0.79])
     )
+    if key == "Bellmarket":
+        from market_paint import lantern_spill
+        pixels = lantern_spill(pixels)
     Image.fromarray(np.uint8(np.clip(pixels, 0, 255))).save(path)
     paint = mats[key + "Ground"].node_tree.nodes.get("Image Texture").image
     if paint.packed_file:

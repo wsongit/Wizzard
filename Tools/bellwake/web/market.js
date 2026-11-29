@@ -92,6 +92,9 @@ export function marketLife(nodes,soundURL) {
       if(!muted && byYard>0 && night>.15) voice("YardDusk",night*.08*byYard,true);
       else voices.get("YardDusk")?.pause();
     },
+    silence() {
+      for (const audio of voices.values()) audio.pause();
+    },
     release() {
       for (const audio of voices.values()){
         audio.pause();audio.removeAttribute("src");audio.load();
@@ -106,54 +109,74 @@ export class ValleyLight {
     this.outdoors=new Set(outdoors);
     this.sky=sky; this.hemi=hemi; this.sun=sun;
     this.azimuth={value:new T.Vector3()};
-    this.night={value:0}; this.dusk={value:0}; this.outside={value:0};
-    this.nightFog=new T.Color(0x24314a); this.duskFog=new T.Color(0xc4836c);
-    this.fogColor=new T.Color(); this.lightColor=new T.Color(0xffedc5);
-    this.blueSky=new T.Color(0x9eb2e0); this.warmSky=new T.Color(0xfff6db);
-    this.moonlight=new T.Color(0xb1c4ed); this.sunset=new T.Color(0xffb786);
+    this.panorama={value:null};
+    this.night={value:1}; this.outside={value:0};
+    this.horizon=new T.Color(0x626d82);
+    this.indoorFog=new T.Color(0x504554);
+    this.roomFog=new T.Color();
+    this.moonlight=new T.Color(0xc1d3f1);
+    this.candlelight=new T.Color(0xffcca0);
     sky.material.onBeforeCompile = shader => {
-      shader.uniforms.valleyOutside=this.outside; shader.uniforms.valleySun=this.azimuth; shader.uniforms.valleyNight=this.night;
-      shader.uniforms.valleyDusk=this.dusk; shader.uniforms.valleyStars={value:stars};
+      shader.uniforms.map=this.panorama;
+      shader.uniforms.valleyOutside=this.outside;
+      shader.uniforms.valleyMoon=this.azimuth;
+      shader.uniforms.valleyStars={value:stars};
       shader.vertexShader="varying vec3 valleyDirection;\n"+shader.vertexShader.replace(
         "#include <begin_vertex>","#include <begin_vertex>\nvalleyDirection=position;");
-      shader.fragmentShader="varying vec3 valleyDirection;uniform vec3 valleySun;uniform float valleyNight,valleyDusk,valleyOutside;uniform sampler2D valleyStars;\n"+shader.fragmentShader.replace(
+      shader.fragmentShader="varying vec3 valleyDirection; uniform vec3 valleyMoon; uniform float valleyOutside; uniform sampler2D valleyStars;\n"+shader.fragmentShader.replace(
         "#include <map_fragment>",`#include <map_fragment>
         if(valleyOutside>.5){
-        vec3 d=normalize(valleyDirection);
-        float above=smoothstep(.18,.28,d.y);
-        float dusk=valleyDusk*clamp(1.15-2.*abs(d.y),0.,1.);
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.04,.59,.56)+vec3(.11,.014,.004),dusk*.72);
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.043,.066,.17),valleyNight);
-        float solar=dot(d,valleySun);
-        diffuseColor.rgb+=above*(smoothstep(.99930,.99952,solar)*(1.-valleyNight)*vec3(.9,.67,.34)
-          +smoothstep(.99947,.99965,-solar)*valleyNight*vec3(.58,.67,.79));
-        if(valleyNight>.005) diffuseColor.rgb+=texture2D(valleyStars,vMapUv).rgb*above*valleyNight;
+          vec3 d=normalize(valleyDirection);
+          float above=smoothstep(.50,.60,d.y);
+          float moon=dot(d,valleyMoon);
+          float skyLuma=dot(diffuseColor.rgb,vec3(.21,.72,.07));
+          float clearSky=1.-smoothstep(.035,.17,skyLuma);
+          diffuseColor.rgb+=texture2D(valleyStars,vMapUv).rgb*above*clearSky*.70;
+          float airglow=smoothstep(.987,1.,moon);
+          diffuseColor.rgb+=above*airglow*airglow*vec3(.027,.038,.064)
+                           + smoothstep(.99958,.99976,moon)*vec3(.87,.91,.86);
         }`);
     };
   }
-  release() { this.windows=[]; this.fog=null; }
+  release() {
+    // A hidden sky never renders a frame to replace the previous panorama sampler.
+    this.panorama.value=null;
+    this.windows=[]; this.fog=null;
+  }
   bind(theme,fog,palette,minutes) {
     this.exterior=this.outdoors.has(theme);
-    this.fog=fog; this.fogColor.copy(fog.color);
+    this.moonFloor=(theme==="RimePost" || theme==="Cairnwatch") ? .64 : .50;
+    this.fog=fog; this.roomFog.copy(fog.color);
     this.windows=[];
     for(const [old,paint] of palette) if(old.name==="WindowLight" || old.name==="WindowDark" || old.name==="ShopWindows") {
       // Glazing is a separate mesh from the dark timber crossbars.
-      this.windows.push([paint,old.name==="WindowLight" ? .84 : old.name==="ShopWindows" ? .59 : .47]);
+      this.windows.push([paint,old.name==="WindowLight" ? .76 : old.name==="ShopWindows" ? .56 : .30]);
     }
     this.outside.value=this.exterior ? 1 : 0;
     this.apply(minutes);
   }
   apply(minutes) {
-    const arc=(minutes/1440-.25)*2*Math.PI, h=Math.sin(arc), c=Math.cos(arc);
-    const day=this.exterior ? smooth(h,-.25,.32) : 1;
-    const night=1-day, dusk=this.exterior ? Math.max(0,1-4*Math.abs(h)) : 0;
-    this.azimuth.value.set(.85*c,h,.527*c).normalize(); this.night.value=night; this.dusk.value=dusk;
-    this.hemi.color.copy(this.warmSky).lerp(this.blueSky,night); this.hemi.intensity=1.35*(1-.67*night);
-    this.sun.intensity=1.65*(1-.72*night);
-    this.sun.color.copy(this.lightColor).lerp(this.sunset,dusk).lerp(this.moonlight,night);
-    if(this.exterior) this.sun.position.set(.85*c*(2*day-1),Math.max(.24,Math.abs(h)),.527*c*(2*day-1));
-    else this.sun.position.set(-9,15,8);
-    this.fog.color.copy(this.fogColor).lerp(this.duskFog,dusk*.42).lerp(this.nightFog,night);
-    for(const [paint,glow] of this.windows)paint.emissive.setRGB(1,.40,.058).multiplyScalar(glow*night);
+    if(!this.fog)return;
+    // The original clock still drives schedules. The moon circles above the
+    // painted ridges, so a long visit never abruptly relights the landscape.
+    const phase=minutes/1440*2*Math.PI, height=this.moonFloor+.07*(1+Math.cos(phase));
+    this.azimuth.value.set(Math.sin(phase),height,Math.cos(phase)).normalize();
+    this.night.value=this.exterior ? 1 : 0;
+    this.yardNight=1-smooth(Math.sin(phase-Math.PI*.5),-.25,.32);
+    if(this.exterior){
+      this.hemi.color.setHex(0xb0c5db); this.hemi.groundColor.setHex(0x737783);
+      this.hemi.intensity=1.04;
+      this.sun.color.copy(this.moonlight); this.sun.intensity=.88+.12*Math.cos(phase);
+      this.sun.position.copy(this.azimuth.value);
+      this.fog.color.copy(this.horizon);
+    } else {
+      this.hemi.color.setHex(0xc7c5d4); this.hemi.groundColor.setHex(0x867878);
+      this.hemi.intensity=1.10;
+      this.sun.color.copy(this.candlelight); this.sun.intensity=1.29;
+      this.sun.position.set(-9,15,8);
+      this.fog.color.copy(this.indoorFog).lerp(this.roomFog,.10);
+    }
+    for(const [paint,glow] of this.windows)
+      paint.emissive.setRGB(1,.45,.11).multiplyScalar(glow*(this.exterior ? 1 : .65));
   }
 }

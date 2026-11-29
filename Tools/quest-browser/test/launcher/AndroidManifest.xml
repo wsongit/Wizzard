@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.wizzard.launcherregression">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="32"/>
+    <application android:label="Bellwake launcher regression"/>
+    <instrumentation android:name=".LauncherRegression" android:targetPackage="com.wizzard.bellwake.webxr"/>
+</manifest>
