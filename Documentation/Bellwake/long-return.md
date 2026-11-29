@@ -24,14 +24,16 @@ All four environments, the 24 workshops and the 16 roadside exhibits are in the 
 
 ## Time to beat
 
-All 32 chapters took **25h 22m 13s** on a 60 Hz simulation of the desktop game. The route used normal look, sprint and interaction inputs and knew the puzzle solutions. The runner opened each chapter at its entrance, performed 8,297 interactions, and covered 588 km. The regional commissions account for about **21h 19m** of that chapter time. Most of the added playtime is spent travelling between workshops. The route skips the optional wayside stories.
+A fresh desktop save reached its first ending in **26h 42m 02s of active game time**. That run travelled from Bellmarket through all four acts, earned the 32 relics, and made the final story choice. Reloading the last choice also reached the second ending. It used normal sprint, aim and interaction with the puzzle solutions supplied and the physics clock fixed at 60 Hz. Loading screens and reading the open field book are excluded.
+
+All 32 chapters took **25h 23m 08s** on a 60 Hz simulation of the desktop game. The route used normal look, sprint and interaction inputs and knew the puzzle solutions. The runner opened each chapter at its entrance, performed 8,297 interactions, and covered 588 km. The regional commissions account for about **21h 19m** of that chapter time. Most of the added playtime is spent travelling between workshops. The route skips the optional wayside stories.
 
 | Eight chapters in each region | Game-clock time |
 | --- | ---: |
 | Brineward Sound | 6h 12m |
-| The Alder Commons | 6h 28m |
+| The Alder Commons | 6h 29m |
 | The Ember March | 6h 22m |
-| Winterwatch Basin | 6h 19m |
+| Winterwatch Basin | 6h 20m |
 
 The chapter clock pauses during loading and while the book is open. The computer can run these physics steps faster than real time by suppressing GPU draws. The original valley took 1h 56m to 2h 14m in earlier real-clock runs with solutions known. No first-time human or physical-headset time has been measured. [Chapter results and release hashes](long-return-tests.json) · [Earlier valley and Watershed measurements](pilgrimage-timing.md)
 

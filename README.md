@@ -35,7 +35,7 @@ Each district has an entrance on the Bellwake Highroad. Walk to the gold marker 
 
 **Open in Unity** with Unity 2022.3.20f1 and choose **Wizzard → Play Bellwake**. The market sign leads to the original two-kilometre Long Meadow and its Mossbell Village gate.
 
-The 32 regional chapters clocked **25h 22m** in a known-solution test using normal sprint and interaction at a fixed 60 Hz. That figure covers the chapters alone. Three earlier runs timed the original valley route at 1h 56m to 2h 14m. The two measurements together put the main story at roughly **27–28 hours at the tested pace**. First-time and headset completion times remain unmeasured. [Timing method and results](Documentation/Bellwake/long-return.md#time-to-beat)
+A fresh-save, known-solution run reached the first ending after **26h 42m of active game time**, then verified the other ending from the final choice. The test walked, aimed and interacted through the desktop controls with a fixed 60 Hz simulation. First-time and physical Quest completion times remain unmeasured. [Timing method and results](Documentation/Bellwake/long-return.md#time-to-beat)
 
 [Views from all 42 districts](Documentation/Bellwake/district-arrivals.jpg) · [Story, controls, Quest Browser setup and editable art](Documentation/Bellwake/guide.md) · [Validation results](Documentation/Bellwake/validation.md)
 

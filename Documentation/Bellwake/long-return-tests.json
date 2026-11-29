@@ -31,371 +31,371 @@
       "index": 0,
       "volume": "The Uncounted Quay",
       "inputs": 235,
-      "activeSeconds": 2888.72,
-      "returnRoadSeconds": 2493.13,
+      "activeSeconds": 2891.42,
+      "returnRoadSeconds": 2492.92,
       "walkedMeters": {
-        "field": 16410.21,
-        "vault": 1452.87,
-        "chambers": 770.79
+        "field": 16409.99,
+        "vault": 1453.06,
+        "chambers": 770.88
       }
     },
     {
       "index": 1,
       "volume": "The Orchard Under Salt",
       "inputs": 241,
-      "activeSeconds": 2884.28,
-      "returnRoadSeconds": 2458.25,
+      "activeSeconds": 2886.25,
+      "returnRoadSeconds": 2458.42,
       "walkedMeters": {
-        "field": 16276.1,
-        "vault": 1605.21,
-        "chambers": 713.08
+        "field": 16276.13,
+        "vault": 1605.33,
+        "chambers": 713.21
       }
     },
     {
       "index": 2,
       "volume": "The Shoal of Broken Spoons",
       "inputs": 251,
-      "activeSeconds": 2738.55,
-      "returnRoadSeconds": 2322.32,
+      "activeSeconds": 2744.05,
+      "returnRoadSeconds": 2322.13,
       "walkedMeters": {
-        "field": 15349.31,
-        "vault": 1406.1,
-        "chambers": 899.74
+        "field": 15349.45,
+        "vault": 1406.21,
+        "chambers": 900.12
       }
     },
     {
       "index": 3,
       "volume": "The Three-Key Customs House",
       "inputs": 240,
-      "activeSeconds": 2574.63,
-      "returnRoadSeconds": 2141.02,
+      "activeSeconds": 2576.18,
+      "returnRoadSeconds": 2140.98,
       "walkedMeters": {
-        "field": 14237.63,
-        "vault": 1599.77,
-        "chambers": 739.45
+        "field": 14237.53,
+        "vault": 1599.96,
+        "chambers": 739.49
       }
     },
     {
       "index": 4,
       "volume": "The Lanternfish Rooms",
       "inputs": 238,
-      "activeSeconds": 2984.25,
-      "returnRoadSeconds": 2512.33,
+      "activeSeconds": 2985.93,
+      "returnRoadSeconds": 2512.53,
       "walkedMeters": {
-        "field": 16690.37,
-        "vault": 1754.67,
-        "chambers": 787.49
+        "field": 16690.38,
+        "vault": 1754.77,
+        "chambers": 787.53
       }
     },
     {
       "index": 5,
       "volume": "The Salt Kiln Covenant",
       "inputs": 270,
-      "activeSeconds": 2691.1,
-      "returnRoadSeconds": 2134.45,
+      "activeSeconds": 2692.82,
+      "returnRoadSeconds": 2134.52,
       "walkedMeters": {
-        "field": 14298.21,
-        "vault": 2086.71,
-        "chambers": 923.92
+        "field": 14298.44,
+        "vault": 2086.85,
+        "chambers": 923.95
       }
     },
     {
       "index": 6,
       "volume": "The Needle Strait",
       "inputs": 255,
-      "activeSeconds": 2806.97,
-      "returnRoadSeconds": 2327.02,
+      "activeSeconds": 2806.83,
+      "returnRoadSeconds": 2327.1,
       "walkedMeters": {
-        "field": 15526.07,
+        "field": 15526.36,
         "vault": 1850.22,
-        "chambers": 695.34
+        "chambers": 695.28
       }
     },
     {
       "index": 7,
       "volume": "The Parliament of Gulls",
       "inputs": 255,
-      "activeSeconds": 2758.32,
-      "returnRoadSeconds": 2298.63,
+      "activeSeconds": 2757.3,
+      "returnRoadSeconds": 2298.65,
       "walkedMeters": {
-        "field": 15233.48,
-        "vault": 1754.89,
-        "chambers": 765.02
+        "field": 15233.15,
+        "vault": 1754.82,
+        "chambers": 764.96
       }
     },
     {
       "index": 8,
       "volume": "The Pollen Post",
       "inputs": 260,
-      "activeSeconds": 2830.98,
-      "returnRoadSeconds": 2396.45,
+      "activeSeconds": 2830.53,
+      "returnRoadSeconds": 2396.52,
       "walkedMeters": {
-        "field": 15901.1,
-        "vault": 1627.07,
-        "chambers": 696.87
+        "field": 15901.37,
+        "vault": 1627.11,
+        "chambers": 696.72
       }
     },
     {
       "index": 9,
       "volume": "The Charcoal Almanac",
       "inputs": 229,
-      "activeSeconds": 2856.07,
-      "returnRoadSeconds": 2420.95,
+      "activeSeconds": 2857.18,
+      "returnRoadSeconds": 2421.4,
       "walkedMeters": {
-        "field": 16163.46,
-        "vault": 1580.63,
-        "chambers": 664.0
+        "field": 16164.24,
+        "vault": 1580.73,
+        "chambers": 664.06
       }
     },
     {
       "index": 10,
       "volume": "The River in the Roots",
       "inputs": 251,
-      "activeSeconds": 2691.15,
-      "returnRoadSeconds": 2283.93,
+      "activeSeconds": 2698.18,
+      "returnRoadSeconds": 2284.67,
       "walkedMeters": {
-        "field": 15109.61,
-        "vault": 1550.98,
-        "chambers": 680.58
+        "field": 15109.58,
+        "vault": 1551.1,
+        "chambers": 680.77
       }
     },
     {
       "index": 11,
       "volume": "The Woundwood Theatre",
       "inputs": 265,
-      "activeSeconds": 3166.88,
-      "returnRoadSeconds": 2717.87,
+      "activeSeconds": 3168.32,
+      "returnRoadSeconds": 2717.53,
       "walkedMeters": {
-        "field": 18056.98,
-        "vault": 1538.57,
-        "chambers": 813.07
+        "field": 18056.84,
+        "vault": 1538.59,
+        "chambers": 813.27
       }
     },
     {
       "index": 12,
       "volume": "The Moths’ Treasury",
       "inputs": 263,
-      "activeSeconds": 3005.87,
-      "returnRoadSeconds": 2557.73,
+      "activeSeconds": 3010.63,
+      "returnRoadSeconds": 2557.93,
       "walkedMeters": {
-        "field": 16985.89,
-        "vault": 1690.77,
-        "chambers": 709.01
+        "field": 16985.67,
+        "vault": 1690.85,
+        "chambers": 709.16
       }
     },
     {
       "index": 13,
       "volume": "The House of Bark Maps",
       "inputs": 272,
-      "activeSeconds": 2921.4,
-      "returnRoadSeconds": 2418.35,
+      "activeSeconds": 2924.35,
+      "returnRoadSeconds": 2418.65,
       "walkedMeters": {
-        "field": 16019.26,
-        "vault": 1965.88,
-        "chambers": 831.56
+        "field": 16019.66,
+        "vault": 1966.19,
+        "chambers": 831.53
       }
     },
     {
       "index": 14,
       "volume": "The Winter Loan",
       "inputs": 266,
-      "activeSeconds": 2674.02,
-      "returnRoadSeconds": 2156.67,
+      "activeSeconds": 2677.22,
+      "returnRoadSeconds": 2156.48,
       "walkedMeters": {
-        "field": 14384.85,
-        "vault": 1941.13,
-        "chambers": 886.48
+        "field": 14385.15,
+        "vault": 1941.32,
+        "chambers": 886.65
       }
     },
     {
       "index": 15,
       "volume": "The Alder Moot",
       "inputs": 261,
-      "activeSeconds": 3158.82,
-      "returnRoadSeconds": 2639.33,
+      "activeSeconds": 3158.07,
+      "returnRoadSeconds": 2639.17,
       "walkedMeters": {
-        "field": 17476.7,
-        "vault": 2204.14,
-        "chambers": 657.78
+        "field": 17476.45,
+        "vault": 2204.21,
+        "chambers": 657.76
       }
     },
     {
       "index": 16,
       "volume": "The Upside-Down Spring",
       "inputs": 250,
-      "activeSeconds": 2763.62,
-      "returnRoadSeconds": 2334.28,
+      "activeSeconds": 2760.88,
+      "returnRoadSeconds": 2334.42,
       "walkedMeters": {
-        "field": 15315.94,
-        "vault": 1730.46,
-        "chambers": 709.81
+        "field": 15315.51,
+        "vault": 1730.52,
+        "chambers": 709.92
       }
     },
     {
       "index": 17,
       "volume": "The Seedblowers' Treasury",
       "inputs": 280,
-      "activeSeconds": 2814.85,
-      "returnRoadSeconds": 2302.02,
+      "activeSeconds": 2811.8,
+      "returnRoadSeconds": 2301.72,
       "walkedMeters": {
-        "field": 15219.5,
-        "vault": 1844.83,
-        "chambers": 1040.6
+        "field": 15219.66,
+        "vault": 1845.08,
+        "chambers": 1040.59
       }
     },
     {
       "index": 18,
       "volume": "The Span of Little Weights",
       "inputs": 254,
-      "activeSeconds": 2971.97,
-      "returnRoadSeconds": 2501.07,
+      "activeSeconds": 2975.62,
+      "returnRoadSeconds": 2501.17,
       "walkedMeters": {
-        "field": 16622.41,
-        "vault": 1724.82,
-        "chambers": 817.06
+        "field": 16622.85,
+        "vault": 1724.78,
+        "chambers": 817.18
       }
     },
     {
       "index": 19,
       "volume": "The Lanterns' Dress Rehearsal",
       "inputs": 266,
-      "activeSeconds": 2732.42,
-      "returnRoadSeconds": 2232.97,
+      "activeSeconds": 2734.27,
+      "returnRoadSeconds": 2232.63,
       "walkedMeters": {
-        "field": 14976.88,
-        "vault": 1634.82,
-        "chambers": 972.9
+        "field": 14976.56,
+        "vault": 1634.79,
+        "chambers": 972.97
       }
     },
     {
       "index": 20,
       "volume": "The Quarry That Floated",
       "inputs": 243,
-      "activeSeconds": 2951.55,
-      "returnRoadSeconds": 2512.32,
+      "activeSeconds": 2951.35,
+      "returnRoadSeconds": 2512.27,
       "walkedMeters": {
-        "field": 16689.49,
-        "vault": 1499.41,
-        "chambers": 812.91
+        "field": 16689.61,
+        "vault": 1499.47,
+        "chambers": 812.92
       }
     },
     {
       "index": 21,
       "volume": "The Kiln of Unequal Hours",
       "inputs": 252,
-      "activeSeconds": 2826.98,
-      "returnRoadSeconds": 2403.83,
+      "activeSeconds": 2827.52,
+      "returnRoadSeconds": 2403.62,
       "walkedMeters": {
         "field": 15963.42,
-        "vault": 1577.57,
-        "chambers": 671.03
+        "vault": 1577.65,
+        "chambers": 670.98
       }
     },
     {
       "index": 22,
       "volume": "The Orchard Under Green Fire",
       "inputs": 269,
-      "activeSeconds": 2892.77,
-      "returnRoadSeconds": 2463.13,
+      "activeSeconds": 2893.78,
+      "returnRoadSeconds": 2463.23,
       "walkedMeters": {
-        "field": 16312.02,
-        "vault": 1581.45,
-        "chambers": 730.63
+        "field": 16311.64,
+        "vault": 1581.57,
+        "chambers": 730.59
       }
     },
     {
       "index": 23,
       "volume": "The Mountain's Second Mouth",
       "inputs": 270,
-      "activeSeconds": 2981.35,
-      "returnRoadSeconds": 2527.25,
+      "activeSeconds": 2984.73,
+      "returnRoadSeconds": 2527.33,
       "walkedMeters": {
-        "field": 16666.89,
-        "vault": 1721.44,
-        "chambers": 801.93
+        "field": 16666.76,
+        "vault": 1721.52,
+        "chambers": 802.16
       }
     },
     {
       "index": 24,
       "volume": "The House of Thirteen Mittens",
       "inputs": 246,
-      "activeSeconds": 2786.2,
-      "returnRoadSeconds": 2371.08,
+      "activeSeconds": 2787.7,
+      "returnRoadSeconds": 2371.02,
       "walkedMeters": {
-        "field": 15628.82,
-        "vault": 1612.29,
-        "chambers": 697.08
+        "field": 15628.62,
+        "vault": 1612.38,
+        "chambers": 697.1
       }
     },
     {
       "index": 25,
       "volume": "The Rook Post at Blue Hour",
       "inputs": 272,
-      "activeSeconds": 2716.57,
-      "returnRoadSeconds": 2295.02,
+      "activeSeconds": 2717.15,
+      "returnRoadSeconds": 2294.88,
       "walkedMeters": {
-        "field": 15223.45,
-        "vault": 1520.6,
-        "chambers": 724.7
+        "field": 15222.31,
+        "vault": 1520.67,
+        "chambers": 724.66
       }
     },
     {
       "index": 26,
       "volume": "The Stair Beneath the Glacier",
       "inputs": 264,
-      "activeSeconds": 2922.1,
-      "returnRoadSeconds": 2471.48,
+      "activeSeconds": 2925.55,
+      "returnRoadSeconds": 2471.17,
       "walkedMeters": {
-        "field": 16438.04,
-        "vault": 1552.1,
-        "chambers": 832.8
+        "field": 16438.59,
+        "vault": 1552.14,
+        "chambers": 832.91
       }
     },
     {
       "index": 27,
       "volume": "The Tailor of Falling Stars",
       "inputs": 290,
-      "activeSeconds": 2684.5,
-      "returnRoadSeconds": 2235.7,
+      "activeSeconds": 2685.13,
+      "returnRoadSeconds": 2235.57,
       "walkedMeters": {
-        "field": 14729.16,
+        "field": 14729.3,
         "vault": 1589.06,
-        "chambers": 922.13
+        "chambers": 922.2
       }
     },
     {
       "index": 28,
       "volume": "The Pantry of Long Winters",
       "inputs": 255,
-      "activeSeconds": 3126.65,
-      "returnRoadSeconds": 2675.7,
+      "activeSeconds": 3132.67,
+      "returnRoadSeconds": 2675.83,
       "walkedMeters": {
-        "field": 17701.49,
-        "vault": 1817.77,
-        "chambers": 658.5
+        "field": 17701.45,
+        "vault": 1818.04,
+        "chambers": 658.69
       }
     },
     {
       "index": 29,
       "volume": "The Observatory of Two Dawns",
       "inputs": 286,
-      "activeSeconds": 3015.95,
-      "returnRoadSeconds": 2529.17,
+      "activeSeconds": 3018.8,
+      "returnRoadSeconds": 2529.27,
       "walkedMeters": {
-        "field": 16820.43,
-        "vault": 1731.35,
-        "chambers": 864.8
+        "field": 16821.16,
+        "vault": 1731.53,
+        "chambers": 864.83
       }
     },
     {
       "index": 30,
       "volume": "The Beacon Beyond the Map",
       "inputs": 274,
-      "activeSeconds": 2666.7,
-      "returnRoadSeconds": 2233.0,
+      "activeSeconds": 2665.38,
+      "returnRoadSeconds": 2233.12,
       "walkedMeters": {
-        "field": 14736.54,
-        "vault": 1615.87,
+        "field": 14736.39,
+        "vault": 1615.8,
         "chambers": 799.06
       }
     },
@@ -403,17 +403,17 @@
       "index": 31,
       "volume": "The Gallery of Small Replies",
       "inputs": 274,
-      "activeSeconds": 2846.83,
-      "returnRoadSeconds": 2358.9,
+      "activeSeconds": 2850.7,
+      "returnRoadSeconds": 2359.25,
       "walkedMeters": {
-        "field": 15699.82,
-        "vault": 1818.28,
-        "chambers": 819.73
+        "field": 15699.76,
+        "vault": 1818.32,
+        "chambers": 819.93
       }
     }
   ],
-  "chapterGameSeconds": 91333.02,
-  "commissionGameSeconds": 76725.35,
+  "chapterGameSeconds": 91388.29,
+  "commissionGameSeconds": 76726.1,
   "totalChapterDistanceKm": 588.16,
   "browserStateReplay": {
     "inputs": 8297,
@@ -960,6 +960,136 @@
     }
   ],
   "emulatedRenderingLimits": "Tracked XR input used IWER in Chromium with software rendering on a shared cloud CPU. No headset frame-rate measurement.",
-  "collisionRevision": "The full route ran before the perimeter extension. All rendered vertices, level data and interior collision are identical. Only 12 vertices per district at the outer wall were raised from 48 m to 160 m. Sixteen additional sprint tests hit the shipping walls.",
-  "routeBundleSHA256": "fab228d69fba418df1c037eb041dbc0ce71a0b38fe796d7536857c27d4cc3aa4"
+  "collisionRevision": "All 32 chapter timings in this report use the shipping collision. A second continuous run and a real-clock comparison use identical render geometry and interior collision. Twelve vertices per district outside the route at the outer walls were raised from 48 m to 160 m. Sixteen additional sprint tests hit the shipping walls.",
+  "routeBundleSHA256": "b2d4aea8b9f59146da86709e32a5bffc35d9a6ec61f0d03a43e3cdae0d8a9f3b",
+  "freshSaveFirstEnding": {
+    "ending": 1,
+    "simulatedActiveSeconds": 96121.53,
+    "simulatedSecondsByPlace": {
+      "Bellmarket": 6.3,
+      "Highroad": 514.8,
+      "PaperCourt": 36.02,
+      "Saltwake": 38.07,
+      "QuinceFold": 154.12,
+      "SaffronKilns": 168.87,
+      "VellumWalk": 168.92,
+      "Cairnwatch": 186.37,
+      "RainCourt": 168.08,
+      "RowanHollow": 78.47,
+      "the-uncounted-quay": 2894.1,
+      "the-orchard-under-salt": 2890.88,
+      "the-shoal-of-broken-spoons": 2744.43,
+      "the-three-key-customs-house": 2583.88,
+      "the-lanternfish-rooms": 2989.57,
+      "the-salt-kiln-covenant": 2695.35,
+      "the-needle-strait": 2814.77,
+      "the-parliament-of-gulls": 2761.47,
+      "RootChoir": 9.97,
+      "RimePost": 32.82,
+      "SillwaterEbb": 66.5,
+      "SillwaterFlood": 36.47,
+      "SillwaterOffice": 12.1,
+      "the-pollen-post": 2839.07,
+      "the-charcoal-almanac": 2867.53,
+      "the-river-in-the-roots": 2698.15,
+      "the-woundwood-theatre": 3170.33,
+      "the-moths-treasury": 3012.7,
+      "the-house-of-bark-maps": 2927.1,
+      "the-winter-loan": 2685.55,
+      "the-alder-moot": 3164.5,
+      "Reedwater": 7.2,
+      "SwallowLock": 156.63,
+      "DriftFen": 56.62,
+      "Glasscut": 41.22,
+      "the-upside-down-spring": 2764.02,
+      "the-seedblowers-treasury": 2822.83,
+      "the-span-of-little-weights": 2978.62,
+      "the-lanterns-dress-rehearsal": 2738.38,
+      "the-quarry-that-floated": 2953.82,
+      "the-kiln-of-unequal-hours": 2832.13,
+      "the-orchard-under-green-fire": 2901.62,
+      "the-mountain-s-second-mouth": 2985.78,
+      "CinderLens": 8.65,
+      "GloamingPress": 49.3,
+      "GlassRookery": 181.07,
+      "SumpHall": 13.88,
+      "TwinIntake": 20.47,
+      "FloodLedger": 21.62,
+      "WeighHouse": 13.27,
+      "CastingBed": 22.48,
+      "LanternCourt": 13.78,
+      "OrreryLoft": 19.3,
+      "EchoRotunda": 26.37,
+      "Wrenfall": 87.22,
+      "DrumHouse": 17.17,
+      "ChainDock": 18.72,
+      "MouldLoft": 93.12,
+      "SignalLoom": 54.65,
+      "MercySlip": 319.87,
+      "Wickwater": 337.67,
+      "LinenCourt": 304.17,
+      "KiteCrag": 339.03,
+      "SoundingBay": 337.17,
+      "SupperSteps": 364.02,
+      "the-house-of-thirteen-mittens": 2789.08,
+      "the-rook-post-at-blue-hour": 2718.27,
+      "the-stair-beneath-the-glacier": 2925.87,
+      "the-tailor-of-falling-stars": 2685.37,
+      "the-pantry-of-long-winters": 3133.95,
+      "the-observatory-of-two-dawns": 3018.83,
+      "the-beacon-beyond-the-map": 2668.17,
+      "the-gallery-of-small-replies": 2854.93,
+      "StillBelfry": 8.0
+    }
+  },
+  "freshSaveEndingsTested": [
+    1,
+    2
+  ],
+  "freshSaveErrors": [],
+  "androidAssetHost": {
+    "apkSha256": "3b9374949951f910e7ea70607203d1268fa46009739e84730b7dbfaed3c4e60d",
+    "apkBytes": 87719435,
+    "source": "Android API 28 emulator running the actual signed APK LocalHost using Android AssetManager and ART; byte-compared HTTP from Android loopback",
+    "coverage": "index, all four long-road meshes and all four collision trees",
+    "coverageLimits": "Does not exercise Android package installation, launcher activity or a physical Quest",
+    "resources": {
+      "index.html": {
+        "bytes": 5270365,
+        "sha256": "748cf3f606ff685decdb14c3e3c6a6db408509edc357e9b46c20ec2d3b78d5bc"
+      },
+      "assets/coastReturn-87b82c122484.json.gz": {
+        "bytes": 897976,
+        "sha256": "87b82c1224842dce25432def9c34cca7fa25cee741cb5a9fd1ac808d1f5d77f6"
+      },
+      "assets/coastReturn-948adee58986.bvh.gz": {
+        "bytes": 196818,
+        "sha256": "948adee589863d3d97c91f26a124c6ade12c79b0082fc6eafab92495de1cdfc4"
+      },
+      "assets/glassReturn-ebe174a9a720.json.gz": {
+        "bytes": 689619,
+        "sha256": "ebe174a9a7202bfdf2582299b6704cf15f0aa9d871c079ad20bb12ba1d199461"
+      },
+      "assets/glassReturn-ecf635a4ce99.bvh.gz": {
+        "bytes": 197396,
+        "sha256": "ecf635a4ce99e8663d24becc0c9b94e079d20a0fe2f73fd9cdb6935694f7ea40"
+      },
+      "assets/snowReturn-092f1e280cc3.json.gz": {
+        "bytes": 754880,
+        "sha256": "092f1e280cc3b31eaef7162cf8ecafb443a3d6559c38a7de8881e6ea5971e5b9"
+      },
+      "assets/snowReturn-3df0d45673ef.bvh.gz": {
+        "bytes": 237644,
+        "sha256": "3df0d45673ef0f749394dc7fcc2650ef0a6f0e7c1855f6d3e318814c53097d69"
+      },
+      "assets/woodReturn-50d89f6b57d4.json.gz": {
+        "bytes": 1527460,
+        "sha256": "50d89f6b57d46aecd207b9f85d645034d2a634225b81a1aaa91a478dead3a3bc"
+      },
+      "assets/woodReturn-97d6be368ec1.bvh.gz": {
+        "bytes": 288262,
+        "sha256": "97d6be368ec1e5304017a93df1a4458801f7c51d21eb8a18a14416f075c85025"
+      }
+    }
+  }
 }
