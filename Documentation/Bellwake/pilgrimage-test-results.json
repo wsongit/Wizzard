@@ -542,5 +542,50 @@
         "errors": []
       }
     ]
+  },
+  "modeledRelics": {
+    "release": "1.7-watershed",
+    "signedApkSHA256": "3f972a3cecd73f9ee14f252cdb83f750f119f6f1d9d4951a1a2fcc74e9bebb33",
+    "blenderScenes": 32,
+    "trianglesPerModel": [
+      106,
+      892
+    ],
+    "totalTrianglesAcrossAllModels": 12103,
+    "addedOnDemandMeshBytes": 233273,
+    "newTextureCount": 0,
+    "placement": "All 32 bases are centered at zero and rest on the central 0.878 m seal. The support points fit within the seal in all 15 altar layouts used.",
+    "desktopAltarsClaimedAndUnloaded": 32,
+    "emulatedQuestTriggerPickups": [
+      "Pierced moon lantern at center",
+      "The six-window saucer at nameplate, followed by return to Bellmarket"
+    ],
+    "verifiedPackagedFilesOverLoopback": 349,
+    "offlineAndApkEndingSaveRoundTrips": 2,
+    "nativeCompiledReplayInputs": 7146,
+    "nativeSerializedRestores": 2386,
+    "androidGuest": {
+      "apkResponsesChecked": 36,
+      "newMeshesConfirmed": 32,
+      "allHTTPBodiesMatchedSignedBytes": true,
+      "physicalQuestTest": false,
+      "installedLauncherTest": false
+    },
+    "fixedStepChapterWalks": {
+      "source": {
+        "releaseIndexSHA256": "8fd7beb376a4bca951fed77359985d0f840ee5b24330a983dcd1c81edc1f5352",
+        "sourceCatalogueSHA256": "ac4d73e18d4259b8e97f9063299ab4b835affecf0686e333d646afed8e244662",
+        "testPageSHA256": "590941c3ecea5777867ed653eacfec05a181f80fec44b9993fb1279a9fcc0098",
+        "collisionTrees": 36,
+        "simulation": "Keyboard and look events, 60 Hz physics and game clock. GPU draws suppressed. No player timing or frame-rate measurement."
+      },
+      "chapters": 32,
+      "inputs": 7146,
+      "browserErrors": 0,
+      "walkedMeters": 90324.4,
+      "physicsTicks": 878891,
+      "savedChapterTransitions": 31,
+      "savedCampaignCompletions": 1
+    }
   }
 }
