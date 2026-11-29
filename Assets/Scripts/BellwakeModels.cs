@@ -44,6 +44,7 @@ namespace Wizzard
                             mainTexture = Resources.Load<Texture2D>("Bellwake/Textures/" + key)
                         };
                         if(key=="MothLamp") paint.SetFloat("_Glow",.86f);
+                        else if(key=="WatchlightPaint") paint.SetFloat("_Glow",.22f);
                         materials[key] = paint;
                     }
                     slots[i] = paint;

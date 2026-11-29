@@ -132,9 +132,11 @@ export class ValleyLight {
           float skyLuma=dot(diffuseColor.rgb,vec3(.21,.72,.07));
           float clearSky=1.-smoothstep(.035,.17,skyLuma);
           diffuseColor.rgb+=texture2D(valleyStars,vMapUv).rgb*above*clearSky*.70;
-          float airglow=smoothstep(.987,1.,moon);
-          diffuseColor.rgb+=above*airglow*airglow*vec3(.027,.038,.064)
-                           + smoothstep(.99958,.99976,moon)*vec3(.87,.91,.86);
+          float airglow=smoothstep(.983,1.,moon);
+          float silverRing=smoothstep(.988,.991,moon)*(1.-smoothstep(.991,.994,moon));
+          diffuseColor.rgb+=above*(airglow*airglow*vec3(.039,.049,.070)
+                           + silverRing*vec3(.016,.021,.030))
+                           + smoothstep(.99958,.99976,moon)*vec3(.83,.90,.89);
         }`);
     };
   }

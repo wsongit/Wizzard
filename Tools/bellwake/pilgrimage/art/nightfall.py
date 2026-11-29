@@ -9,25 +9,13 @@ from PIL import Image, ImageDraw
 
 WIDTH, HEIGHT = 768, 384
 PROFILES = {
-    # Zenith, horizon, distant ridge, wooded ridge, closest trees
-    "valley": (
-        (24, 29, 58),
-        (119, 113, 132),
-        (71, 73, 100),
-        (52, 64, 78),
-        (34, 48, 57),
-    ),
-    "wood": ((17, 32, 54), (106, 124, 132), (69, 89, 104), (46, 72, 79), (31, 49, 56)),
-    "coast": ((21, 32, 63), (118, 128, 148), (77, 94, 116), (55, 77, 91), (39, 57, 68)),
-    "marsh": ((23, 34, 57), (126, 123, 145), (82, 90, 105), (59, 77, 83), (39, 56, 62)),
-    "kiln": ((36, 28, 56), (150, 113, 123), (94, 77, 97), (74, 64, 77), (50, 47, 58)),
-    "snow": (
-        (21, 32, 65),
-        (135, 150, 178),
-        (90, 106, 139),
-        (63, 82, 107),
-        (40, 58, 75),
-    ),
+    # Zenith, horizon, far hills, middle slopes and foremost woods.
+    "valley": ((15,26,47),(139,114,103),(72,72,86),(48,59,65),(28,41,43)),
+    "wood": ((12,29,44),(97,126,116),(59,81,84),(41,67,65),(23,43,42)),
+    "coast": ((16,32,56),(116,142,153),(67,95,113),(44,70,84),(25,48,59)),
+    "marsh": ((22,27,47),(137,111,131),(88,83,101),(58,64,76),(36,46,51)),
+    "kiln": ((33,26,51),(166,111,98),(111,78,91),(76,56,66),(48,40,52)),
+    "snow": ((15,29,57),(148,167,179),(91,113,145),(62,83,110),(35,52,72)),
 }
 BIOMES = {"shores": "coast", "valleys": "valley", "woods": "wood", "marshes": "marsh"}
 
@@ -58,32 +46,48 @@ def clouds(profile, seed):
     v, u = np.mgrid[:HEIGHT, :WIDTH]
     phi = (0.5 - v / HEIGHT) * np.pi
     angle = u / WIDTH * 2 * np.pi
-    alt = np.sin(phi)
-    elevation = np.maximum(alt, 0)
-    # A slight violet belt below the cloud bases leaves clear mountain silhouettes.
-    t = (1 - elevation**0.64)[..., None]
-    rgb = top + (horizon - top) * t
-    glow = np.cos(angle - seed % 41 / 7) * np.cos(phi)
-    rgb += (glow * t[:, :, 0] ** 2)[..., None] * np.array([6.0, 3.0, 0.0])
-    x = np.cos(phi) * np.cos(angle) / (elevation + 0.28)
-    y = np.cos(phi) * np.sin(angle) / (elevation + 0.28)
+    elev = np.maximum(np.sin(phi), 0)
+    tint = (1 - elev ** 0.70)[..., None]
+    rgb = top + (horizon - top) * tint
+    # A bank of reflected lantern colour behind the most inhabited horizon.
+    warmth = {"valley": 1, "kiln": 1.35, "marsh": .6, "wood": .38, "coast": .40, "snow": .32}[profile]
+    bearing = np.maximum(0, np.cos(angle - seed % 37 / 6)) ** 2
+    rgb += (warmth * bearing * np.exp(-((elev - .19) / .22) ** 2))[..., None] * (23, 9, 1)
+
+    # Work in a continuous ceiling projection. A cloud that crosses the longitude
+    # seam, or lies directly above the camera, remains a single engraved shape.
+    x = np.cos(phi) * np.cos(angle) / (elev + .33)
+    y = np.cos(phi) * np.sin(angle) / (elev + .33)
     rng = np.random.default_rng(seed)
     knots = rng.uniform(-1, 1, (64, 64))
-    whorl = grain(x * 2 + 13, y * 1.7, knots)
-    field = np.zeros_like(elevation)
-    for f, a in ((2.4, 1.0), (5.4, 0.53), (12.3, 0.23), (28, 0.10)):
-        field += a * grain(x * f + whorl * 0.65, y * f * 0.65 + f, knots)
-    form = np.clip((field + 0.13) * 1.52, 0, 1)
-    strength = np.clip((elevation - 0.035) * 4, 0, 1)
-    # The broken lower lip is silvery; the body has a cool, darker interior.
-    lip = np.clip((np.roll(form, -2, axis=0) - form) * 2.8, 0, 1) * strength
-    cover = (form * strength)[..., None]
-    body = np.array([52, 61, 90]) + 19 * t
-    rgb = (
-        rgb * (1 - cover * 0.60)
-        + body * cover * 0.60
-        + lip[..., None] * np.array([15, 17, 21])
-    )
+    slant = rng.uniform(-.7, .7)
+    x, y = x * math.cos(slant) + y * math.sin(slant), -x * math.sin(slant) + y * math.cos(slant)
+    billow = grain(x * 2.2 + 17, y * 2.5, knots)
+    drift = y + .18 * billow + .12 * np.sin(2.1 * x + seed % 13)
+    field = .85 * grain(x * 1.60 + 12, drift * 4.4, knots)
+    field += .44 * grain(x * 4.4, drift * 10.5 + 29, knots)
+    field += .15 * grain(x * 11.6 + 14, drift * 22.4, knots)
+    threshold = {"coast": .13, "wood": .04, "marsh": -.07, "kiln": -.03, "snow": .18, "valley": .09}[profile]
+    density = field - threshold
+    fade = np.clip((elev - .025) / .14, 0, 1)
+    cover = np.clip(density * 9 + .50, 0, 1) * fade
+    chalk = {"coast": (84,107,128), "wood": (69,94,98), "marsh": (99,89,118),
+             "kiln": (117,85,111), "snow": (82,100,140), "valley": (85,90,114)}[profile]
+    ink = np.array(chalk) + (1-elev)[...,None] * np.array([23,18,14])
+    # Three value masses give each cloud a flat painted shoulder and a deep belly.
+    relief = np.clip((density - .14) * 3.3, 0, 1) * .63 + np.clip((density - .48) * 5, 0, 1) * .37
+    ink -= relief[..., None] * np.array([36,33,33])
+    rgb = rgb * (1 - cover[...,None]) + ink * cover[...,None]
+    edge = np.clip(1 - np.abs(density-.023)/.065, 0, 1) * fade
+    incised = np.clip(1 - np.abs(density-.40)/.037, 0, 1) * fade
+    light = np.clip((np.roll(field,-2,axis=0)-np.roll(field,2,axis=0))*4,0,1)
+    rgb += (edge * (.14+.86*light))[...,None] * (39,41,45)
+    rgb -= (incised * (.40+.60*(1-light)))[...,None] * (16,15,17)
+    # Short brush marks follow the flow within the darker masses. Low contrast
+    # keeps the level-of-detail transition soft when a headset moves.
+    stroke = np.sin(34 * drift + 2.8 * billow + 3.5 * x)
+    broken = np.clip((grain(x*8+41,drift*17,knots)+.18)*2.3,0,1)
+    rgb -= (np.clip((stroke-.56)*3.6,0,1)*broken*relief*cover)[...,None] * (10,10,12)
     return Image.fromarray(np.uint8(np.clip(rgb, 0, 255)))
 
 
@@ -101,18 +105,19 @@ def ridge(rng, mid, relief, knots):
 
 def fir(d, x, y, h, color):
     h = max(4, int(h))
-    d.line((x, y, x, y - h), fill=color)
-    for fraction, spread in ((0.86, 0.11), (0.68, 0.17), (0.46, 0.23)):
-        peak = y - h * fraction
-        d.polygon(
-            [
-                (x, peak - h * 0.12),
-                (x + h * spread, peak + h * 0.30),
-                (x + 1, peak + h * 0.24),
-                (x - h * spread, peak + h * 0.32),
-            ],
-            fill=color,
-        )
+    lean = h * .055 * math.sin(x * math.tau / WIDTH * 19)
+    def point(width, height):
+        return round(x + width * h + lean * height), round(y - height * h)
+    d.line((point(.0, .0), point(0, 1)), fill=color, width=max(1, round(h*.075)))
+    for peak, width in ((1,.11),(.86,.16),(.71,.22),(.56,.26)):
+        d.polygon([point(0,peak), point(width*.65,peak-.20), point(width,peak-.33),
+                   point(width*.40,peak-.30), point(width*.33,peak-.34), point(0,peak-.29),
+                   point(-width*.52,peak-.34), point(-width*.48,peak-.30),point(-width,peak-.34),
+                   point(-width*.65,peak-.23)],fill=color)
+    if h>=16:
+        tint=tuple(min(255,int(c*1.12+3)) for c in color)
+        for apex, width in ((.93,.07),(.77,.115),(.63,.145)):
+            d.line((point(-.018,apex),point(-width,apex-.19)),fill=tint)
 
 
 def alder(d, x, y, h, color):
@@ -158,6 +163,19 @@ def outlines(img, profile, rng):
                     (x, farline[x] + 1, x, farline[x] + lit * 6),
                     fill=tuple(c + (19 if profile == "snow" else 7) for c in far),
                 )
+    # Broad escarpment facets run down the mountains instead of a repeated
+    # vertical terrace. Draw in wraparound space so that a cliff stays whole.
+    if profile not in ("coast","marsh"):
+        for x in range(0,w,12):
+            s=int(x+rng.randrange(9)); depth=rng.randrange(7,17); length=rng.randrange(4,12)
+            c=np.array(far)+(12 if profile=="snow" else 6)*np.array([1,1,1])
+            for wrap in (-w,0,w):
+                x0=int(s+wrap); y0=int(farline[s])+1
+                xx=(s+length)%w;yy=int(farline[xx])+1
+                d.polygon([(x0,y0),(x0+length,yy),(x0+length+2,yy+3),
+                           (x0+length//3,y0+depth),(x0+length//3+1,y0+5)], fill=tuple(c.tolist()))
+                if profile=="snow":
+                    d.line((x0,y0,x0+length,yy),fill=(132,149,166),width=1)
     fill(second, mid)
     for layer, line, color in ((0, second, mid), (1, shore, near)):
         if layer:
@@ -170,7 +188,7 @@ def outlines(img, profile, rng):
                 rng.random() < (0.48 if profile == "coast" else 0.97) * grove + 0.10
             )
             if use_tree:
-                height = rng.uniform(6, 12) * (1 + 0.85 * layer) * (0.66 + 0.8 * grove)
+                height = rng.uniform(6, 13) * (1 + 1.08 * layer) * (0.66 + 0.8 * grove)
                 kind = (
                     fir
                     if profile in ("snow", "kiln")
@@ -180,6 +198,8 @@ def outlines(img, profile, rng):
                 for offset in (-w, 0, w):
                     kind(d, x + offset, line[x] + 2, height, color)
             x += rng.randrange(2, 6)
+    # The ridgeline catches tiny pools of light around the settlements; the
+    # foreground below remains dark enough to frame the warmer playable stores.
     # The tiny inhabited silhouettes double as recognizable compass bearings.
     for i, x in enumerate(sorted(rng.sample(range(35, w - 35, 61), 3))):
         y = int(shore[x]) + 2
@@ -197,7 +217,9 @@ def outlines(img, profile, rng):
                 d.polygon(
                     [(xx - 5, yy - 5), (xx, yy - 11), (xx + 5, yy - 5)], fill=near
                 )
-                d.point((xx, yy - 4), fill=(210, 169, 114))
+                d.rectangle((xx-1, yy-4, xx, yy-3), fill=(227,176,113))
+                if profile in ("valley","wood"):
+                    d.line((xx-2,yy+1,xx+1,yy+1),fill=tuple(c+12 for c in near))
     if profile == "coast":
         # The far islands end at still water. Real game geometry covers the nadir.
         y = 203
@@ -216,27 +238,38 @@ def panorama(name, profile):
 
 
 def star_chart():
-    """Place fine stars by solid angle, with a few brighter bearings."""
+    """Static, angular light footprints shared by the two eye views."""
     width, height = WIDTH * 2, HEIGHT * 2
     pixels = np.zeros((height, width, 3), dtype=np.uint8)
     rng = random.Random(4215)
-    for _ in range(540):
-        latitude = math.asin(rng.uniform(0.14, 0.999))
-        x = rng.random() * width
-        y = height * (0.5 - latitude / math.pi)
-        magnitude = rng.random() ** 4
-        intensity = 72 + 154 * magnitude
-        # A subpixel footprint gives a few bright anchors between the fainter
-        # dust-like pinpoints. Longitude stretches towards the celestial pole.
-        ry = 0.45 + 0.23 * magnitude
-        rx = ry / math.cos(latitude)
-        tint = rng.choice(((0.95, 0.97, 1.0), (1.0, 0.96, 0.88), (0.92, 0.96, 1.0)))
-        for row in range(math.floor(y - 2 * ry), math.ceil(y + 2 * ry) + 1):
-            for col in range(math.floor(x - 2 * rx), math.ceil(x + 2 * rx) + 1):
-                distance = ((row - y) / ry) ** 2 + ((col - x) / rx) ** 2
-                value = intensity * math.exp(-0.5 * distance)
-                previous = pixels[row, col % width]
-                previous[:] = np.maximum(previous, [int(value * c) for c in tint])
+
+    def star(azimuth,latitude,magnitude,anchor=False):
+        x=azimuth/math.tau*width
+        y=height*(.5-latitude/math.pi)
+        ry=(.85+.22*magnitude) if anchor else (.49+.20*magnitude)
+        rx=ry/max(math.cos(latitude),.04)
+        tint=rng.choice(((.90,.96,1.0),(1.0,.90,.74),(.89,1.0,.96)))
+        gain=238 if anchor else 75+139*magnitude
+        for row in range(max(0,math.floor(y-3*ry)), min(height,math.ceil(y+3*ry)+1)):
+            for col in range(math.floor(x-3*rx), math.ceil(x+3*rx)+1):
+                ds=((col-x)/rx)**2+((row-y)/ry)**2
+                light=gain*math.exp(-.5*ds)
+                if anchor:
+                    light+=14*math.exp(-.12*ds)
+                previous=pixels[row,col%width]
+                previous[:]=np.maximum(previous,[min(255,int(light*c)) for c in tint])
+
+    for _ in range(462):
+        star(rng.random()*math.tau,math.asin(rng.uniform(.14,.999)),rng.random()**3)
+    # River Skiff, Bell Clapper and Rowan Branch: distinctive bearings plotted
+    # into the world's shared chart. No flashing sprites or lines join the stars.
+    for az,alt,stars in [
+        (28,51,[(-9,3),(-4,-4),(3,-5),(9,2),(-1,9)]),
+        (142,57,[(-4,8),(0,3),(4,-3),(1,-8),(-5,-7)]),
+        (262,43,[(-10,-7),(-4,-2),(2,3),(7,10),(9,1),(1,-4)]),
+    ]:
+        for i,(dx,dy) in enumerate(stars):
+            star(math.radians(az+dx),math.radians(alt+dy), .60+.11*(i%4), True)
     return Image.fromarray(pixels)
 
 
@@ -261,7 +294,8 @@ def courtyard_panorama(name, profile, stars):
     edge = np.clip((0.037 - radius) / 0.007, 0, 1)
     shade = np.clip((0.034 - np.hypot(dx + 0.016, dy - 0.010)) / 0.008, 0, 1)
     crescent = (edge * (1 - shade))[..., None]
-    sky += halo[..., None] * (18, 21, 27)
+    ring = np.exp(-((radius-.13)/.012)**2)
+    sky += halo[..., None] * (22, 27, 35) + ring[..., None] * (10, 13, 18)
     sky = sky * (1 - crescent) + np.array((216, 222, 212)) * crescent
     return Image.fromarray(np.uint8(np.clip(sky, 0, 255)))
 

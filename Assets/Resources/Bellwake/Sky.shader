@@ -29,10 +29,11 @@ Shader "Wizzard/BellwakeSky" {
      float facing=dot(d,_BellwakeMoonDir);
      half above=smoothstep(.50,.56,d.y);
      float disc=smoothstep(.99949,.99968,facing);
-     float halo=saturate((facing-.990)*100.0);
+     float halo=smoothstep(.983,1.0,facing);
+     float silverRing=smoothstep(.988,.991,facing)*(1-smoothstep(.991,.994,facing));
      half clearSky=1-smoothstep(.20,.47,dot(sky,half3(.21,.72,.07)));
      sky+=above*(texCUBE(_Stars,d).rgb*(.65*_BellwakeNight)*clearSky*(1-disc)
-         +halo*halo*half3(.070,.079,.114)+disc*half3(.78,.77,.65));
+         +halo*halo*half3(.061,.077,.113)+silverRing*half3(.026,.033,.044)+disc*half3(.76,.80,.76));
      #else
      sky*=half3(.80,.71,.71);
      #endif

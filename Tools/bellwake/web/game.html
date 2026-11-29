@@ -228,6 +228,20 @@
         border: 0;
         padding: 10px 18px;
       }
+      #gloam-receipt { color: #ffe0a4; font: 14px/1.4 system-ui, sans-serif; margin: .6em 0 0; }
+      article.gloam-open > .journal-contents, article.gloam-open > #album-toggle,
+      article.gloam-open > p:last-of-type { display: none; }
+      article.gloam-open { border-top-color: #996b42; box-shadow: inset 0 0 0 3px #c3a77e; }
+      article.gloam-open > .eyebrow { color: #603d2e; margin-bottom: .5em; }
+      #gloam-reader nav { border-top: 1px solid #b6a183; padding-top: .7em; }
+      #gloam-reader { margin-top: 14px; }
+      #gloam-reader h2 { font-size: clamp(28px, 5vw, 42px); line-height: 1.05; margin: 4px 0; }
+      #gloam-speaker { font: italic 18px Georgia, serif; margin: 5px 0 12px; }
+      #gloam-plate { display: block; max-width: 100%; width: min(100%, 384px); height: auto; max-height: min(31vh, 240px); object-fit: contain; margin: 0 auto; image-rendering: pixelated; }
+      #gloam-clue { font: italic 16px/1.4 Georgia, serif; color: #593c30; }
+      #gloam-text { font: clamp(17px, 2.3vw, 21px)/1.43 Georgia, serif; }
+      #gloam-reader nav { display: flex; gap: 1em; align-items: center; }
+      #gloam-reader button:disabled { opacity: .5; }
       #album-reader button { margin-right: .35em; }
       article.album-open > .journal-contents { display: none; }
       #runner-title { color: #ffebc2; background: #19342ee8; border-color: #bfa478; }
@@ -302,11 +316,25 @@
       <div id="speech" hidden>
         <div id="act"></div>
         <p id="words"></p>
+        <p id="gloam-receipt" role="status" hidden></p>
       </div>
     </div>
     <section id="book" hidden>
       <article>
-        <div class="eyebrow">Witness book</div>
+        <div class="eyebrow" id="book-label">Witness book</div>
+        <button id="gloam-toggle" hidden aria-expanded="false" aria-controls="gloam-reader">The Gloam Watch (G)</button>
+        <section id="gloam-reader" aria-live="polite" hidden>
+          <h2 id="gloam-title"></h2>
+          <p id="gloam-speaker"></p>
+          <img id="gloam-plate" alt="">
+          <p id="gloam-text"></p>
+          <p id="gloam-clue" hidden></p>
+          <nav aria-label="Gloam Watch pages">
+            <button id="gloam-previous">Previous</button>
+            <span id="gloam-position"></span>
+            <button id="gloam-next">Next</button>
+          </nav>
+        </section>
         <button id="album-toggle" hidden>Relic album (R)</button>
         <section id="album-reader" aria-live="polite" hidden>
           <h2 id="album-title"></h2>

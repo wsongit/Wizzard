@@ -14,6 +14,10 @@ for file in files:
     if names and file.stem not in names:
         continue
     bpy.ops.wm.open_mainfile(filepath=str(file))
+    if file.stem == "Watchlight":
+        from watchlight import export_fbx
+        export_fbx()
+        continue
     if file.stem == "Wayfarer":
         from wayfarer_export import export_gallery
         export_gallery(ROOT / "Assets/Resources/Bellwake/Wayfarer")
@@ -27,6 +31,6 @@ for file in files:
     export(file.stem)
 
 # The assembled player uses the same wearable parts as the first-person rig.
-if not names or "BellrunnerPreview" in names or "Wayfarer" in names:
+if not names or "BellrunnerPreview" in names or "Wayfarer" in names or "Watchlight" in names:
     from bellrunner_preview import export_preview
     export_preview()

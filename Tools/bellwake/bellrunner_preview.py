@@ -9,6 +9,7 @@ import bpy
 from mathutils import Euler, Vector
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from bellrunner import Tailor, arm, body, hand, head
+import watchlight
 
 
 def export_preview(portrait=None):
@@ -50,6 +51,7 @@ def export_preview(portrait=None):
         palm.location=wrist
         palm.rotation_euler=Euler((math.radians(-81),math.radians(side*15),math.radians(side*27)))
         palm.scale=(.77,)*3
+    watchlight.attach(torso)
     out=root/'Tools/bellwake/.web-assets/BellrunnerPreview.glb'
     out.parent.mkdir(exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',export_animations=False,export_cameras=False,export_lights=False)

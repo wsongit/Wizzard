@@ -80,7 +80,11 @@ with TemporaryDirectory(prefix="bellwake-collision-") as baked:
 def pilgrim_mesh(path):
     return asset(path, compress=True)
 
+watch = json.loads((root / "Assets/Resources/Bellwake/GloamWatch.json").read_text())
 data = dict(
+    gloamWatch=watch["pages"],
+    gloamCoda=watch["coda"],
+    gloamPrints={page["plate"]:asset(root / "Assets/Resources/Bellwake/Letters" / (page["plate"]+".png")) for page in [*watch["pages"], watch["coda"]]},
     pilgrimage=pilgrimage,
     pilgrimCollision=pilgrim_collision,
     pilgrimFixtures={p.stem:json.loads(p.read_text()) for p in sorted((pilgrimage_dir/"Fixtures").glob("*.json"))},

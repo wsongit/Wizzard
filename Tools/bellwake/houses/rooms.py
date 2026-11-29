@@ -33,7 +33,13 @@ def shape(name, p, size, paint, sides=0, angle=0, tilt=0):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     o.rotation_euler[2] = angle
     o.rotation_euler[0] = tilt
+    return finish_shape(o, paint)
+
+
+def finish_shape(o, paint, top_picture=False):
     idx = TILES.index(paint)
+    if top_picture:
+        bounds = [tuple(f(v.co[k] for v in o.data.vertices) for f in (min, max)) for k in (0, 1)]
     uv = o.data.uv_layers.active
     for face in o.data.polygons:
         # Every face receives the full painted cell; map its longest horizontal edge to the writing baseline.
@@ -45,10 +51,13 @@ def shape(name, p, size, paint, sides=0, angle=0, tilt=0):
         ]
         a, b = min(p[u] for p in pts), max(p[u] for p in pts)
         c, d = min(p[v] for p in pts), max(p[v] for p in pts)
+        if top_picture:
+            u, v = 0, 1
+            (a, b), (c, d) = bounds
         for j, q in zip(face.loop_indices, pts):
             xx = (q[u] - a) / max(0.00001, b - a)
             yy = (q[v] - c) / max(0.00001, d - c)
-            if (axis == 0 and norm.x < 0) or (axis == 1 and norm.y > 0):
+            if not top_picture and ((axis == 0 and norm.x < 0) or (axis == 1 and norm.y > 0)):
                 xx = 1 - xx
             uv.data[j].uv = (
                 (64 * (idx % 8) + 2.5 + xx * 59) / 512,
@@ -56,8 +65,17 @@ def shape(name, p, size, paint, sides=0, angle=0, tilt=0):
             )
     o.data.materials.append(mat)
     room.objects.link(o)
-    bpy.context.scene.collection.objects.unlink(o)
+    if o.name in bpy.context.scene.collection.objects:
+        bpy.context.scene.collection.objects.unlink(o)
     return o
+
+
+def mesh(name, points, faces, paint, top_picture=False):
+    geometry = bpy.data.meshes.new(name)
+    geometry.from_pydata(points, [], faces)
+    geometry.update()
+    geometry.uv_layers.new(name="House painting")
+    return finish_shape(bpy.data.objects.new(name, geometry), paint, top_picture)
 
 
 def box(name, x, y, z, w, d, h, paint):
@@ -197,19 +215,8 @@ def interior(style):
             pot(-side * 2.64, 0.28, 0.94)
             box("Stool", -side * 2.68, -0.72, 0.28, 0.56, 0.56, 0.52, "Wood")
     elif style == "baker":
-        box("Brick oven", -2.72, 1.75, 0.85, 2.14, 1.61, 1.7, "Masonry")
-        box("Fire mouth", -2.72, 0.92, 0.84, 1.00, 0.08, 0.7, "fire")
-        box("Hood", -2.72, 1.76, 1.94, 1.65, 1.38, 0.54, "Masonry")
-        box("Flue", -2.72, 1.87, 2.72, 0.75, 0.76, 1.1, "Masonry")
-        table(2.53, 0.28)
-        for i in range(3):
-            shape(
-                "Scored loaf",
-                (2.04 + i * 0.48, 0.28, 1.07),
-                (0.42, 0.56, 0.27),
-                "RyeCrust",
-                8,
-            )
+        from hearth_rooms import bakehouse
+        bakehouse(mesh, box, table)
     elif style == "forge":
         box("Forge hearth", -2.85, 1.65, 0.59, 1.93, 1.48, 1.18, "Masonry")
         box("Coals", -2.85, 1.68, 1.19, 1.61, 1.2, 0.09, "fire")
@@ -226,23 +233,8 @@ def interior(style):
         for i in range(4):
             pot(-3.26 + i * 0.58, -1.55, 0, 0.95, "grain")
     elif style == "watch":
-        shelf(-2.59, 2.85)
-        for j in range(2):
-            for i in range(3):
-                x = -3.11 + i * 0.51
-                z = 0.58 + j * 0.77
-                shape("Lamp base", (x, 2.77, z), (0.3, 0.28, 0.19), "BellMetal", 8)
-                shape("Reservoir", (x, 2.77, z + 0.18), (0.24, 0.24, 0.24), "Amber", 8)
-        table(2.63, 0.31)
-        shape("Reflector stand", (2.63, 0.31, 1.27), (0.21, 0.21, 0.68), "Brass", 8)
-        shape(
-            "Signal mirror",
-            (2.63, 0.31, 1.65),
-            (0.87, 0.87, 0.13),
-            "Brass",
-            12,
-            tilt=1.2,
-        )
+        from hearth_rooms import watchhouse
+        watchhouse(mesh, box, table)
     elif style == "pilot":
         table(-2.59, 0.35)
         shape("Compass bowl", (-2.59, 0.35, 1.02), (0.63, 0.63, 0.16), "Brass", 12)

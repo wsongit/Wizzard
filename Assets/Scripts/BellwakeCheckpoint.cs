@@ -20,6 +20,8 @@ namespace Wizzard
                 // A syntactically valid but empty object must not replace a playable save.
                 var journey = new BellwakeJourney { version = 0 };
                 JsonUtility.FromJsonOverwrite(json, journey);
+                journey.gloamWatch = Math.Max(0, journey.gloamWatch) & 7;
+                journey.gloamCoda &= journey.gloamWatch == 7;
                 return journey.Valid() ? journey : null;
             }
             catch (ArgumentException)

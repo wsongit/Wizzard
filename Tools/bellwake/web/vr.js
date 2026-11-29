@@ -4,7 +4,7 @@ import { separateBody } from "./collision.js";
 
 const up = new T.Vector3(0, 1, 0);
 export class TrackedRunner {
-  constructor(scene, camera, renderer, load, world, use, book, exit, callGuide, visitWatershed, toggleAlbum, previousLeaf) {
+  constructor(scene, camera, renderer, load, world, use, book, exit, callGuide, visitWatershed, toggleAlbum, previousLeaf, toggleGloam) {
     this.renderer = renderer;
     this.world = world;
     this.callGuide = callGuide;
@@ -12,6 +12,7 @@ export class TrackedRunner {
     this.book = book;
     this.toggleAlbum = toggleAlbum;
     this.previousLeaf = previousLeaf;
+    this.toggleGloam = toggleGloam;
     this.rig = new T.Group();
     scene.add(this.rig);
     this.rig.add(camera);
@@ -172,7 +173,7 @@ export class TrackedRunner {
     this.rig.position.add(this.work);
     this.head.add(this.work);
     this.rig.updateMatrixWorld(true);
-    let secondary = false, squeeze = false, stick = false,
+    let secondary = false, squeeze = false, rightGrip = false, stick = false,
       book = false,
       turn = 0,
       contacts = 0;
@@ -192,6 +193,7 @@ export class TrackedRunner {
         continue;
       }
       if (!i) squeeze = !!input.gamepad?.buttons[1]?.pressed;
+      else rightGrip = !!input.gamepad?.buttons[1]?.pressed;
       book ||= !!input.gamepad?.buttons[4]?.pressed;
       secondary ||= !!input.gamepad?.buttons[5]?.pressed;
       stick ||= !!input.gamepad?.buttons[3]?.pressed;
@@ -327,6 +329,8 @@ export class TrackedRunner {
       else this.callGuide();
     }
     if (paused && !blocked && stick && !this.stickHeld) this.toggleAlbum?.();
+    if (paused && !blocked && rightGrip && !this.rightGripHeld) this.toggleGloam?.();
+    this.rightGripHeld = rightGrip;
     this.stickHeld = stick;
     this.squeezeHeld = squeeze;
     if (secondary && !this.secondaryHeld && !blocked) this.visitWatershed();

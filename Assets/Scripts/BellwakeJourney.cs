@@ -16,6 +16,20 @@ namespace Wizzard
         public bool onRoad, meadowJourney;
         public string roadVisit;
         public int fieldSurvey;
+        public int gloamWatch;
+        public bool gloamCoda;
+        public bool RecordGloamCoda()
+        {
+            if (gloamWatch != 7 || gloamCoda) return false;
+            gloamCoda = true;
+            return true;
+        }
+        public bool KeepGloamPage(int bit)
+        {
+            if ((bit != 1 && bit != 2 && bit != 4) || (gloamWatch & bit) != 0) return false;
+            gloamWatch |= bit;
+            return true;
+        }
         public float roadX, roadY, roadZ;
         public string PlayTime()
         {

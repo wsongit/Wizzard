@@ -69,6 +69,7 @@ internal sealed class PilgrimChamber : IDisposable
     int AllSeals => (1 << Site.wings.Length) - 1;
 
     public bool BookOpen => bookOpen;
+    public string WatchPrompt { get; set; }
     public string Theme => Site.region switch
     {
         "wood" => Room.road ? "NightAlder" : "PilgrimAlder",
@@ -932,6 +933,7 @@ internal sealed class PilgrimChamber : IDisposable
             title += " · " + (chapterPage + 1) + "/" + chapterPages;
         display.Say(title + "  " + (page + 1) + "/" + PageCount,
                     body + "\nE / trigger · Next    Q / grip · Back    J / primary · Close" +
+                        (page == 0 ? WatchPrompt : "") +
                         (page == 0 && WatershedAlbum.HasRecords(save) ? "\n" + WatershedAlbum.Prompt : "") +
                         (save.excursion ? "\nV / B or Y · Save here and return to Bellmarket" : ""));
         if (page == 1)

@@ -1,7 +1,8 @@
 import * as T from "three";
 
 export class Bellrunner {
-  constructor(world, load) {
+  constructor(world, load, wearsWatchlight) {
+    this.wearsWatchlight = wearsWatchlight;
     this.world = world;
     this.load = load;
     this.showcase = new T.Scene();
@@ -30,6 +31,9 @@ export class Bellrunner {
         this.figure.rotation.y = this.angle;
         this.world.add(this.body);
         this.showcase.add(this.figure);
+        this.lamp = model.getObjectByName("Watchlight");
+        this.showcaseLamp = this.figure.getObjectByName("Watchlight");
+        this.setWatchlight(this.wearsWatchlight);
         this.bounds.setFromObject(this.figure);
         this.bounds.getSize(this.size);
         this.bounds.getCenter(this.aim);
@@ -46,6 +50,12 @@ export class Bellrunner {
       });
     }
     return this.loading;
+  }
+
+  setWatchlight(worn) {
+    this.wearsWatchlight = worn;
+    if (this.lamp) this.lamp.visible = worn;
+    if (this.showcaseLamp) this.showcaseLamp.visible = worn;
   }
 
   turn(radians) {

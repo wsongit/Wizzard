@@ -14,6 +14,7 @@ import { earnedRelics, relicLeaves, actLetter } from "./relic_album.js";
 import { PilgrimScene, pilgrimJson, pilgrimSpawn, drawPilgrimMap } from "./pilgrim_scene.js";
 import { HouseVisits, houseSpawn } from "./houses.js";
 import { TrackedRunner } from "./vr.js";
+import { GloamReader } from "./gloam_watch.js";
 import { Bellrunner } from "./bellrunner.js";
 import { loadCollision, separateBody } from "./collision.js";
 import { gunzipSync } from "three/examples/jsm/libs/fflate.module.js";
@@ -39,6 +40,8 @@ let secondsByPlace = {};
 let minutes=420, lightInterval=0, marketAnimation=null, waterwheel=null;
 let number = 0,
   leaves = 0,
+  gloamWatch = 0,
+  gloamCoda = false,
   muted = false,
   ring = null,
   ringTime = 0,
@@ -58,6 +61,8 @@ try {
   if (value) {
     number = value.number;
     leaves = value.leaves & 31;
+    gloamWatch = Number.isInteger(value.gloamWatch) && value.gloamWatch > 0 ? value.gloamWatch & 7 : 0;
+    gloamCoda = gloamWatch === 7 && value.gloamCoda === true;
     muted = !!value.muted;
     if(Number.isFinite(value.minutes)) minutes=((value.minutes%1440)+1440)%1440;
     savedPassage = value.passage;
@@ -113,6 +118,7 @@ function save(timerOnly = false) {
     const checkpoint = JSON.stringify({
       number,
       leaves,
+      gloamWatch, gloamCoda,
       muted,
       pilgrimage: pilgrim.progress,
       passage: passage.progress,
@@ -202,9 +208,9 @@ const pilgrimScore = {
 const musicKey = () =>
   pilgrim.progress.active
     ? pilgrimScore[pilgrim.volume.region]?.[pilgrim.room.road ? 1 : 0] || "StillBelfry"
-    : walking || visiting
-      ? "Bellmarket"
-      : (works.active && works.room.score) || themeKey();
+    : visiting
+      ? places.get(visiting).score || places.get(visiting).theme
+      : walking ? "Bellmarket" : (works.active && works.room.score) || themeKey();
 function assetURL(kind, name, mime) {
   return data.streamed
     ? data[kind][name]
@@ -269,10 +275,13 @@ function tone(i, voice) {
     if (recentTones.length > 12) recentTones.shift();
   }
   const key = voice || ["Leaf", "Ember", "Tide", "Toll"][i];
+  playEffect(key, .5);
+}
+function playEffect(key, volume) {
   if (!effects.has(key)) effects.set(key, new Audio(assetURL("sounds", key, "audio/ogg")));
   const a = effects.get(key);
   a.currentTime = 0;
-  a.volume = 0.5;
+  a.volume = volume;
   a.muted = muted;
   a.play().catch(() => {});
 }
@@ -358,7 +367,7 @@ function bytes(encoded) {
   for (let i = 0; i < b.length; i++) array[i] = b.charCodeAt(i);
   return array.buffer;
 }
-const runner = new Bellrunner(scene, loadTrackedLimb);
+const runner = new Bellrunner(scene, loadTrackedLimb, gloamWatch === 7);
 const runnerView = $("runner-view");
 let turningRunner = null;
 async function showRunner() {
@@ -620,7 +629,7 @@ function optionalVisitText() {
     (earnedRelics(pilgrim) ? "Click a stick for the relic album." : "Trigger turns the page.");
 }
 async function visitWatershed() {
-  if (!book || busy || album || !optionalVisitLabel()) return;
+  if (!book || busy || album || gloamReader.open || !optionalVisitLabel()) return;
   const p = pilgrim.progress;
   toggleBook(false);
   if (p.excursion && pilgrim.room.kind === "field") {
@@ -709,6 +718,7 @@ function pilgrimFrame(time, delta) {
         vr.caption(
           "Field book · " + (journalPage + 1) + "/" + journalText.length,
           journalText[journalPage],
+          gloamWatch ? "Right grip · The Gloam Watch" : "",
         );
     }
     return;
@@ -827,7 +837,8 @@ const vr = new TrackedRunner(
   loadTrackedLimb,
   () => ({ tree, spawn: arrival(), radius: roomRadius() }),
   () => {
-    if (album) turnAlbum(1);
+    if (gloamReader.open) turnGloam(1);
+    else if (album) turnAlbum(1);
     else if (book) journalPage = (journalPage + 1) % journalText.length;
     else interact(focus);
   },
@@ -839,8 +850,51 @@ const vr = new TrackedRunner(
   callGuide,
   visitWatershed,
   toggleAlbum,
-  () => turnAlbum(-1),
+  () => gloamReader.open ? turnGloam(-1) : turnAlbum(-1),
+  toggleGloam,
 );
+const gloamReader = new GloamReader(key => assetURL("gloamPrints", key, "image/png"), () => vr.surveyChanged());
+const watchByRoom = new Map(data.gloamWatch.map(page => [page.room, page]));
+function collectGloam(page) {
+  if (!page || (gloamWatch & page.bit)) return;
+  gloamWatch |= page.bit;
+  const receipt = $("gloam-receipt");
+  receipt.textContent = "The Gloam Watch · " + page.title + " added to your journal";
+  if (gloamWatch === 7) {
+    runner.setWatchlight(true);
+    receipt.textContent = "The Gloam Watch · Three accounts gathered. A watchlight hangs from your belt.";
+  }
+  receipt.hidden = false;
+  playEffect("GloamChime", .38);
+  if (visiting) $("journal").hidden = false;
+  save();
+}
+function visitWitness() {
+  const page = watchByRoom.get(visiting);
+  return page && looksAtWatchMark(nodes.A_Talk, 4.1) ? page : null;
+}
+function looksAtWatchMark(marker, reach) {
+  if (!marker || book || houses.active || dialogueShade.visible || vr.guard.visible) return false;
+  const eye = vr.session ? vr.head : camera.position;
+  const facing = vr.session ? vr.direction : camera.getWorldDirection(forward);
+  look.copy(marker.position).sub(eye);
+  const distance = look.length();
+  if (distance > reach || look.normalize().dot(facing) < .72) return false;
+  ray.set(eye, look);
+  return !tree.rayBlocked(ray.ray, Math.max(.01, distance - .22));
+}
+function readGloamCoda() {
+  const page = data.gloamCoda;
+  if (gloamWatch === 7 && !gloamCoda) {
+    gloamCoda = true;
+    const receipt = $("gloam-receipt");
+    receipt.textContent = "The belfry rubbing has been sewn into your Gloam Watch folio.";
+    receipt.hidden = false;
+    playEffect("GloamChime", .38);
+    save();
+  }
+  speak(page.speaker, gloamCoda ? page.text : page.hint);
+}
 navigator.xr
   ?.isSessionSupported("immersive-vr")
   .then((on) => {
@@ -869,6 +923,7 @@ dialogueShade.renderOrder=80;
 dialogueShade.visible=false;
 camera.add(dialogueShade);
 function endDialogue() {
+  $("gloam-receipt").hidden = true;
   pilgrimReplies=[];dialogueShade.visible=false;
   $("speech").hidden=true;
   speechEnd=0;
@@ -887,6 +942,7 @@ function say(title, line, seconds = 8) {
   speechEnd = performance.now() + seconds * 1000;
 }
 function label(id) {
+  if (id === "WatchInscription") return "Read the gatepost";
   if (works.active && works.progress.returnTicket && works.room.key==="RowanHollow" && id==="A_Gate") return "Return to Bellmarket";
   if (works.active) return works.progress.returnTicket && works.room.middle && id==="A_Gate" ? "Use your return ticket" : works.station(id).label;
   if (passage.active) return passage.label(id);
@@ -964,7 +1020,7 @@ async function room() {
     handoffSpawn=null;houseTarget=null;
     walking=!visiting && (outing || Boolean(lastDistrict && lastDistrict!==locationKey()));
     nearDoor=""; roadDoors=[];
-    $("journal").hidden=walking || Boolean(visiting);
+    $("journal").hidden=walking || Boolean(visiting && !gloamWatch);
     await loadRoom();
     return true;
   } catch (error) {
@@ -1000,7 +1056,7 @@ async function loadRoom() {
   daylight.release();
   grove.cells=[];
   for (const [key, audio] of effects) {
-    if (!key.startsWith("Beech")) continue;
+    if (!key.startsWith("Beech") && !key.startsWith("Gloam")) continue;
     audio.pause(); audio.removeAttribute("src"); audio.load(); effects.delete(key);
   }
   movingTrail = null;
@@ -1079,6 +1135,7 @@ async function loadRoom() {
   instruments.bind(nodes);
   palette.forEach((_, old) => old.dispose());
   group.updateMatrixWorld(true);
+  if (nodes.WatchScript) nodes.WatchScript.visible = gloamCoda;
 
   marketAnimation=marketLife(nodes,key=>assetURL("sounds",key,"audio/ogg"));
   if(nodes.MillWheel) {
@@ -1386,8 +1443,20 @@ async function interact(id, palm = -1) {
     }
     const door=refreshHouseTarget();if(door){await visitHouse(door);return;}
   }
+  if (started && !busy && !book && palm < 0 && id !== "Toll" && looksAtWatchMark(nodes.WatchInscription, 2.8)) {
+    readGloamCoda();
+    return;
+  }
   if (walking || visiting) {
-    if (!started || busy || (vr.session && (!vr.ready || vr.guard.visible)) || !nearDoor) return;
+    if (!started || busy || book || palm >= 0 || (vr.session && (!vr.ready || vr.guard.visible))) return;
+    if (dialogueShade.visible) { endDialogue(); return; }
+    const page = visiting && visitWitness();
+    if (page) {
+      collectGloam(page);
+      speak(page.speaker, page.text);
+      return;
+    }
+    if (!nearDoor) return;
     if (visiting) {
       returnGate = visiting;
       visiting = null;
@@ -1535,11 +1604,15 @@ async function interact(id, palm = -1) {
     number = 0;
     leaves = 0;
     secondsByPlace = {};
+    gloamWatch = 0;
+    gloamCoda = false;
+    runner.setWatchlight(false);
     passage = new Passage(data.regions, null, 0, 0);
     works = new Underworks(data.works, null, false);
     if (await room()) welcome();
     return;
   }
+  if (id === "A_Talk") collectGloam(watchByRoom.get(graph.rooms[prev.room]));
   if (id === "A_Talk" && prev.room===0 && !prev.commissioned && !works.signals.paperCredit) {
     works.progress.invited = true;
     gestureEnd = performance.now() + 3000;
@@ -1697,6 +1770,7 @@ function pick() {
       focus = o.name;
     }
   }
+  if (looksAtWatchMark(nodes.WatchInscription, 2.8)) focus = "WatchInscription";
   $("prompt").hidden = !focus;
   if (focus) $("prompt").textContent = "E   ·   " + label(focus);
 }
@@ -1908,8 +1982,32 @@ function turnAlbum(direction) {
   albumPage = (albumPage + direction + album.length) % album.length;
   drawAlbumPage();
 }
+function setGloam(open) {
+  if (open) {
+    const pages = data.gloamWatch.filter(page => gloamWatch & page.bit);
+    if (gloamCoda) pages.push(data.gloamCoda);
+    gloamReader.show(pages, gloamWatch === 7 && !gloamCoda ? data.gloamCoda.clue : "");
+  } else {
+    gloamReader.close();
+    vr.releaseSheet();
+  }
+  $("book").querySelector("article").classList.toggle("gloam-open", open);
+  $("book-label").textContent = open ? "The Gloam Watch" : "Witness book";
+  $("gloam-toggle").setAttribute("aria-expanded", String(open));
+  $("gloam-toggle").textContent = open ? (visiting ? "Back to the path (G)" : "Back to witness book (G)") : "The Gloam Watch (G)";
+}
+function turnGloam(step) {
+  if (gloamReader.turn(step)) playEffect("GloamPaper", .32);
+}
+function toggleGloam() {
+  if (!book || busy || !gloamWatch) return;
+  if (visiting && gloamReader.open) { toggleBook(false); return; }
+  if (album) toggleAlbum();
+  setGloam(!gloamReader.open);
+}
 function toggleAlbum() {
-  if (!book || busy || !earnedRelics(pilgrim)) return;
+  if (!book || busy || visiting || !earnedRelics(pilgrim)) return;
+  if (gloamReader.open) setGloam(false);
   if (album) {
     album = null;
   } else {
@@ -1925,11 +2023,13 @@ function toggleAlbum() {
 function toggleBook(open) {
   if(houses.active)return;
   if (dialogueShade.visible) endDialogue();
-  if (!started || busy || walking || visiting) return;
+  if (!started || busy || walking || (visiting && !gloamWatch)) return;
+  if (gloamReader.open) setGloam(false);
+  $("gloam-toggle").hidden = !gloamWatch;
   album = null;
   $("album-reader").hidden = true;
   $("book").querySelector("article").classList.remove("album-open");
-  $("album-toggle").hidden = !earnedRelics(pilgrim);
+  $("album-toggle").hidden = !!visiting || !earnedRelics(pilgrim);
   $("album-toggle").textContent = "Relic album (R)";
   book = open;
   if (book) { forestCall.stop(); observation = null; }
@@ -1942,6 +2042,7 @@ function toggleBook(open) {
     $("leaves").replaceChildren();
   } else {
     document.exitPointerLock?.();
+    if (visiting) { setGloam(true); return; }
     const visit = optionalVisitLabel();
     $("watershed").hidden = !visit;
     $("watershed").textContent = visit ? visit+" (V)" : "";
@@ -2033,6 +2134,9 @@ $("start").onclick = () => {
   playMusic();
   welcome();
 };
+$("gloam-toggle").onclick = toggleGloam;
+$("gloam-next").onclick = () => turnGloam(1);
+$("gloam-previous").onclick = () => turnGloam(-1);
 $("album-toggle").onclick = toggleAlbum;
 $("album-previous").onclick = () => turnAlbum(-1);
 $("album-next").onclick = () => turnAlbum(1);
@@ -2078,6 +2182,11 @@ addEventListener("keydown", (e) => {
   if (dialogueShade.visible) {
     if(e.code==="KeyE")advancePilgrimSpeech();
     else if(e.code==="Escape"){pilgrimReplies=[];endDialogue();}
+    return;
+  }
+  if (book && e.code === "KeyG") { toggleGloam(); return; }
+  if (gloamReader.open && ["KeyE", "ArrowRight", "KeyQ", "ArrowLeft"].includes(e.code)) {
+    turnGloam(e.code === "KeyE" || e.code === "ArrowRight" ? 1 : -1);
     return;
   }
   if (book && e.code === "KeyR") {
@@ -2160,6 +2269,8 @@ function renderWorld(delta) {
   const eye = xr ? vr.head : camera.position;
   const direction = xr ? vr.direction : camera.getWorldDirection(runnerDirection);
   const floor = xr ? vr.body.start.y - .23 : capsule.start.y - .26;
+  if (nodes.WatchScript && nodes.WatchInscription)
+    nodes.WatchScript.visible = gloamCoda || (gloamWatch === 7 && !houses.active && eye.distanceToSquared(nodes.WatchInscription.position) < 3.2 * 3.2);
   runner.follow(eye, direction, floor, started && !book && !dialogueShade.visible && !vr.guard.visible, xr, delta);
   renderer.render(scene, camera);
 }
@@ -2220,6 +2331,11 @@ function loop(time, frame) {
     // input poll. Yield the frame before the old scene or new targets are used.
     if (busy || !group) return;
   }
+  if (gloamReader.open) {
+    if (vr.session) vr.showSurvey(gloamReader.sheet);
+    renderWorld(delta);
+    return;
+  }
   if (album) {
     if (vr.session) {
       const leaf = album[albumPage];
@@ -2254,7 +2370,10 @@ function loop(time, frame) {
   }
   if (walking || visiting) {
     if (visiting && grove.cells.length) grove.update(vr.session ? vr.head : camera.position);
-    if (started) {
+    if (started && dialogueShade.visible) {
+      $("prompt").hidden = true;
+      if (vr.session) vr.caption($("act").textContent, $("words").textContent, $("gloam-receipt").hidden ? "" : $("gloam-receipt").textContent);
+    } else if (started) {
       if (!vr.session) {
         const sub=Math.max(1,Math.ceil(delta/.016));
         for (let i=0;i<sub;i++) move(delta/sub);
@@ -2264,7 +2383,11 @@ function loop(time, frame) {
       if (visiting) {
         const distance=Math.hypot(visitExit.x-feet.x,visitExit.z-feet.z);
         nearDoor=distance<=2.6 && Math.abs(visitExit.y-feet.y)<2 ? visiting : "";
-        const hint=nearDoor ? "E / trigger · Return to the highroad" : "Highroad entrance · "+Math.ceil(visitExit.distanceTo(feet))+" m";
+        const witness = visitWitness();
+        focus = witness ? "A_Talk" : "";
+        const inscription = looksAtWatchMark(nodes.WatchInscription, 2.8);
+        if (inscription) focus = "WatchInscription";
+        const hint=inscription ? "E / trigger · Read the gatepost" : witness ? "E / trigger · Talk to " + witness.speaker : nearDoor ? "E / trigger · Return to the highroad" : "Highroad entrance · "+Math.ceil(visitExit.distanceTo(feet))+" m";
         if(!atDoor){$("prompt").textContent=hint; $("prompt").hidden=false;
           if(vr.session) vr.caption(places.get(visiting).title,hint); }
       } else {
@@ -2416,13 +2539,19 @@ function loop(time, frame) {
       if (image.naturalWidth) vr.showSurvey(image);
       else vr.caption(title, text);
     }
-    else vr.caption(title, text);
+    else {
+      const footer = book && gloamWatch ? "Right grip · The Gloam Watch" :
+        dialogueShade.visible && !$("gloam-receipt").hidden ? $("gloam-receipt").textContent : "";
+      vr.caption(title, text, footer);
+    }
   }
   sky.position.copy(vr.session ? vr.head : camera.position);
   renderWorld(delta);
 }
 if (__TEST__)
   window.bellProbe = () => ({
+    gloamWatch, gloamCoda, watchlight: !!runner.lamp?.visible, watchScript: !!nodes.WatchScript?.visible,
+    watchMark: nodes.WatchInscription?.position.toArray(),
     number,
     pilgrimage:pilgrim.progress.active?{...pilgrim.progress,title:pilgrim.volume.title,kind:pilgrim.room.kind,aim:pilgrimFocus,targets:pilgrimSet.targets.concat(pilgrimSet.plates||[]).map(t=>({type:t.type,index:t.index,position:t.p.toArray(),label:t.label}))}:null,
     altarSculpture: pilgrimSet.fixture && pilgrimSet.fixture.name === pilgrim.volume.id

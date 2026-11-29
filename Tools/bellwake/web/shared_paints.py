@@ -17,6 +17,7 @@ SHARED_PAINTS = (
     "KilnFire",
     "Masonry",
     "ResidentCloth",
+    "RoadVotives",
     "ShopWindows",
     "TaviAtelier",
     "Wood",

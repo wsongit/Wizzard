@@ -2,6 +2,8 @@
 
 An original, N64-inspired adventure for standalone Meta Quest and desktop. Tavi the bellmender wants to know what happened the night her sister rang the flood bell. In **The Watershed**, the search takes you from a harbour that lost a household to a mountain observatory still receiving replies. All 32 new investigations are woven into the main story. [Player’s guide](Documentation/Bellwake/watershed.md) · [Preview ten gameplay screenshots](Documentation/Bellwake/watershed-gameplay.jpg) · [Download the ten original JPEGs](Documentation/Bellwake/watershed-gameplay.zip) · [See the 32 modeled relics](Documentation/Bellwake/watershed-relics.jpg)
 
+**The Gloam Watch (2.3).** Speak to Tavi, Moss and Fen to collect three illustrated accounts of the old lantern road. Their gift is a little horn-pane light that hangs from your belt. Look for Tavi’s candle counter, warm bakery ovens and etched night skies on the way. [See the night-watch places and controls](Documentation/Bellwake/gloam-watch.md)
+
 **The bellfolk (2.2).** Play as a pine-marten courier in a red kerchief and split leather mitts. Meet the hare who keeps Ina’s ribbon, the otter who reads the lock gauges and the glassworker who tends the kiln. Select **Your bellrunner** on the browser title screen or in the witness book to turn the full character model. [See the cast in-game](Documentation/Bellwake/bellfolk.md)
 
 **Forest night update (2.1).** Follow the horn-glass lamps through Bellmarket, step into the bakery for a little firelight, then take the alder road under the moon. Clouds, wooded skylines and the music change as you cross the valley. [Gameplay gallery and test notes](Documentation/Bellwake/forest-night.md)

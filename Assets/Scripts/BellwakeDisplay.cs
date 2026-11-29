@@ -193,14 +193,14 @@ namespace Wizzard
             foreach (var line in bearings) line.gameObject.SetActive(false);
             usedBearings=0;
         }
-        public void Survey(Texture image, Vector2? position = null)
+        public void Survey(Texture image, Vector2? position = null, bool preserveAspect = false)
         {
             if (survey==null)
             {
                 var sheet=GameObject.CreatePrimitive(PrimitiveType.Quad);
                 Object.Destroy(sheet.GetComponent<Collider>());
                 survey=sheet.transform;survey.SetParent(card,false);
-                survey.localPosition=new Vector3(0,.56f,0);survey.localScale=new Vector3(1.08f,.765f,1);
+                survey.localPosition=new Vector3(0,.56f,0);
                 surveyInk=new Material(panelMaterial){color=Color.white,renderQueue=3900};
                 surveyInk.SetFloat("_FullColor",1);
                 sheet.GetComponent<Renderer>().sharedMaterial=surveyInk;
@@ -210,6 +210,14 @@ namespace Wizzard
                 pinInk=new Material(panelMaterial){color=new Color(.83f,.16f,.08f),renderQueue=3901};
                 marker.GetComponent<Renderer>().sharedMaterial=pinInk;
             }
+            float width = 1.08f, height = .765f;
+            if (preserveAspect && image != null)
+            {
+                float aspect = (float)image.width / image.height;
+                width = Mathf.Min(width, height * aspect);
+                height = width / aspect;
+            }
+            survey.localScale = new Vector3(width,height,1);
             surveyInk.mainTexture=image;
             pin.gameObject.SetActive(position.HasValue);
             if (position.HasValue)

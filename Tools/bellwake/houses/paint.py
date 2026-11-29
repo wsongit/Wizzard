@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json, math
+from hearth_paint import hearth_tile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -12,21 +13,21 @@ TILES = [
     "TarredOak",
     "HousePlaster",
     "Masonry",
-    "RoofSlate",
+    "ovenclay",
     "RyeCrust",
     "FernCloth",
     "SeaCloth",
-    "CoalCloth",
+    "bankedcoals",
     "Brass",
     "MillCanvas",
     "OchrePlaster",
-    "FerryEnamel",
-    "WindowLight",
-    "Slate",
+    "nightcrust",
+    "watchglass",
+    "crockglaze",
     "Amber",
     "SpringStone",
     "Leaves",
-    "DirtPath",
+    "ovenmitt",
     "BellMetal",
     "book",
     "carpet",
@@ -75,7 +76,9 @@ def paint():
     atlas = Image.new("RGB", (512, 256))
     for i, name in enumerate(TILES):
         path = DEST.parent / "Textures" / (name + ".png")
-        if path.exists():
+        if name in ("ovenclay", "bankedcoals", "nightcrust", "watchglass", "crockglaze", "ovenmitt"):
+            tile = hearth_tile(name, i)
+        elif path.exists():
             tile = (
                 Image.open(path).convert("RGB").resize((60, 60), Image.Resampling.BOX)
             )

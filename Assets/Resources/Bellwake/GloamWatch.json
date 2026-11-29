@@ -1,0 +1,45 @@
+{
+  "pages": [
+    {
+      "id": "wick",
+      "bit": 1,
+      "room": "Bellmarket",
+      "speaker": "Tavi",
+      "title": "The last wick",
+      "text": "Mother sold eleven candles and kept the crooked one. At closing she set it in the blue crock. Anyone knocking after the bell could light a wick from ours. I used to straighten that candle. Now I know how a stranger recognized our door.",
+      "plate": "GloamMarket",
+      "alt": "A lamp maker leans over the last burning wick beneath the eaves of a market stall."
+    },
+    {
+      "id": "bough",
+      "bit": 2,
+      "room": "RootChoir",
+      "speaker": "Moss",
+      "title": "The bell in the alder",
+      "text": "Ina came through here with a candle tucked in her mitten. I hung a little cup inside the hollow tree. When the mist swallows the road, knock on the alder. Thin wood answers sharp. The hollow one answers like a spoon against a teacup. Turn there.",
+      "plate": "GloamAlder",
+      "alt": "A cloaked forester hangs a little bell inside a hollow alder."
+    },
+    {
+      "id": "sounding",
+      "bit": 4,
+      "room": "Reedwater",
+      "speaker": "Fen",
+      "title": "A light below the sill",
+      "text": "From the water you cannot see our windows. So I lower the lamp on a line. One night a girl in a red coat lifted it twice from below. I had the kettle on before she made the stair. I still leave a cup upside down on the rail.",
+      "plate": "GloamWater",
+      "alt": "An otter leans over the lock rail and lowers a lantern toward a small boat in the mist."
+    }
+  ],
+  "coda": {
+    "id": "cup",
+    "room": "StillBelfry",
+    "speaker": "Belfry gatepost",
+    "title": "One more cup",
+    "text": "Three cuts run under the chipped cup. In the low light a fourth mark shows, no bigger than a thumbnail. Someone has scratched a house around it. A child's hand has scratched a note underneath. Leave mine out. I know the way now.",
+    "plate": "GloamCup",
+    "alt": "A blue-mended cup and three tally cuts on a belfry ledge above the path to a lit house.",
+    "clue": "The lantern bail reads, ‘Find my cup on the belfry gate.’",
+    "hint": "There is a teacup cut into the post. Something finer lies under the glaze. A little light from the old watch might catch it."
+  }
+}

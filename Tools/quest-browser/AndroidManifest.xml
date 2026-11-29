@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.wizzard.bellwake.webxr" android:versionCode="14" android:versionName="2.2-bellfolk">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.wizzard.bellwake.webxr" android:versionCode="15" android:versionName="2.3-gloam-watch">
   <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="32"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>

@@ -40,6 +40,14 @@ namespace Wizzard
         readonly Dictionary<string, Material> paints = new Dictionary<string, Material>();
         readonly Dictionary<string, Quaternion> rest = new Dictionary<string, Quaternion>();
         readonly XrPress use = new XrPress(), journal = new XrPress(), whistle = new XrPress(), watershed = new XrPress(), albumKey = new XrPress();
+        readonly XrPress watchKey = new XrPress();
+        GloamWatch watch;
+        int watchIndex = -1;
+        AudioClip watchChime, watchPaper;
+        GameObject watchlight;
+        const float WatchReach = 3.2f;
+        Transform watchInscription;
+        Renderer watchScript;
         readonly WatershedAlbum relicAlbum = new WatershedAlbum();
         string requestedPrint;
         bool printLoading;
@@ -139,11 +147,11 @@ namespace Wizzard
         sealed class XrPress
         {
             bool previous;
-            public bool Read(InputFeatureUsage<bool> usage, bool leftOnly = false)
+            public bool Read(InputFeatureUsage<bool> usage, bool leftOnly = false, bool rightOnly = false)
             {
                 var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
                 var right = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-                bool down = (left.TryGetFeatureValue(usage, out bool a) && a) ||
+                bool down = (!rightOnly && left.TryGetFeatureValue(usage, out bool a) && a) ||
                             (!leftOnly && right.TryGetFeatureValue(usage, out bool b) && b);
                 bool pressed = down && !previous;
                 previous = down;
@@ -160,6 +168,9 @@ namespace Wizzard
             story = BellwakeCheckpoint.Read(SaveKey, out savedCheckpoint);
             atlas = JsonUtility.FromJson<PassageAtlas>(Resources.Load<TextAsset>(Path + "Passages").text);
             worksPlan=JsonUtility.FromJson<WorksPlan>(Resources.Load<TextAsset>(Path+"Underworks").text);
+            var watchSource = Resources.Load<TextAsset>(Path + "GloamWatch");
+            watch = JsonUtility.FromJson<GloamWatch>(watchSource.text);
+            Resources.UnloadAsset(watchSource);
             PrepareRoute();
             if (Debug.isDebugBuild)
             {
@@ -196,6 +207,7 @@ namespace Wizzard
         }
         void PrepareRoute()
         {
+            SyncWatchlight();
             if (story.satchel==null) story.satchel=new BellwakeSatchel();
             if (trade!=null) trade.Bind(story.satchel);
             if (daylight!=null) daylight.Bind(story.satchel);
@@ -287,6 +299,9 @@ namespace Wizzard
         IEnumerator ReleaseArea(string nextMusic=null)
         {
             houses.Clear();
+            watchIndex = -1;
+            watchInscription = null;
+            watchScript = null;
             relicAlbum.Close();
             trade.enabled = true;
             trade.Leave();
@@ -359,7 +374,7 @@ namespace Wizzard
                 if(renderer==null) continue;
                 bool solid=IsCollisionSurface(part.name);
                 if(part.name=="C_Solids" || (visit && !solid && !part.name.StartsWith("Speaker") &&
-                    part.name!="Surroundings" && !part.name.StartsWith("GroveNear") && part.name!="BanksidePlants" && part.name!="MillWheel" && !BellwakeMarketLife.IsMovingPart(part.name))) renderer.enabled=false;
+                    part.name!="Surroundings" && !part.name.StartsWith("GroveNear") && part.name!="BanksidePlants" && part.name!="MillWheel" && part.name!="WatchScript" && !BellwakeMarketLife.IsMovingPart(part.name))) renderer.enabled=false;
                 else Paint(renderer);
                 if(!solid) continue;
                 part.gameObject.layer=MeadowWorld.GroundLayer;
@@ -380,6 +395,11 @@ namespace Wizzard
                 RenderSettings.fogStartDistance=125;
                 RenderSettings.fogEndDistance=370;
             }
+        }
+        bool WatchButton()
+        {
+            return watchKey.Read(XRUsage.gripButton, rightOnly: true) ||
+                   (Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame);
         }
         bool AlbumButton()
         {
@@ -422,6 +442,30 @@ namespace Wizzard
             landing.y = ground.point.y + .08f;
             return landing;
         }
+        bool CanTalkOnVisit(Transform marker)
+        {
+            if (marker == null || player.HeadObstructed) return false;
+            Vector3 delta = marker.position - player.head.position;
+            float distance = delta.magnitude;
+            if (distance > (marker == watchInscription ? WatchReach : 4.1f) || Vector3.Dot(player.head.forward, delta.normalized) < .64f)
+                return false;
+            return !Physics.Raycast(player.head.position, delta.normalized, Mathf.Max(0, distance - .45f),
+                                    player.surfaces, QueryTriggerInteraction.Ignore);
+        }
+        void ReadOnVisit(GloamPage testimony)
+        {
+            string kept = KeepWatchPage(testimony);
+            if (kept != null) Save();
+            Speak(kept ?? testimony.speaker, testimony.text);
+        }
+        void CloseVisitorWatch()
+        {
+            watchIndex = -1;
+            journalOpen = false;
+            player.MovementLocked = false;
+            CloseBookPrint();
+            display.Hide();
+        }
         IEnumerator WalkHighroad(string destination)
         {
             var title=DistrictTitle(destination,out _);
@@ -440,6 +484,12 @@ namespace Wizzard
                     yield return Fade(1,0);
                     display.Arrival(name);
                     player.MovementLocked=false;
+                    var testimony = watch.InDistrict(story.roadVisit);
+                    bool carving = watchInscription != null;
+                    nodes.TryGetValue("A_Talk", out Transform host);
+                    if (carving) host = watchInscription;
+                    string guest = carving ? "Etched cup" : testimony?.speaker;
+                    TextMesh hostName = guest != null && host != null ? display.Label(host, guest) : null;
                     float nextHint=0;
                     while(true)
                     {
@@ -448,12 +498,58 @@ namespace Wizzard
                         var distance = Mathf.Sqrt(offset.x*offset.x + offset.z*offset.z);
                         bool atDoor = distance < 2.6f && Mathf.Abs(offset.y) < 2f;
                         bool useDoor=RoadUse();
-                        if (VisitDoor(useDoor)) { yield return null; continue; }
+                        bool book = journal.Read(XRUsage.primaryButton) ||
+                            (Keyboard.current != null && (Keyboard.current.jKey.wasPressedThisFrame ||
+                             (journalOpen && Keyboard.current.escapeKey.wasPressedThisFrame)));
+                        bool readWatch = WatchButton();
+                        bool previous = whistle.Read(XRUsage.gripButton, true) ||
+                            (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame);
+                        if (speaking)
+                        {
+                            display.TickDialogue(BellwakeTitle.LettersPerSecond);
+                            if (book || (useDoor && !display.Typing)) EndDialogue();
+                            else if (useDoor) display.FinishDialogue();
+                            if (!book) { yield return null; continue; }
+                        }
+                        if (!houses.Inside && story.gloamWatch != 0 && (book || journalOpen))
+                        {
+                            if (journalOpen && (book || readWatch)) CloseVisitorWatch();
+                            else
+                            {
+                                bool opening = !journalOpen;
+                                journalOpen = true;
+                                player.MovementLocked = true;
+                                HandleWatch(opening,useDoor,previous,CloseVisitorWatch);
+                            }
+                            nextHint = 0;
+                            yield return null;
+                            continue;
+                        }
+                        bool nearby = hostName != null && !houses.Inside &&
+                                      (host.position - player.head.position).sqrMagnitude < 81f;
+                        if (hostName != null)
+                        {
+                            if (hostName.gameObject.activeSelf != nearby) hostName.gameObject.SetActive(nearby);
+                            if (nearby) display.Face(hostName);
+                        }
+                        bool canTalk = nearby && CanTalkOnVisit(host);
+                        if (VisitDoor(useDoor,canTalk ? host : null)) { yield return null; continue; }
+                        if (canTalk && useDoor)
+                        {
+                            if (carving) ReadInscription();
+                            else ReadOnVisit(testimony);
+                            nextHint = 0;
+                            yield return null;
+                            continue;
+                        }
                         if(atDoor && useDoor) break;
                         if(Time.unscaledTime>=nextHint)
                         {
-                            display.Say(name,atDoor ? "E / trigger · Return to the highroad" :
-                                "Highroad entrance · "+Mathf.CeilToInt(offset.magnitude)+" m");
+                            string hint = canTalk ? (carving ? "E / trigger · Examine the cup" : "E / trigger · Talk to " + guest) :
+                                atDoor ? "E / trigger · Return to the highroad" :
+                                "Highroad entrance · " + Mathf.CeilToInt(offset.magnitude) + " m";
+                            if (story.gloamWatch != 0) hint += "\nJ / A or X · The Gloam Watch";
+                            display.Say(name,hint);
                             nextHint=Time.unscaledTime+.5f;
                         }
                         yield return null;
@@ -680,7 +776,7 @@ namespace Wizzard
                         radius = Vector3.Distance(centre, nodes["Edge_" + stationName].position) });
                 }
                 foreach (var pair in nodes)
-                    if (pair.Key.StartsWith("A_"))
+                    if (pair.Key.StartsWith("A_") || pair.Key == "WatchInscription")
                         points.Add(pair.Key, display.Label(pair.Value, Label(pair.Key)));
                 spawn = nodes["Spawn"].position;
                 var dir = nodes["Look"].position - spawn;
@@ -817,6 +913,7 @@ namespace Wizzard
                 Save();
             }
             pilgrimChamber=new PilgrimChamber(catalogue,progress,player,display,MarkCheckpoint,chimes);
+            pilgrimChamber.WatchPrompt = WatchPrompt;
             Cubemap roadSky=null;
             float previousFar=cam.farClipPlane;
             try
@@ -877,9 +974,16 @@ namespace Wizzard
                             (Keyboard.current!=null && Keyboard.current.qKey.wasPressedThisFrame);
                         bool depart=WatershedButton();
                         bool readAlbum=AlbumButton();
-                        if (book) relicAlbum.Close();
+                        bool readWatch = WatchButton();
+                        if (book)
+                        {
+                            relicAlbum.Close();
+                            watchIndex = -1;
+                            CloseBookPrint();
+                        }
                         else if (pilgrimChamber.BookOpen &&
-                                 relicAlbum.Handle(progress,display,readAlbum,action,previous,pilgrimChamber.ShowPage))
+                                 (HandleWatch(readWatch,action,previous,pilgrimChamber.ShowPage) ||
+                                  relicAlbum.Handle(progress,display,readAlbum,action,previous,pilgrimChamber.ShowPage)))
                         {
                             yield return null;
                             continue;
@@ -973,6 +1077,12 @@ namespace Wizzard
         }
         void PrepareMovingScenery(string key)
         {
+            if (key == watch.coda.room && nodes.TryGetValue("WatchInscription", out watchInscription) &&
+                nodes.TryGetValue("WatchScript", out var script))
+            {
+                watchScript = script.GetComponent<Renderer>();
+                UpdateWatchScript();
+            }
             houses.Bind(key, nodes, set.transform);
             if (key=="Bellmarket")
             {
@@ -1008,6 +1118,7 @@ namespace Wizzard
         }
         string Label(string id)
         {
+            if (id == "WatchInscription") return "Etched cup";
             if (InWorks && story.works.returnTicket && story.works.Room.key=="RowanHollow" && id=="A_Gate") return "Return to Bellmarket";
             if (InWorks) return story.works.returnTicket && story.works.Room.middle && id=="A_Gate" ? "Use your return ticket" : story.works.Station(id).label;
             if (InPassage) return Route.Label(id);
@@ -1230,6 +1341,7 @@ namespace Wizzard
             if (book)
             {
                 journalOpen = !journalOpen;
+                watchIndex = -1;
                 relicAlbum.Close();
                 trade.enabled = !journalOpen;
                 hadPalm[0] = hadPalm[1] = false;
@@ -1247,9 +1359,11 @@ namespace Wizzard
             if (handFork!=null) PoseFork();
             bool visit = WatershedButton();
             bool readAlbum = AlbumButton();
+            bool readWatch = WatchButton();
             if (journalOpen)
             {
                 pulseUntil += Time.unscaledDeltaTime;
+                if (HandleWatch(readWatch,action,call,ShowBook)) return;
                 if (relicAlbum.Handle(story.pilgrimage,display,readAlbum,action,call,ShowBook)) return;
                 if (visit && journalPage < 0 && AtWatershedDesk && story.VisitWatershed())
                 {
@@ -1500,12 +1614,91 @@ namespace Wizzard
                 if (this != null && requestedPrint == key)
                 {
                     currentPrint = image;
-                    if (image != null) display.Survey(image);
+                    if (image != null) display.Survey(image, preserveAspect: watchIndex >= 0);
                     return;
                 }
                 if (image != null) Resources.UnloadAsset(image);
                 if (this != null && requestedPrint != null) OpenBookPrint(requestedPrint);
             };
+        }
+        string WatchPrompt => story.gloamWatch == 0 ? "" :
+            "\nG / right grip · The Gloam Watch (" + watch.Count(story.gloamWatch) + "/3)" +
+            (story.gloamCoda ? " · Coda recorded" : story.gloamWatch == 7 ? " · Watchlight worn" : "");
+        void SyncWatchlight()
+        {
+            bool worn = story.gloamWatch == 7;
+            if (worn && watchlight == null)
+                watchlight = BellwakeModels.Wayfarer("Watchlight", player.body);
+            if (watchlight != null && watchlight.activeSelf != worn) watchlight.SetActive(worn);
+        }
+        string KeepWatchPage(GloamPage page)
+        {
+            if (page == null || !story.KeepGloamPage(page.bit)) return null;
+            ChimeWatch();
+            SyncWatchlight();
+            if (story.gloamWatch == 7) return page.speaker + " · Third page · Watchlight worn";
+            return page.speaker + " · Gloam Watch page kept in your book";
+        }
+        void ChimeWatch()
+        {
+            if (!watchChime) watchChime = Resources.Load<AudioClip>(Path + "Audio/GloamChime");
+            if (watchChime) notes.PlayOneShot(watchChime);
+        }
+        void UpdateWatchScript()
+        {
+            if (watchScript == null) return;
+            bool readable = story.gloamCoda || (story.gloamWatch == 7 &&
+                (watchInscription.position - player.head.position).sqrMagnitude <= WatchReach * WatchReach);
+            if (watchScript.enabled != readable) watchScript.enabled = readable;
+        }
+        void ReadInscription()
+        {
+            if (story.gloamWatch != 7)
+            {
+                Speak("Etched cup", watch.coda.hint);
+                return;
+            }
+            bool first = story.RecordGloamCoda();
+            if (first)
+            {
+                ChimeWatch();
+                UpdateWatchScript();
+                Save();
+            }
+            Speak(watch.coda.title + (first ? " · Coda kept" : ""), watch.coda.text);
+        }
+        bool HandleWatch(bool toggle, bool next, bool previous, Action back)
+        {
+            if (toggle && watchIndex >= 0)
+            {
+                watchIndex = -1;
+                CloseBookPrint();
+                back();
+                return true;
+            }
+            if (watchIndex < 0)
+            {
+                if (!toggle || story.gloamWatch == 0) return false;
+                watchIndex = watch.NextOwned(story.gloamWatch, story.gloamCoda, -1, 1);
+                relicAlbum.Close();
+            }
+            else
+            {
+                if (!previous && !next) return true;
+                int other = watch.NextOwned(story.gloamWatch, story.gloamCoda, watchIndex, previous ? -1 : 1);
+                if (other == watchIndex) return true;
+                watchIndex = other;
+                if (!watchPaper) watchPaper = Resources.Load<AudioClip>(Path + "Audio/GloamPaper");
+                if (watchPaper) notes.PlayOneShot(watchPaper);
+            }
+            var page = watchIndex == watch.pages.Length ? watch.coda : watch.pages[watchIndex];
+            string clue = page.bit == 4 && story.gloamWatch == 7 && !story.gloamCoda ? "\n" + watch.coda.clue : "";
+            CloseBookPrint();
+            display.Say(page.speaker + " · " + page.title + "   " + (watchIndex + 1) + (story.gloamCoda ? "/4" : "/3"),
+                        page.text + clue + "\nE / trigger · Next    Q / left grip · Previous" +
+                        "\nG / right grip · Back    J / A or X · Close");
+            OpenBookPrint(page.plate);
+            return true;
         }
         void ShowBook()
         {
@@ -1516,7 +1709,7 @@ namespace Wizzard
                             (AtWatershedDesk ? (story.pilgrimage == null ? "Invitation to the Watershed" : "Resume the Watershed") +
                              " · V / B or Y to travel. Your ending is kept." : Objective) +
                             "   •   Trigger/E to turn a page. A/X or J to close." +
-                            (WatershedAlbum.HasRecords(story.pilgrimage) ? "\n" + WatershedAlbum.Prompt : ""));
+                            WatchPrompt + (WatershedAlbum.HasRecords(story.pilgrimage) ? "\n" + WatershedAlbum.Prompt : ""));
                 if (InWorks && nodes.ContainsKey("MapSW"))
                 {
                     string sheet = nodes.ContainsKey("Roost0") && story.works.Signal("rookWarden")!=0
@@ -1616,6 +1809,7 @@ namespace Wizzard
                     continue;
                 float distance=Mathf.Sqrt(squared);
                 display.Face(pair.Value);
+                if (t == watchInscription && distance > WatchReach) continue;
                 bool hand =
                     (leftTracked && (left - position).sqrMagnitude < .8f) ||
                     (rightTracked && (right - position).sqrMagnitude < .8f);
@@ -1813,6 +2007,7 @@ namespace Wizzard
         }
         void Interact(string id, int palm = -1)
         {
+            if (id == "WatchInscription") { ReadInscription(); return; }
             if (instruments.Count != 0 && XRSettings.isDeviceActive && nodes.ContainsKey("Hit_" + id.Substring(2)))
             {
                 float now = Time.unscaledTime;
@@ -1827,6 +2022,7 @@ namespace Wizzard
                 }
             }
             string line;
+            string keptTitle = null;
             if(InWorks)
             {
                 var station=story.works.Station(id);
@@ -1945,6 +2141,7 @@ namespace Wizzard
                 StartCoroutine(EnterRoom());
                 return;
             case "A_Talk":
+                keptTitle = KeepWatchPage(watch.InDistrict(BellwakeJourney.Rooms[story.room]));
                 gestureUntil = Time.time + 3;
                 if (story.room==0 && !story.commissioned && story.works.Signal("paperCredit")==0)
                 {
@@ -2038,7 +2235,7 @@ namespace Wizzard
             }
             Sync();
             Save();
-            if (id=="A_Talk" || id=="A_Ina") Speak(Label(id),line); else Say(Label(id),line);
+            if (id=="A_Talk" || id=="A_Ina") Speak(keptTitle ?? Label(id),line); else Say(Label(id),line);
         }
         IEnumerator EnterMeadow()
         {
@@ -2152,6 +2349,7 @@ namespace Wizzard
         void LateUpdate()
         {
             if(vitals==null || story?.satchel==null)return;
+            UpdateWatchScript();
             bool fighting=pilgrimChamber==null && story.room==4 && story.challenged && !story.Solved;
             bool clear=!player.MovementLocked && !player.HeadObstructed && !journalOpen && !checkingTravel;
             display.TickArrival(clear && !speaking);
@@ -2178,6 +2376,7 @@ namespace Wizzard
             if (village != null) Destroy(village);
             if (display != null) { CloseBookPrint(); display.Dispose(); }
             vitals?.Dispose();
+            if (watchlight != null) Destroy(watchlight);
             foreach (var m in paints.Values)
                 Destroy(m);
             if (curtain != null)

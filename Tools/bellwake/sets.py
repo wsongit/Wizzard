@@ -276,12 +276,15 @@ def dress(k):
             cottage(prefix, x, y, ground(k, x, y), h, r, lambda a,b: ground(k,a,b))
             collision("Cottage core", x, y, ground(k, x, y) - 0.2, 3.5, 3.5, h * 0.6)
         for id, name, x, y, h, r in [
-            ("WZ_VIL_P02", "Striped market awning", -9, -5, 3.6, 25),
             ("WZ_VIL_P08", "Bake oven", 9, 4, 2.7, 0),
             ("WZ_VIL_P04", "Delivery cart", 8, -6, 1.65, -35),
             ("WZ_VIL_P05", "Flour casks", 10, 2, 1.1, 0),
         ]:
             prop(id, name, x, y, h, r, (1, 1, h * 0.75), k)
+        from watch_stall import dress as watch_stall
+        stall_floor = ground(k, -9, -5)
+        watch_stall(-9, -5, stall_floor, 25)
+        collision("Striped market awning footing", -9, -5, stall_floor - 0.2, 1, 1, 2.7)
         spring_well(-4,7,ground(k,-4,7))
         for s in [-1, 1]:
             pine(s * 15, -2, 0, 7, 3 + s)
@@ -305,11 +308,11 @@ def dress(k):
             ]
         ):
             pine(x, y, ground(k, x, y), rng.uniform(7, 11), i)
+        collision("Hollow listening stump footing", -11, 7, ground(k,-11,7)-.2, 1, 1, 1.68)
         from choir_grove import braid, paint_bank
         braid()
         paint_bank()
         for id, name, x, y, h, r in [
-            ("WZ_FOR_P06", "Hollow listening stump", -11, 7, 2.1, 25),
             ("WZ_FOR_P08", "Resin taps", 12, 6, 2.3, -35),
             ("WZ_FOR_P02", "Carved rest bench", -8, -6, 1.1, 20),
             ("WZ_FOR_P09", "Fern bed", 7, -7, 1.4, 20),
@@ -635,6 +638,8 @@ def make(key, lib):
     floor(k)
     ridge(k)
     dress(k)
+    from road_votives import dress as dress_bell_road
+    dress_bell_road(key)
     actors(k)
     machinery(k)
     portal(k)
