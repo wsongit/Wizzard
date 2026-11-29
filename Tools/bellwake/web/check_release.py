@@ -36,6 +36,10 @@ def verify(directory):
                 assert a.keys() == b.keys(), key
                 for name in a:
                     compare(a[name], b[name], key + "/" + name)
+            elif isinstance(a, list):
+                assert len(a) == len(b), key
+                for index, (left, right) in enumerate(zip(a, b)):
+                    compare(left, right, key + "/" + str(index))
             elif isinstance(a, str) and a.startswith("assets/"):
                 payload = (directory / a).read_bytes()
                 assert "-" + hashlib.sha256(payload).hexdigest()[:12] + "." in a, a

@@ -395,8 +395,11 @@ async function enterPilgrimChamber(from = null) {
     renderer.renderLists.dispose();
   }
   pilgrimSet.signs(pilgrim);
-  await Promise.all([pilgrimSet.prints(pilgrim), pilgrimSet.resident(pilgrim)]);
-  pilgrimSet.furniture(pilgrim);
+  await Promise.all([
+    pilgrimSet.prints(pilgrim),
+    pilgrimSet.resident(pilgrim),
+    pilgrimSet.furniture(pilgrim),
+  ]);
   pilgrimSet.notice(pilgrim);
   pilgrimFocus = "";
   nodes = { Spawn: { position: pilgrimSpawn(from, pilgrim, tree) } };
@@ -2300,6 +2303,11 @@ if (__TEST__)
   window.bellProbe = () => ({
     number,
     pilgrimage:pilgrim.progress.active?{...pilgrim.progress,title:pilgrim.volume.title,kind:pilgrim.room.kind,aim:pilgrimFocus,targets:pilgrimSet.targets.concat(pilgrimSet.plates||[]).map(t=>({type:t.type,index:t.index,position:t.p.toArray(),label:t.label}))}:null,
+    altarSculpture: pilgrimSet.fixture && pilgrimSet.fixture.name === pilgrim.volume.id
+      ? { id: pilgrimSet.fixture.name, triangles: pilgrimSet.fixture.geometry.index.count / 3,
+          position: pilgrimSet.fixture.position.toArray(),
+          sharesPaint: pilgrimSet.fixture.material === pilgrimSet.material }
+      : null,
     gpu: { ...renderer.info.memory, programs: renderer.info.programs.length },
     countryVisible: !!nodes.Surroundings?.visible,
     geometryLimit:(()=>{const geometries=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry)});return geometries.size})(),

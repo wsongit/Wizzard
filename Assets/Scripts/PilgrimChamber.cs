@@ -22,6 +22,9 @@ internal sealed class PilgrimChamber : IDisposable
     static readonly Vector3[] Directions = { Vector3.forward, Vector3.right, Vector3.back, Vector3.left };
     static readonly string[] Compass = { "North", "East", "South", "West" };
     static readonly Vector3[] Desks = { new Vector3(-3, 1, 3), new Vector3(0, 1, 4), new Vector3(3, 1, 3) };
+    // The octagonal deposition seal tops out at 0.878 m. Relic meshes have their base at zero.
+    static readonly Vector3 AltarRelic = new Vector3(0, .878f, 4);
+    static readonly Vector3 AltarNameplate = new Vector3(-3, 1.31f, 2.8f);
     readonly PilgrimCheckpoint save;
     readonly PilgrimCatalogue book;
     readonly GorillaPlayer player;
@@ -102,7 +105,7 @@ internal sealed class PilgrimChamber : IDisposable
         model = chamber.AddComponent<MeshFilter>();
         chamber.AddComponent<MeshRenderer>().sharedMaterial = paint;
         surface = chamber.AddComponent<MeshCollider>();
-        var press = new GameObject("Working mechanism");
+        var press = new GameObject("Chamber exhibit");
         press.transform.SetParent(chamber.transform, false);
         fixture = press.AddComponent<MeshFilter>();
         fixtureRenderer = press.AddComponent<MeshRenderer>();
@@ -129,9 +132,7 @@ internal sealed class PilgrimChamber : IDisposable
             region = Site.region;
         }
         yield return PrepareShell(Room.art);
-        bool keeper = Room.kind == "entry";
-        string key = Room.kind == "machine" || IsWorkshop ? Mechanism.model : keeper ? Site.id : null;
-        yield return PrepareFixture(key, keeper);
+        yield return PrepareFixture();
     }
 
     IEnumerator PrepareShell(string key)
@@ -191,7 +192,7 @@ internal sealed class PilgrimChamber : IDisposable
         PositionStations();
         RefreshSigns();
         if (Room.kind == "entry" || Room.kind == "altar")
-            relic.Print(save.dungeon, Room.kind == "entry" ? new Vector3(3, 0, -1) : Vector3.zero);
+            relic.Print(save.dungeon, new Vector3(3, 0, -1));
         else if (Room.kind == "clue")
             relic.Print(Room.wing * 8 + save.dungeon % 8, Vector3.up * 1.30f, "Evidence-" + Site.region, 6);
         else
@@ -294,18 +295,24 @@ internal sealed class PilgrimChamber : IDisposable
         fixtureKey = null;
     }
 
-    IEnumerator PrepareFixture(string key, bool keeper)
+    IEnumerator PrepareFixture()
     {
-        fixture.transform.localPosition = Vector3.zero;
+        bool keeper = Room.kind == "entry", sculpture = Room.kind == "altar";
+        string path = null;
+        if (keeper && !string.IsNullOrEmpty(Site.id))
+            path = "Cast/" + Site.id;
+        else if (sculpture)
+            path = "Relics/" + save.dungeon.ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+        else if ((Room.kind == "machine" || IsWorkshop) && !string.IsNullOrEmpty(Mechanism?.model))
+            path = "Fixtures/" + Mechanism.model;
+        fixture.transform.localPosition = sculpture ? AltarRelic : Vector3.zero;
         fixture.transform.localRotation = Quaternion.identity;
         strikeTime = 0;
-        string path = string.IsNullOrEmpty(key) ? null : (keeper ? "Cast/" : "Fixtures/") + key;
         if (path == fixtureKey)
             yield break;
         ReleaseFixture();
         if (path == null)
             yield break;
-        fixtureKey = path;
         var request = Resources.LoadAsync<TextAsset>(Root + path);
         yield return request;
         var source = request.asset as TextAsset;
@@ -313,18 +320,19 @@ internal sealed class PilgrimChamber : IDisposable
         {
             if (keeper)
                 yield break;
-            throw new InvalidOperationException("Missing pilgrimage mechanism " + key);
+            throw new InvalidOperationException("Missing pilgrimage exhibit " + path);
         }
         string json = source.text;
         Resources.UnloadAsset(source);
         var decode = Task.Run(() => JsonUtility.FromJson<BellwakeRoomMesh>(json));
         while (!decode.IsCompleted)
             yield return null;
-        fixtureMesh = decode.GetAwaiter().GetResult().PaintedMesh(key);
+        fixtureMesh = decode.GetAwaiter().GetResult().PaintedMesh(sculpture ? Site.relic : path);
         fixturePivot = fixtureMesh.bounds.center;
         fixtureMesh.UploadMeshData(true);
         fixtureRenderer.sharedMaterial = keeper ? residentCloth : paint;
         fixture.sharedMesh = fixtureMesh;
+        fixtureKey = path;
     }
 
     void MoveFixture()
@@ -430,6 +438,8 @@ internal sealed class PilgrimChamber : IDisposable
     void SetSign(int i, string text, Color color)
     {
         var sign = signs[i];
+        sign.transform.localPosition = Room.kind == "altar" && i == 5 ? AltarNameplate - Desks[1]
+                                                                      : Vector3.up * .48f;
         // Field landmarks already carry their names on painted timber signs.
         // Keep the interaction object available for focus and its journal entry.
         var renderer = sign.GetComponent<Renderer>();
@@ -512,32 +522,36 @@ internal sealed class PilgrimChamber : IDisposable
         target = -1;
         float best = float.NegativeInfinity;
         bool trial = Room.kind == "trial" && !save.TrialCleared(Site);
+        void Consider(int index, Vector3 point)
+        {
+            Vector3 to = point - player.head.position;
+            float dist = to.magnitude;
+            if (dist < .01f || dist > 3.75f || player.HeadObstructed)
+                return;
+            Vector3 aim = to / dist;
+            float dot = Vector3.Dot(aim, player.head.forward);
+            if (dot < .65f || dot - dist * .035f <= best)
+                return;
+            if (Physics.Raycast(player.head.position, aim, Mathf.Max(0, dist - .55f), 1 << MeadowWorld.GroundLayer,
+                                QueryTriggerInteraction.Ignore))
+                return;
+            target = index;
+            best = dot - dist * .035f;
+        }
         for (int i = 0; i < (trial ? signs.Length + 9 : signs.Length); i++)
         {
-            Vector3 point;
             if (i < signs.Length)
             {
                 if (!signs[i].gameObject.activeSelf)
                     continue;
                 if (!InField || i < 4)
                     display.Face(signs[i]);
-                point = stations[i].position;
+                Consider(i, stations[i].position);
+                if (i == 5 && Room.kind == "altar")
+                    Consider(i, signs[i].transform.position);
             }
             else
-                point = PilgrimPictures.Plate(i - signs.Length);
-            Vector3 to = point - player.head.position;
-            float dist = to.magnitude;
-            if (dist < .01f || dist > 3.75f || player.HeadObstructed)
-                continue;
-            Vector3 aim = to / dist;
-            float dot = Vector3.Dot(aim, player.head.forward);
-            if (dot < .65f || dot - dist * .035f <= best)
-                continue;
-            if (Physics.Raycast(player.head.position, aim, Mathf.Max(0, dist - .55f), 1 << MeadowWorld.GroundLayer,
-                                QueryTriggerInteraction.Ignore))
-                continue;
-            target = i;
-            best = dot - dist * .035f;
+                Consider(i, PilgrimPictures.Plate(i - signs.Length));
         }
     }
 

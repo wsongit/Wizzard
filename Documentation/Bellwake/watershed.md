@@ -30,6 +30,8 @@ If you reached either ending before this update, open the witness book in the mo
 
 Chapter progress includes machine positions, survey findings, visited rooms, floor-puzzle steps and vault controls. You can put the game down between two moves of the same puzzle.
 
+At the end of each investigation, the object you have been tracing sits on the central stand. Walk around it before collecting it. The moon lantern has a pierced brass crescent, the raised birch map folds along its old route, and the final saucer has six lit windows set into its rim. The right-hand stand shows the keeper’s pixel illustration. [See all 32 Blender models in chapter order](watershed-relics.jpg) · [See the moon lantern in the game](watershed-moon-lantern.jpg)
+
 After your first relic, open the witness book and choose **Relic album**. Each keeper’s account stays in the album, and Tavi files a letter with every eighth relic. Press **R** or click either thumbstick to move between the album and the witness book. Turn the pages with **E / trigger** and **Q / left grip**. Your album also opens from the morning market after either ending.
 
 ## Playtime and tests

@@ -14,6 +14,8 @@ const desks = [
   [0, 1, -4],
   [3, 1, -3],
 ];
+const relicBase = new T.Vector3(0, 0.878, -4);
+const relicLabel = new T.Vector3(...desks[0]);
 const vector = new T.Vector3(),
   ray = new T.Ray();
 
@@ -239,6 +241,10 @@ export class PilgrimScene {
       }));
     } else this.plates = [];
     this.hitTargets = targets.concat(this.plates);
+    if (journey.room.kind === "altar") {
+      const pickup = targets.find((t) => t.type === "station");
+      this.hitTargets.push({ ...pickup, p: relicLabel });
+    }
     if (!targets.length) return;
     const canvas = document.createElement("canvas");
     canvas.width = 512;
@@ -271,7 +277,9 @@ export class PilgrimScene {
             ? "SURVEY MARK"
             : vault
               ? "VAULT REGISTER"
-              : ["I", "II", "III"][t.index],
+              : journey.room.kind === "altar"
+                ? "RELIC " + String(journey.progress.dungeon + 1).padStart(2, "0")
+                : ["I", "II", "III"][t.index],
         x + 128,
         y + 28,
       );
@@ -288,7 +296,7 @@ export class PilgrimScene {
         c.fillText(s, x + 128, y + 72 + (n - (lines.length - 1) / 2) * 20, 226),
       );
       const door = t.type === "door",
-        pos = t.p;
+        pos = !door && journey.room.kind === "altar" ? relicLabel : t.p;
       const g = new T.PlaneGeometry(door ? 2.45 : 1.7, door ? 1.05 : 0.68),
         uv = g.attributes.uv;
       for (let j = 0; j < uv.count; j++)
@@ -323,21 +331,31 @@ export class PilgrimScene {
     );
     this.group.add(this.board);
   }
-  furniture(journey) {
+  async furniture(journey) {
     const work = ["machine", "workshop"].includes(journey.room.kind);
-    const key = work ? journey.mechanism().model : null;
+    const altar = journey.room.kind === "altar";
+    const key = altar
+      ? journey.volume.id
+      : work
+        ? journey.mechanism().model
+        : null;
     if (this.fixture && this.fixture.name !== key) {
       this.group.remove(this.fixture);
       this.fixture.geometry.dispose();
       this.fixture = null;
     }
-    const m = this.data.pilgrimFixtures?.[key];
-    if (!m || this.fixture) return;
+    if (!key || this.fixture) return;
+    const m = altar
+      ? await this.resource(
+          this.data.pilgrimRelicModels[journey.progress.dungeon],
+        )
+      : this.data.pilgrimFixtures[key];
     this.fixture = new T.Mesh(
       paintedGeometry(m),
       this.group.children[0].material,
     );
     this.fixture.name = key;
+    if (altar) this.fixture.position.copy(relicBase);
     this.group.add(this.fixture);
   }
   async prints(journey) {
@@ -424,10 +442,11 @@ export class PilgrimScene {
       this.group.add(this.print);
     }
     if (this.relicFrame) {
-      const entry = journey.room.kind === "entry";
       const rise = evidence ? 1.3 : 0;
-      this.relicFrame.position.set(entry ? 3 : 0, 1.81 + rise, entry ? -3.18 : -4.18);
-      this.print.position.set(entry ? 3 : 0, rise, entry ? 1 : 0);
+      this.relicFrame.position.set(
+        relic ? 3 : 0, 1.81 + rise, relic ? -3.18 : -4.18,
+      );
+      this.print.position.set(relic ? 3 : 0, rise, relic ? 1 : 0);
     }
     this.updatePrint(journey);
   }

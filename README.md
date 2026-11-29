@@ -1,6 +1,6 @@
 # Wizzard · Bellwake
 
-An original, N64-inspired adventure for standalone Meta Quest and desktop. Tavi the bellmender wants to know what happened the night her sister rang the flood bell. In **The Watershed**, the search takes you from a harbour that lost a household to a mountain observatory still receiving replies. All 32 new investigations are woven into the main story. [Player’s guide](Documentation/Bellwake/watershed.md) · [Preview ten gameplay screenshots](Documentation/Bellwake/watershed-gameplay.jpg) · [Download the ten original JPEGs](Documentation/Bellwake/watershed-gameplay.zip)
+An original, N64-inspired adventure for standalone Meta Quest and desktop. Tavi the bellmender wants to know what happened the night her sister rang the flood bell. In **The Watershed**, the search takes you from a harbour that lost a household to a mountain observatory still receiving replies. All 32 new investigations are woven into the main story. [Player’s guide](Documentation/Bellwake/watershed.md) · [Preview ten gameplay screenshots](Documentation/Bellwake/watershed-gameplay.jpg) · [Download the ten original JPEGs](Documentation/Bellwake/watershed-gameplay.zip) · [See the 32 modeled relics](Documentation/Bellwake/watershed-relics.jpg)
 
 <details>
 <summary>More about Tavi’s original route through the valley</summary>

@@ -85,6 +85,10 @@ data = dict(
     pilgrimEvidence={p.stem.removeprefix("Evidence-"):asset(p) for p in sorted((pilgrimage_dir/"Art").glob("Evidence-*.png"))},
     pilgrimBoard=asset(pilgrimage_dir / "Art/BoardPrints.png"),
     pilgrimRelics=asset(pilgrimage_dir / "Art/RelicPrints.png"),
+    pilgrimRelicModels=[
+        pilgrim_mesh(pilgrimage_dir / "Relics" / f"{i:02d}.json")
+        for i in range(len(pilgrimage["dungeons"]))
+    ],
     pilgrimRooms={k:pilgrim_mesh(pilgrimage_dir/"Art"/(k+".json")) for k in sorted(room_art)},
     pilgrimCast={d["id"]:pilgrim_mesh(pilgrimage_dir/"Cast"/(d["id"]+".json")) for d in pilgrimage["dungeons"]},
     pilgrimCastPaint=asset(pilgrimage_dir/"Art/PilgrimCast.png"),

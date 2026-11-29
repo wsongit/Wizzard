@@ -258,7 +258,7 @@ class Workshop:
             obj = bpy.data.objects.new(label, m)
             self.scene.collection.objects.link(obj)
 
-    def export(self, name, out):
+    def export(self, name, out, *, include_collision=True):
         import json
 
         verts = {}
@@ -287,37 +287,30 @@ class Workshop:
                         uv.extend(key[3:5])
                         light.append(key[5])
                     indices.append(verts[key])
-        cv = {}
-        cp = []
-        ci = []
-        for poly in self.solid:
-            ids = []
-            for p in poly:
-                key = tuple(round(k, 5) for k in p)
-                if key not in cv:
-                    cv[key] = len(cv)
-                    cp.extend(key)
-                ids.append(cv[key])
-            for j in range(1, len(ids) - 1):
-                ci.extend((ids[0], ids[j], ids[j + 1]))
+        payload = {"pos": pos, "uv": uv, "light": light, "indices": indices}
+        if include_collision:
+            cv = {}
+            cp = []
+            ci = []
+            for poly in self.solid:
+                ids = []
+                for p in poly:
+                    key = tuple(round(k, 5) for k in p)
+                    if key not in cv:
+                        cv[key] = len(cv)
+                        cp.extend(key)
+                    ids.append(cv[key])
+                for j in range(1, len(ids) - 1):
+                    ci.extend((ids[0], ids[j], ids[j + 1]))
+            payload["collision"] = {"pos": cp, "indices": ci}
         (out / (name + ".json")).write_text(
-            json.dumps(
-                {
-                    "pos": pos,
-                    "uv": uv,
-                    "light": light,
-                    "indices": indices,
-                    "collision": {"pos": cp, "indices": ci},
-                },
-                separators=(",", ":"),
-            )
-            + "\n"
+            json.dumps(payload, separators=(",", ":")) + "\n"
         )
         print(
             name,
             len(indices) // 3,
             "rendered triangles,",
-            len(ci) // 3,
+            len(ci) // 3 if include_collision else 0,
             "collision triangles",
             flush=True,
         )

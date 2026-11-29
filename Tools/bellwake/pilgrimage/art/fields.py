@@ -203,8 +203,8 @@ def scene_for(region, ix):
     return scene
 
 
-def material():
-    mat = bpy.data.materials.new("Panorama and field paintings")
+def material(name="Panorama and field paintings"):
+    mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
     nodes.clear()
