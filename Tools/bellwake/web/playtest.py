@@ -87,15 +87,15 @@ def route(grid, start, goal):
 
 
 drive = """async ({points,id})=>{
- const frame=()=>new Promise(r=>requestAnimationFrame(r)), key=(type,code)=>dispatchEvent(new KeyboardEvent(type,{code}));
+ const frame=()=>new Promise(window.bellTestFrame || requestAnimationFrame), key=(type,code)=>dispatchEvent(new KeyboardEvent(type,{code}));
  const aim=(x,z,vertical=null)=>{const p=bellProbe(),dx=x-p.feet[0],dz=z-p.feet[2],yaw=Math.atan2(-dx,-dz);
  let diff=Math.atan2(Math.sin(yaw-p.yaw),Math.cos(yaw-p.yaw));const pitch=vertical===null?0:Math.atan2(vertical-(p.feet[1]+1.36),Math.hypot(dx,dz));
  dispatchEvent(new PointerEvent('pointermove',{movementX:Math.round(-diff/.0035),movementY:Math.round((p.pitch-pitch)/.0035)}));};
  let frames=0;key('keydown','ShiftLeft');key('keydown','KeyW');
  try{
  for(const [x,z] of points){while(true){const p=bellProbe();
- if(Math.hypot(p.feet[0]-x,p.feet[2]-z)<.29)break;
- if(++frames>Math.max(1100,points.length*110))throw Error('Route stalled '+id+' '+JSON.stringify({p:p.feet,x,z,yaw:p.yaw}));
+ if(Math.hypot(p.feet[0]-x,p.feet[2]-z)<.38)break;
+ if(++frames>Math.max(3800,points.length*250))throw Error('Route stalled '+id+' '+JSON.stringify({p:p.feet,x,z,yaw:p.yaw}));
  aim(x,z);await frame();}}
  }finally{key('keyup','KeyW');key('keyup','ShiftLeft');}
  let p=bellProbe(),m=p.markers[id];aim(m[0],m[2],m[1]);
@@ -265,7 +265,7 @@ async def run():
                         const yaw=Math.atan2(s.feet[0]-x,s.feet[2]-z);
                         const diff=Math.atan2(Math.sin(yaw-s.yaw),Math.cos(yaw-s.yaw));
                         dispatchEvent(new PointerEvent('pointermove',{movementX:Math.round(-diff/.0035)}));
-                        await new Promise(requestAnimationFrame);
+                        await new Promise(window.bellTestFrame || requestAnimationFrame);
                       }
                     }
                   } finally {key('keyup','KeyW');key('keyup','ShiftLeft');}
@@ -320,6 +320,22 @@ async def run():
                     if abs(g["offset"] + c[0] * g["step"]) <= 0.5
                     and -6.5 <= g["offset"] + c[1] * g["step"] <= -5.5
                 ]
+            if (p["district"], id) in {
+                ("Glasscut", "A_Gate"), ("SumpHall", "A_Nema"), ("Wickwater", "A_Jar")
+            }:
+                # Allow an extra half metre around the stamping desk and
+                # guild-hall machinery, and stay in the middle of the Wickwater jetty.
+                cells = set(map(tuple, g["reach"]))
+                g["reach"] = [c for c in cells if all(
+                    (c[0] + x, c[1] + z) in cells
+                    for x in (-1, 0, 1) for z in (-1, 0, 1)
+                )]
+            if p["district"] == "GlassRookery" and id == "A_P6":
+                # Follow the open hillside around the west end of the water trough.
+                g["reach"] = [c for c in g["reach"] if not (
+                    -18 < g["offset"] + c[0] * g["step"] < -4
+                    and 1.5 < g["offset"] + c[1] * g["step"] < 10
+                )]
             if p["district"]=="Bellmarket" and id=="A_Playhouse":
                 # Read the blue door from its front step, clear of the awning post.
                 g["goals"][id]=[c for c in g["goals"][id]

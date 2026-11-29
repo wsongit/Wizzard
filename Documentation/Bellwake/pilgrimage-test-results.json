@@ -1,5 +1,5 @@
 {
-  "campaignDigest": "401d98b440d3c723eac93d3c81e90561059c29e7048bb51c8c0ad8e0d113d733",
+  "campaignDigest": "ac4d73e18d4259b8e97f9063299ab4b835affecf0686e333d646afed8e244662",
   "solvability": {
     "volumes": 32,
     "rooms": 1334,
@@ -364,5 +364,183 @@
       "testedFloorFrames": 6704,
       "testedMachineStates": 35972
     }
+  },
+  "fixedStepNavigation": {
+    "releaseIndexSHA256": "66243ad0b6752daef4a23d877d3d365f3748d1205e19ad33285fa0684d5b8081",
+    "sourceCatalogueSHA256": "401d98b440d3c723eac93d3c81e90561059c29e7048bb51c8c0ad8e0d113d733",
+    "testPageSHA256": "8ebe6664dd1ce360238bf149e4e77b6db09054eb0541f3e45cf19ab68e1ffdf9",
+    "collisionTrees": 36,
+    "simulation": "Keyboard and look events, 60 Hz physics and game clock. GPU draws suppressed. No player timing or frame-rate measurement.",
+    "method": "Fresh chapter entrance fixture. The driver walks, turns, aims and sends the normal interaction key, then reads the next saved chapter or final completion flag. The known route does not time a first-time player. One initial fixture per chapter.",
+    "completedVolumes": 32,
+    "normalTargetInteractions": 7146,
+    "simulatedWalkedMeters": 90326.31,
+    "physicsTicks": 881944,
+    "browserErrors": 0,
+    "savedChapterTransitions": 31,
+    "savedTerminalCompletions": 1,
+    "continuousStory": {
+      "method": "A separate fixed-step run started at Bellmarket with empty storage, resumed earned checkpoints at Vellum Walk, Glasscut, the rookery, the guild hall and Wickwater, crossed each ward gate in story order, earned the first ending, and chose the alternative after restoring the earned pre-ending save. Uses the same released manifest, normal movement and gameplay handlers, with scene/camera matrices updated and GPU draw submission suppressed. The exact test page differs from the currently committed reproduction harness in diagnostics and how an immediate frame is requested.",
+      "testPageSHA256": "4177baf0f22025228e7af85901491d9c34870c11281662b3398b845fac1803d5",
+      "freshSave": true,
+      "originalDispatches": 27,
+      "placesWithVisitTime": 74,
+      "earnedFinalSaveRelicIndex": 31,
+      "earnedFinalSaveCompleted": true,
+      "pilgrimageVolumes": 32,
+      "witnessLeaves": 5,
+      "endings": [
+        1,
+        2
+      ],
+      "browserErrors": 0
+    }
+  },
+  "vaultInscriptions": {
+    "release": "1.6.1-watershed",
+    "previousCatalogueSHA256": "401d98b440d3c723eac93d3c81e90561059c29e7048bb51c8c0ad8e0d113d733",
+    "signedApkSHA256": "48c82ab111b78d240cd2305fbd76d85f2d9be17ddaa3de1b6d0bbf9035f154b1",
+    "formerlyEmptyStandTexts": {
+      "coast": 41,
+      "wood": 44,
+      "glass": 47,
+      "snow": 50
+    },
+    "otherCatalogueFieldsChanged": 0,
+    "unchangedMovementInputTraceSHA256": "66b6d55493d2e51e306f96d470af5d83305f5dc149ed2ed803e4f0c85d875f64",
+    "verifiedThroughInteraction": [
+      "Fishbox Gallery",
+      "Willow Crossing",
+      "Bellows Pit",
+      "Frost Well",
+      "Sledge Ramp"
+    ],
+    "saveUpgrade": "Reopened the same 1.6 Observatory checkpoint on both versions. The loaded progression fields matched, and the new Frost Well inscription appeared through ordinary interaction.",
+    "androidGuest": "The final APK's own DEX and Android AssetManager served the updated index, a vault, a chapter asset and a soundtrack. All four HTTP bodies matched the package bytes.",
+    "recheckedChapterMovement": {
+      "simulation": "Keyboard, pointer and ordinary interact inputs in the fixed-step harness on version 1.6.1.",
+      "volumes": [
+        "The Uncounted Quay",
+        "The Pollen Post",
+        "The Upside-Down Spring",
+        "The Observatory of Two Dawns"
+      ],
+      "inputs": 885,
+      "progressedToNextChapter": 4,
+      "errors": []
+    }
+  },
+  "timedSaltCoastAct": {
+    "method": "Sum of eight real-time runs starting at individual chapter entrances, using the same controller and known-solution planner as timedRegionalOpeners. Each chapter earned its relic.",
+    "timedTestBundleSHA256": "bd77b0a55bad6272261c3e5fa3ba266cdc1e1b55336e2aaebf212635b95f853a",
+    "activeSeconds": 6556.19,
+    "walkedMeters": 22772.57,
+    "inputs": 1697,
+    "chapters": [
+      {
+        "volume": "The Uncounted Quay",
+        "index": 0,
+        "activeSeconds": 818.77,
+        "wallSeconds": 840.27,
+        "walkedMeters": {
+          "field": 229.78,
+          "vault": 1467.31,
+          "chambers": 744.54
+        },
+        "inputs": 198,
+        "errors": []
+      },
+      {
+        "volume": "The Orchard Under Salt",
+        "index": 1,
+        "activeSeconds": 694.52,
+        "wallSeconds": 699.79,
+        "walkedMeters": {
+          "field": 329.07,
+          "vault": 1620.53,
+          "chambers": 703.07
+        },
+        "inputs": 205,
+        "errors": []
+      },
+      {
+        "volume": "The Shoal of Broken Spoons",
+        "index": 2,
+        "activeSeconds": 707.79,
+        "wallSeconds": 714.03,
+        "walkedMeters": {
+          "field": 283.06,
+          "vault": 1423.04,
+          "chambers": 915.22
+        },
+        "inputs": 214,
+        "errors": []
+      },
+      {
+        "volume": "The Three-Key Customs House",
+        "index": 3,
+        "activeSeconds": 736.77,
+        "wallSeconds": 744.81,
+        "walkedMeters": {
+          "field": 342.12,
+          "vault": 1616.16,
+          "chambers": 745.75
+        },
+        "inputs": 205,
+        "errors": []
+      },
+      {
+        "volume": "The Lanternfish Rooms",
+        "index": 4,
+        "activeSeconds": 811.17,
+        "wallSeconds": 816.09,
+        "walkedMeters": {
+          "field": 388.53,
+          "vault": 1772.17,
+          "chambers": 816.14
+        },
+        "inputs": 203,
+        "errors": []
+      },
+      {
+        "volume": "The Salt Kiln Covenant",
+        "index": 5,
+        "activeSeconds": 1014.29,
+        "wallSeconds": 1041.72,
+        "walkedMeters": {
+          "field": 455.41,
+          "vault": 2100.78,
+          "chambers": 940.1
+        },
+        "inputs": 234,
+        "errors": []
+      },
+      {
+        "volume": "The Needle Strait",
+        "index": 6,
+        "activeSeconds": 901.85,
+        "wallSeconds": 925.31,
+        "walkedMeters": {
+          "field": 433.03,
+          "vault": 1864.75,
+          "chambers": 713.46
+        },
+        "inputs": 219,
+        "errors": []
+      },
+      {
+        "volume": "The Parliament of Gulls",
+        "index": 7,
+        "activeSeconds": 871.03,
+        "wallSeconds": 885.15,
+        "walkedMeters": {
+          "field": 322.27,
+          "vault": 1768.81,
+          "chambers": 777.47
+        },
+        "inputs": 219,
+        "errors": []
+      }
+    ]
   }
 }

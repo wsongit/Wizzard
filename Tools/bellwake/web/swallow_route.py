@@ -24,7 +24,7 @@ async def run_lock(act, page, start, out, extended=False):
     if extended:
         await page.wait_for_function("bellProbe().motionLeft===0")
         before = await page.evaluate("bellProbe().fixturePasses")
-        await page.evaluate("async()=>{for(let i=0;i<40;i++)await new Promise(requestAnimationFrame)}")
+        await page.evaluate("async()=>{for(let i=0;i<40;i++)await new Promise(window.bellTestFrame || requestAnimationFrame)}")
         assert await page.evaluate("bellProbe().fixturePasses") == before
     await use("Fen")
     state = await use("Hook")

@@ -13,6 +13,8 @@ Times are minutes and seconds. Each Chromium runner started at its chapter entra
 
 At exactly this sample’s average pace, 32 investigations would take **7h 49m**. The three earlier runs through the valley story took 1h 56m to 2h 14m. Later investigations have different routes and puzzles. An uninterrupted first-ending time for the expanded game and a first-time player’s exploration and solving time remain open measurements.
 
+The eight **Salt Coast** chapters have also been timed individually from entrance to relic. Together they took **1h 49m 16s** of active desktop play and covered **22.77 km** with the solutions supplied. That includes the harbour survey, hearings, floor and vault of each chapter. The runs began at the chapter entrances, so time spent between acts in the valley is separate.
+
 ## What was verified
 
 All 32 investigations passed independent rules checks. The browser replay made 7,146 inputs, restored 450 checkpoints, collected 96 vault objects and reached the original finale. The collision-aware routes used for the timing samples include the actual ramps and bridges. The timed build and retail release share all 36 collision triangle sets and the same campaign catalogue. The release loads precomputed copies of those collision trees. Four additional keyboard walks through the coast and snow vaults exercised the release loader, including the elevated gallery and two approaches to the south arch.
@@ -34,6 +36,10 @@ The new hearings, mechanism instructions, survey records and trial rules contain
 ## Loading and returning
 
 The Quest Browser edition reads a collision tree baked from each Blender layout. A replay of 105,814 supported walking positions matched the earlier runtime, including the snow gallery’s bridge edge. Across 24 repeated transfers per version in Chromium, the chamber entrance returned to five geometries and five textures. The field and vault each returned to two of each. In two coast vaults, median total transition time fell from 742 to 568 ms and from 672 to 546 ms. The coast field measured 1,564 ms before the change and 1,547 ms after. These runs used a shared software renderer; physical Quest frame and thermal measurements are still open. [Recorded measurements](pilgrimage-test-results.json)
+
+## Returning to a vault in version 1.6.1
+
+The update adds inscriptions to 182 stands that previously displayed only a room title. A tester read five of the new inscriptions across the four regions using the ordinary interact key. A version 1.6 checkpoint reopened at Frost Well with the same inventory, room, switches and progress. The updated browser and Unity catalogues produced the same 7,146-input solution as version 1.6. All 317 files in the signed Quest Browser package were read back and compared with the original bytes. [Recorded checks and build hashes](pilgrimage-test-results.json)
 
 ## Measured build checkpoints
 
@@ -66,3 +72,18 @@ python Tools/bellwake/pilgrimage/walk_campaign.py http://localhost:8000/index.ht
 ```
 
 Serve a streamed browser package built with the project's `--test` option. The all-volume sampler saves each result separately, including its browser bundle hash, and reuses successful samples on retry. See the original campaign’s navigation-grid build instructions in [validation.md](validation.md). For a whole campaign use `Tools/bellwake/web/playtest.py URL NAV_DIRECTORY RESULTS --timed --compact`. The ordinary run starts at Bellmarket and earns all four invitations. It opens the chart, takes the normal Highroad crossings and uses the original campaign's own earned save/reload checkpoints. `--resume` continues from a saved chapter entry. `--legacy-story` seeds a completed pilgrimage explicitly for isolated regression tests of the original chapters.
+
+## Walking every chapter
+
+A fixed-step Chromium check of version 1.6 walked from the entrance to the relic of all 32 chapters. Across 7,146 interactions, the player crossed the survey fields, climbed the gated vaults, completed the six wings in each chapter and walked the floor puzzles. The first pass covered 90.33 km of simulated movement and recorded zero browser errors. Each chapter started with its own entrance save. A second pass read the resulting save after every relic and confirmed 31 chapter advances and the final completion flag.
+
+A separate run started at Bellmarket with empty storage. It earned all 32 relics in story order through the four regional invitations, finished the 27 dispatches and collected five witness leaves. It reached the first ending, restored its earned save at the final choice, and reached the other ending. The resulting save retained the completed pilgrimage. The run visited 74 named places, resumed from earned checkpoints and finished with zero browser errors.
+
+The test uses the released room files, collision trees, controller and game rules. Its private test page advances physics by 1/60 second per step and updates the scene and camera matrices for aiming. It skips GPU drawing, so the resulting clock and frame counts cannot establish a time to beat or headset performance. The harness verifies the normal runtime rebuild against the shipping HTML before enabling its test clock. [Test results and artifact hashes](pilgrimage-test-results.json)
+
+Use the Blender walk graphs described above for the independent chapter checks. The second command also needs the original story's district navigation grids. It keeps a separate save, starting at Bellmarket in a new output directory and resuming from an earned checkpoint on later runs.
+
+```sh
+python Tools/bellwake/pilgrimage/check_walks.py /tmp/bell-chapter-walks
+python Tools/bellwake/pilgrimage/check_walks.py /tmp/bell-story-walk --campaign-nav /tmp/bellwake-final-nav
+```

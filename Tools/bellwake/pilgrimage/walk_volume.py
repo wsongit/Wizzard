@@ -110,7 +110,7 @@ def navigation(volume, collisions):
 
 
 DRIVE = """async ([room,type,index])=>{
- const frame=()=>new Promise(requestAnimationFrame), key=(event,code)=>dispatchEvent(new KeyboardEvent(event,{code}));
+ const frame=()=>new Promise(window.bellTestFrame || requestAnimationFrame), key=(event,code)=>dispatchEvent(new KeyboardEvent(event,{code}));
  const tap=()=>{key('keydown','KeyE');key('keyup','KeyE');};
  let probe=bellProbe(), lastFeet=probe.feet;
  const section=probe.pilgrimage.kind;const bucket=section==="vault"?"vault":section==="field"?"field":"chambers";
