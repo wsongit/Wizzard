@@ -294,7 +294,7 @@ def district(region, r, scene, paint):
                 )
     for k in range(4):
         w.frame = k
-        w.block((0, 8, -359), (720, 80, 2))
+        w.block((0, 64, -359), (720, 192, 2))
     w.frame = 0
     w.group = "Shelterbelts"
     for thicket in range((45, 85, 42, 65)[r]):

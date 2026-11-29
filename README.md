@@ -2,6 +2,8 @@
 
 An original, N64-inspired adventure for standalone Meta Quest and desktop. Tavi the bellmender wants to know what happened the night her sister rang the flood bell. In **The Watershed**, the search takes you from a harbour that lost a household to a mountain observatory still receiving replies. All 32 new investigations are woven into the main story. [Player’s guide](Documentation/Bellwake/watershed.md) · [Preview ten gameplay screenshots](Documentation/Bellwake/watershed-gameplay.jpg) · [Download the ten original JPEGs](Documentation/Bellwake/watershed-gameplay.zip) · [See the 32 modeled relics](Documentation/Bellwake/watershed-relics.jpg)
 
+**The Long Return** adds a working road to each of those investigations. Carry two households’ supplies in one pannier, trace a broken warning line, compare the witnesses’ accounts and choose how to make the repair. A wrong repair can be tested and corrected. Off the route, sixteen wayside registers preserve the small details the flood books missed. [The Long Return](Documentation/Bellwake/long-return.md) · [See ten gameplay screenshots](Documentation/Bellwake/long-return-gameplay.jpg) · [Download the screenshots](Documentation/Bellwake/long-return-gameplay.zip)
+
 <details>
 <summary>More about Tavi’s original route through the valley</summary>
 
@@ -33,7 +35,7 @@ Each district has an entrance on the Bellwake Highroad. Walk to the gold marker 
 
 **Open in Unity** with Unity 2022.3.20f1 and choose **Wizzard → Play Bellwake**. The market sign leads to the original two-kilometre Long Meadow and its Mossbell Village gate.
 
-With the puzzle solutions known, the current benchmark is **about 8 hours to 8 hours 20 minutes** for the main story. All 32 watershed chapters took 6h 05m when timed individually. Three earlier runs through the valley story took 1h 56m to 2h 14m. A first-time player's completion time remains unmeasured. The design target is 25–35 hours. [How the campaign was timed](Documentation/Bellwake/pilgrimage-timing.md)
+The 32 regional chapters clocked **25h 22m** in a known-solution test using normal sprint and interaction at a fixed 60 Hz. That figure covers the chapters alone. Three earlier runs timed the original valley route at 1h 56m to 2h 14m. The two measurements together put the main story at roughly **27–28 hours at the tested pace**. First-time and headset completion times remain unmeasured. [Timing method and results](Documentation/Bellwake/long-return.md#time-to-beat)
 
 [Views from all 42 districts](Documentation/Bellwake/district-arrivals.jpg) · [Story, controls, Quest Browser setup and editable art](Documentation/Bellwake/guide.md) · [Validation results](Documentation/Bellwake/validation.md)
 
