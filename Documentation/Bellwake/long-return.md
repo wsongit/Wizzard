@@ -45,3 +45,9 @@ The browser crossed between each field and its road eight times. After warmup th
 
 
 The final Quest Browser APK upgraded the preceding v1.7 release in an Android API 28 emulator. Android preserved the package user ID and first installation time. The installed app served all 357 packaged files, including the index, from Android loopback. The launcher test used a browser-intent receiver in the emulator. [APK fingerprint and test results](long-return-tests.json)
+
+## Real-clock comparison
+
+All 32 chapter runs together took **26h 28m 33s** with the browser clock running at normal speed. The runner supplied known solutions through normal movement and interactions. Independent sessions started at each entrance. GPU drawing was suppressed during this timing pass. Chapter 18 was repeated with the overhead gate read from 1.9 m away. That chapter used the final shipping collision. The other sessions used the same interior collision and the earlier outer wall height.
+
+Adding the three earlier real-clock valley runs (1h 56m 02s through 2h 14m 25s) gives a combined first-ending estimate of **28h 25m to 28h 43m**. The continuous fresh-save benchmark above is the measurement for one complete route. A separate pass also rendered the first chapter throughout and took 1h 11m on the shared cloud machine. Human first-play and physical Quest results are still open. [Per-chapter figures](long-return-tests.json)

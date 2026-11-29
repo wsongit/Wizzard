@@ -1119,8 +1119,8 @@
       "collisionTrees": 40,
       "simulation": "Normal sprint and interactions on the real browser clock, GPU draws suppressed."
     },
-    "chapterCount": 22,
-    "summedActiveSeconds": 64104.42,
+    "chapterCount": 32,
+    "summedActiveSeconds": 95313.35,
     "chapters": [
       {
         "index": 0,
@@ -1145,6 +1145,12 @@
         "volume": "The Three-Key Customs House",
         "activeSeconds": 2701.74,
         "returnRoadSeconds": 2229.93
+      },
+      {
+        "index": 4,
+        "volume": "The Lanternfish Rooms",
+        "activeSeconds": 3110.99,
+        "returnRoadSeconds": 2602.68
       },
       {
         "index": 5,
@@ -1183,16 +1189,46 @@
         "returnRoadSeconds": 2373.22
       },
       {
+        "index": 11,
+        "volume": "The Woundwood Theatre",
+        "activeSeconds": 3284.85,
+        "returnRoadSeconds": 2801.27
+      },
+      {
+        "index": 12,
+        "volume": "The Moths’ Treasury",
+        "activeSeconds": 3167.26,
+        "returnRoadSeconds": 2631.14
+      },
+      {
+        "index": 13,
+        "volume": "The House of Bark Maps",
+        "activeSeconds": 3069.66,
+        "returnRoadSeconds": 2488.5
+      },
+      {
         "index": 14,
         "volume": "The Winter Loan",
         "activeSeconds": 2797.67,
         "returnRoadSeconds": 2221.93
       },
       {
+        "index": 15,
+        "volume": "The Alder Moot",
+        "activeSeconds": 3242.4,
+        "returnRoadSeconds": 2706.89
+      },
+      {
         "index": 16,
         "volume": "The Upside-Down Spring",
         "activeSeconds": 2905.03,
         "returnRoadSeconds": 2434.7
+      },
+      {
+        "index": 17,
+        "volume": "The Seedblowers' Treasury",
+        "activeSeconds": 2810.92,
+        "returnRoadSeconds": 2303.42
       },
       {
         "index": 18,
@@ -1219,6 +1255,18 @@
         "returnRoadSeconds": 2469.73
       },
       {
+        "index": 22,
+        "volume": "The Orchard Under Green Fire",
+        "activeSeconds": 3032.46,
+        "returnRoadSeconds": 2531.21
+      },
+      {
+        "index": 23,
+        "volume": "The Mountain's Second Mouth",
+        "activeSeconds": 3070.26,
+        "returnRoadSeconds": 2594.3
+      },
+      {
         "index": 24,
         "volume": "The House of Thirteen Mittens",
         "activeSeconds": 2920.38,
@@ -1243,6 +1291,18 @@
         "returnRoadSeconds": 2314.19
       },
       {
+        "index": 28,
+        "volume": "The Pantry of Long Winters",
+        "activeSeconds": 3281.77,
+        "returnRoadSeconds": 2751.92
+      },
+      {
+        "index": 29,
+        "volume": "The Observatory of Two Dawns",
+        "activeSeconds": 3138.36,
+        "returnRoadSeconds": 2597.4
+      },
+      {
         "index": 30,
         "volume": "The Beacon Beyond the Map",
         "activeSeconds": 2797.15,
@@ -1255,5 +1315,29 @@
         "returnRoadSeconds": 2421.39
       }
     ]
+  },
+  "renderedCoastChapter": {
+    "frameIntervals": {
+      "samples": 97747,
+      "medianMs": 16.7,
+      "p90Ms": 83.3,
+      "overPhysicsStepLimit": 15339
+    },
+    "walkedMeters": {
+      "field": 16420.76,
+      "vault": 1454.63,
+      "chambers": 772.55
+    },
+    "fieldActiveSeconds": 3891.56,
+    "returnRoadSeconds": 3708.95,
+    "vaultActiveSeconds": 227.77,
+    "indoorActiveSeconds": 139.81,
+    "volume": "The Uncounted Quay",
+    "index": 0,
+    "inputs": 235,
+    "wallSeconds": 4358.94,
+    "activeSeconds": 4259.15,
+    "errors": [],
+    "bundleSHA256": "ed025e33a1a6c048d14af919e72375b2de876d8c68a66267eaa4ffe61b6f5937"
   }
 }
