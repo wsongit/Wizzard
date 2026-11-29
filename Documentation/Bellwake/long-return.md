@@ -42,3 +42,6 @@ The chapter clock pauses during loading and while the book is open. The computer
 Every district contains 7,200 walkable terrain triangles. Its interior edges meet in pairs and the path markings sit on the same surface as the grass. All 40 workshop and register sites have level ground. Tests drove the character into each of the 16 district boundaries at its highest accessible stretch. The final change raised the outer wall tops to 160 m. Gameplay positions, ground and collision inside the wall match the version used for chapter timing.
 
 The browser crossed between each field and its road eight times. After warmup the number of resident textures and geometries stayed level across return visits. Road views used three desktop draws with between 32,846 and 82,180 triangles at those test positions. Emulated Quest controllers opened each region’s field book, read a wayside entry, and recovered the discovery after reloading. Hardware Quest performance remains unmeasured.
+
+
+The final Quest Browser APK upgraded the preceding v1.7 release in an Android API 28 emulator. Android preserved the package user ID and first installation time. The installed app served all 357 packaged files, including the index, from Android loopback. The launcher test used a browser-intent receiver in the emulator. [APK fingerprint and test results](long-return-tests.json)

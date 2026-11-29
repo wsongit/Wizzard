@@ -152,7 +152,11 @@ DRIVE = """async ([room,type,index])=>{
    if(i%size+a<0 || i%size+a>=size)continue;
    const k=i+b*size+a;if(map[k]==='1'&&map[i+a]==='1'&&map[i+b*size]==='1')ns.push(k);
   }return ns;};
-  goal=type==='door'?(r.kind==='field'?[x,y,z]:[x*.78,y,z*.78]):[x,y,z+1.65];
+  if(type==='door'&&r.road){
+   // Read the overhead plaque from the road side of the gate. Standing
+   // directly below it can exceed the player's normal vertical look limit.
+   goal=[x,y,z-Math.sign(z)*1.9];
+  }else goal=type==='door'?(r.kind==='field'?[x,y,z]:[x*.78,y,z*.78]):[x,y,z+1.65];
  }
  const start=nearest(probe.feet[0],probe.feet[1]-.26,probe.feet[2]),end=nearest(...goal);
  const parent=new Map([[start,null]]),q=[start];

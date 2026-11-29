@@ -1091,5 +1091,169 @@
         "sha256": "97d6be368ec1e5304017a93df1a4458801f7c51d21eb8a18a14416f075c85025"
       }
     }
+  },
+  "androidUpgrade": {
+    "prior": {
+      "versionCode": "11",
+      "versionName": "1.7-watershed",
+      "userId": "10068",
+      "firstInstallTime": "2026-11-29 02:40:23"
+    },
+    "upgraded": {
+      "versionCode": "12",
+      "versionName": "2.0-long-return",
+      "userId": "10068",
+      "firstInstallTime": "2026-11-29 02:40:23"
+    },
+    "signer": "67253c89c868d543cabc499d6368e230c86025719c75ecfff90cbac2efa9061a",
+    "sha256": "3b9374949951f910e7ea70607203d1268fa46009739e84730b7dbfaed3c4e60d",
+    "coverage": "Verified 357 packaged files over loopback, including media ranges and HEAD",
+    "fingerprint": "Android/sdk_phone_x86/generic_x86:9/PSR1.180720.012/4923214:userdebug/test-keys"
+  },
+  "realTime": {
+    "method": "Independent chapter saves, ordinary controller speed, real browser animation clock, GPU drawing suppressed. Concurrent browser sessions on a shared host.",
+    "stage": {
+      "releaseIndexSHA256": "ef53082c7146dee4e9c8123c423e28344e7342e7cdf2f445dab67a380e3b5ee4",
+      "sourceCatalogueSHA256": "c8a135471ac7018b78cb98cf9cca71777f2bf5b9303c02df5ee07d25a407d654",
+      "testPageSHA256": "ba209da0b038b518c50c47a15876fdb56153f3491c4bc747ef9e039887a8b71a",
+      "collisionTrees": 40,
+      "simulation": "Normal sprint and interactions on the real browser clock, GPU draws suppressed."
+    },
+    "chapterCount": 22,
+    "summedActiveSeconds": 64104.42,
+    "chapters": [
+      {
+        "index": 0,
+        "volume": "The Uncounted Quay",
+        "activeSeconds": 3024.43,
+        "returnRoadSeconds": 2592.13
+      },
+      {
+        "index": 1,
+        "volume": "The Orchard Under Salt",
+        "activeSeconds": 2990.28,
+        "returnRoadSeconds": 2542.11
+      },
+      {
+        "index": 2,
+        "volume": "The Shoal of Broken Spoons",
+        "activeSeconds": 2875.25,
+        "returnRoadSeconds": 2405.3
+      },
+      {
+        "index": 3,
+        "volume": "The Three-Key Customs House",
+        "activeSeconds": 2701.74,
+        "returnRoadSeconds": 2229.93
+      },
+      {
+        "index": 5,
+        "volume": "The Salt Kiln Covenant",
+        "activeSeconds": 2835.32,
+        "returnRoadSeconds": 2198.4
+      },
+      {
+        "index": 6,
+        "volume": "The Needle Strait",
+        "activeSeconds": 2951.55,
+        "returnRoadSeconds": 2392.27
+      },
+      {
+        "index": 7,
+        "volume": "The Parliament of Gulls",
+        "activeSeconds": 2854.89,
+        "returnRoadSeconds": 2364.32
+      },
+      {
+        "index": 8,
+        "volume": "The Pollen Post",
+        "activeSeconds": 2968.65,
+        "returnRoadSeconds": 2491.12
+      },
+      {
+        "index": 9,
+        "volume": "The Charcoal Almanac",
+        "activeSeconds": 2983.51,
+        "returnRoadSeconds": 2509.7
+      },
+      {
+        "index": 10,
+        "volume": "The River in the Roots",
+        "activeSeconds": 2815.04,
+        "returnRoadSeconds": 2373.22
+      },
+      {
+        "index": 14,
+        "volume": "The Winter Loan",
+        "activeSeconds": 2797.67,
+        "returnRoadSeconds": 2221.93
+      },
+      {
+        "index": 16,
+        "volume": "The Upside-Down Spring",
+        "activeSeconds": 2905.03,
+        "returnRoadSeconds": 2434.7
+      },
+      {
+        "index": 18,
+        "volume": "The Span of Little Weights",
+        "activeSeconds": 3106.01,
+        "returnRoadSeconds": 2591.08
+      },
+      {
+        "index": 19,
+        "volume": "The Lanterns' Dress Rehearsal",
+        "activeSeconds": 2873.92,
+        "returnRoadSeconds": 2306.81
+      },
+      {
+        "index": 20,
+        "volume": "The Quarry That Floated",
+        "activeSeconds": 3066.76,
+        "returnRoadSeconds": 2581.96
+      },
+      {
+        "index": 21,
+        "volume": "The Kiln of Unequal Hours",
+        "activeSeconds": 2965.98,
+        "returnRoadSeconds": 2469.73
+      },
+      {
+        "index": 24,
+        "volume": "The House of Thirteen Mittens",
+        "activeSeconds": 2920.38,
+        "returnRoadSeconds": 2468.43
+      },
+      {
+        "index": 25,
+        "volume": "The Rook Post at Blue Hour",
+        "activeSeconds": 2830.77,
+        "returnRoadSeconds": 2389.85
+      },
+      {
+        "index": 26,
+        "volume": "The Stair Beneath the Glacier",
+        "activeSeconds": 3082.04,
+        "returnRoadSeconds": 2566.6
+      },
+      {
+        "index": 27,
+        "volume": "The Tailor of Falling Stars",
+        "activeSeconds": 2821.9,
+        "returnRoadSeconds": 2314.19
+      },
+      {
+        "index": 30,
+        "volume": "The Beacon Beyond the Map",
+        "activeSeconds": 2797.15,
+        "returnRoadSeconds": 2299.23
+      },
+      {
+        "index": 31,
+        "volume": "The Gallery of Small Replies",
+        "activeSeconds": 2936.15,
+        "returnRoadSeconds": 2421.39
+      }
+    ]
   }
 }
