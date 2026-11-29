@@ -1,6 +1,21 @@
 # How long does the Watershed take?
 
-Four known-solution desktop runners finished the first investigation in each region in **13:39–16:10 of active play apiece**. Together they walked 10.30 km and earned four relics. The first-play design target of 25–35 hours still needs blind human playthroughs.
+The 32 Watershed chapters took **6h 04m 56s of active desktop play** when a runner knew each puzzle solution and started at each chapter entrance. Across the four regions it earned all 32 relics, walked 90.47 km and made 7,146 interactions. The 25–35-hour first-play target still needs blind human playthroughs.
+
+## All 32 timed chapters
+
+| Region | Chapters | Active time | Distance |
+| --- | ---: | ---: | ---: |
+| Salt Coast | 8 | 1h 49m 16s | 22.77 km |
+| Alder Wood | 8 | 1h 44m 04s | 23.08 km |
+| Kilnkeepers’ road | 8 | 1h 18m 44s | 22.50 km |
+| Night survey | 8 | 1h 12m 52s | 22.12 km |
+
+The clock ran at normal speed with graphics enabled on the version 1.6 timing build, before the vault-inscription and modeled-relic updates. Individual chapter median frame intervals ranged from 16.7 to 83.3 ms as the cloud workload changed. Movement slows when a frame exceeds the physics step cap, so some of the variation between chapters comes from the host. Each run used its own entrance save and supplied answers. The earlier valley campaign took 1h 56m 02s to 2h 14m 25s in three regular-control runs. Adding those separate measurements gives **8h 00m 58s to 8h 19m 22s** at the tested pace. No single uninterrupted regular-clock run underlies that sum. The full continuous fixed-step test below checks the four story gates and both endings. [Per-chapter times and build fingerprints](pilgrimage-test-results.json)
+
+## Regional opening chapters
+
+Four known-solution desktop runners finished the first investigation in each region in **13:39–16:10 of active play apiece**. Together they walked 10.30 km and earned four relics.
 
 | Investigation | Field | Chambers and floor trial | Vault | Total | Distance |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -11,7 +26,7 @@ Four known-solution desktop runners finished the first investigation in each reg
 
 Times are minutes and seconds. Each Chromium runner started at its chapter entrance with the puzzle solutions supplied. It sprinted with the normal movement controls, read the survey landmarks, set both mechanisms in each ward, submitted testimony, completed three floor rounds, walked the vault and recovered its three witness objects. Frequent slow frames on the shared cloud software renderer affected travel speed. Physical Quest frame rate and arm-locomotion time remain unmeasured.
 
-At exactly this sample’s average pace, 32 investigations would take **7h 49m**. The three earlier runs through the valley story took 1h 56m to 2h 14m. Later investigations have different routes and puzzles. An uninterrupted first-ending time for the expanded game and a first-time player’s exploration and solving time remain open measurements.
+The four openers initially suggested 7h 49m for the expansion. Timing the remaining chapters replaced that projection with the complete measurement above. An uninterrupted first-ending time for the expanded game and a first-time player’s exploration and solving time remain open measurements.
 
 The eight **Salt Coast** chapters have also been timed individually from entrance to relic. Together they took **1h 49m 16s** of active desktop play and covered **22.77 km** with the solutions supplied. That includes the harbour survey, hearings, floor and vault of each chapter. The runs began at the chapter entrances, so time spent between acts in the valley is separate.
 

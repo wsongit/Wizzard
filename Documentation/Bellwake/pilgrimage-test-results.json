@@ -587,5 +587,648 @@
       "savedChapterTransitions": 31,
       "savedCampaignCompletions": 1
     }
+  },
+  "timedAllChapters": {
+    "timedTestBundleSHA256": "bd77b0a55bad6272261c3e5fa3ba266cdc1e1b55336e2aaebf212635b95f853a",
+    "campaignCatalogueSHA256": "401d98b440d3c723eac93d3c81e90561059c29e7048bb51c8c0ad8e0d113d733",
+    "retailStreamIndexSHA256": "66243ad0b6752daef4a23d877d3d365f3748d1205e19ad33285fa0684d5b8081",
+    "method": "32 independent starts at chapter entrances. The runner walked the field survey, six wings, three floor rounds and switch vault, then earned the relic using normal inputs. A planner supplied known answers. Up to four regular-clock Chromium runs shared a software renderer. CPU contention can slow movement when frames exceed the physics timestep limit. Wall totals sum each session independently; they are not the batch duration.",
+    "testedEdition": "Instrumented version 1.6 timing build. Later releases added vault inscriptions and modeled relics after the measured build was frozen.",
+    "readingSamples": "One entry per chapter in story order. priorSample is a JSON Pointer to earlier measurements in this document. Additional fields in that entry supplement the earlier data. All 32 raw results had the timedTestBundleSHA256 above.",
+    "equivalence": "The timing bundle and retail have identical journey rules and all 36 source collision triangle sets. The retail version displays four updated skylines and reads precomputed copies of the collision octrees. Difficult routes using the retail collision loader were checked separately with normal keyboard movement.",
+    "humanFirstEndingMeasured": false,
+    "physicalHeadsetMeasured": false,
+    "totals": {
+      "activeSeconds": 21896.39,
+      "wallSeconds": 22275.83,
+      "fieldActiveSeconds": 4684.83,
+      "indoorActiveSeconds": 6922.86,
+      "vaultActiveSeconds": 10288.66,
+      "inputs": 7146,
+      "walkedMeters": 90470.75,
+      "chapters": 32,
+      "errors": 0
+    },
+    "regions": {
+      "coast": {
+        "activeSeconds": 6556.19,
+        "wallSeconds": 6667.17,
+        "fieldActiveSeconds": 1413.89,
+        "indoorActiveSeconds": 2002.95,
+        "vaultActiveSeconds": 3139.34,
+        "inputs": 1697,
+        "walkedMeters": 22772.57,
+        "chapters": 8,
+        "errors": 0
+      },
+      "wood": {
+        "activeSeconds": 6243.96,
+        "wallSeconds": 6441.8,
+        "fieldActiveSeconds": 1886.9,
+        "indoorActiveSeconds": 1790.35,
+        "vaultActiveSeconds": 2566.71,
+        "inputs": 1779,
+        "walkedMeters": 23075.88,
+        "chapters": 8,
+        "errors": 0
+      },
+      "glass": {
+        "activeSeconds": 4724.32,
+        "wallSeconds": 4762.59,
+        "fieldActiveSeconds": 763.13,
+        "indoorActiveSeconds": 1635.51,
+        "vaultActiveSeconds": 2325.67,
+        "inputs": 1795,
+        "walkedMeters": 22499.34,
+        "chapters": 8,
+        "errors": 0
+      },
+      "snow": {
+        "activeSeconds": 4371.92,
+        "wallSeconds": 4404.27,
+        "fieldActiveSeconds": 620.91,
+        "indoorActiveSeconds": 1494.05,
+        "vaultActiveSeconds": 2256.94,
+        "inputs": 1875,
+        "walkedMeters": 22122.96,
+        "chapters": 8,
+        "errors": 0
+      }
+    },
+    "observedPerChapterFrameMedianMsRange": [
+      16.7,
+      83.3
+    ],
+    "samples": [
+      {
+        "index": 0,
+        "priorSample": "#/timedRegionalOpeners/volumeSamples/0"
+      },
+      {
+        "index": 1,
+        "priorSample": "#/timedSaltCoastAct/chapters/1",
+        "frameIntervals": {
+          "samples": 9040,
+          "medianMs": 66.6,
+          "p90Ms": 150,
+          "overPhysicsStepLimit": 4912
+        },
+        "fieldActiveSeconds": 102.73,
+        "vaultActiveSeconds": 412.2,
+        "indoorActiveSeconds": 179.59
+      },
+      {
+        "index": 2,
+        "priorSample": "#/timedSaltCoastAct/chapters/2",
+        "frameIntervals": {
+          "samples": 8771,
+          "medianMs": 66.7,
+          "p90Ms": 150,
+          "overPhysicsStepLimit": 4975
+        },
+        "fieldActiveSeconds": 78.31,
+        "vaultActiveSeconds": 396.08,
+        "indoorActiveSeconds": 233.39
+      },
+      {
+        "index": 3,
+        "priorSample": "#/timedSaltCoastAct/chapters/3",
+        "frameIntervals": {
+          "samples": 9281,
+          "medianMs": 66.6,
+          "p90Ms": 150.1,
+          "overPhysicsStepLimit": 5051
+        },
+        "fieldActiveSeconds": 96.98,
+        "vaultActiveSeconds": 451.71,
+        "indoorActiveSeconds": 188.08
+      },
+      {
+        "index": 4,
+        "priorSample": "#/timedSaltCoastAct/chapters/4",
+        "frameIntervals": {
+          "samples": 9667,
+          "medianMs": 66.7,
+          "p90Ms": 166.6,
+          "overPhysicsStepLimit": 5682
+        },
+        "fieldActiveSeconds": 131.23,
+        "vaultActiveSeconds": 459.07,
+        "indoorActiveSeconds": 220.87
+      },
+      {
+        "index": 5,
+        "priorSample": "#/timedSaltCoastAct/chapters/5",
+        "frameIntervals": {
+          "samples": 12867,
+          "medianMs": 50,
+          "p90Ms": 166.6,
+          "overPhysicsStepLimit": 5504
+        },
+        "fieldActiveSeconds": 324.97,
+        "vaultActiveSeconds": 393.1,
+        "indoorActiveSeconds": 296.22
+      },
+      {
+        "index": 6,
+        "priorSample": "#/timedSaltCoastAct/chapters/6",
+        "frameIntervals": {
+          "samples": 10747,
+          "medianMs": 50,
+          "p90Ms": 183.3,
+          "overPhysicsStepLimit": 5010
+        },
+        "fieldActiveSeconds": 302.67,
+        "vaultActiveSeconds": 357.39,
+        "indoorActiveSeconds": 241.79
+      },
+      {
+        "index": 7,
+        "priorSample": "#/timedSaltCoastAct/chapters/7",
+        "frameIntervals": {
+          "samples": 10103,
+          "medianMs": 66.6,
+          "p90Ms": 183.4,
+          "overPhysicsStepLimit": 5130
+        },
+        "fieldActiveSeconds": 226.04,
+        "vaultActiveSeconds": 354.4,
+        "indoorActiveSeconds": 290.59
+      },
+      {
+        "index": 8,
+        "priorSample": "#/timedRegionalOpeners/volumeSamples/1"
+      },
+      {
+        "frameIntervals": {
+          "samples": 10269,
+          "medianMs": 50,
+          "p90Ms": 199.9,
+          "overPhysicsStepLimit": 4025
+        },
+        "walkedMeters": {
+          "field": 449.21,
+          "vault": 1591.24,
+          "chambers": 670.8
+        },
+        "fieldActiveSeconds": 384.02,
+        "vaultActiveSeconds": 288.99,
+        "indoorActiveSeconds": 215.01,
+        "volume": "The Charcoal Almanac",
+        "index": 9,
+        "inputs": 194,
+        "wallSeconds": 943.04,
+        "activeSeconds": 888.01,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 10247,
+          "medianMs": 49.9,
+          "p90Ms": 100,
+          "overPhysicsStepLimit": 3274
+        },
+        "walkedMeters": {
+          "field": 292.35,
+          "vault": 1561.68,
+          "chambers": 687.15
+        },
+        "fieldActiveSeconds": 124.71,
+        "vaultActiveSeconds": 286.42,
+        "indoorActiveSeconds": 175.99,
+        "volume": "The River in the Roots",
+        "index": 10,
+        "inputs": 216,
+        "wallSeconds": 593.58,
+        "activeSeconds": 587.13,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 11083,
+          "medianMs": 49.9,
+          "p90Ms": 133.3,
+          "overPhysicsStepLimit": 3781
+        },
+        "walkedMeters": {
+          "field": 419.14,
+          "vault": 1551.55,
+          "chambers": 823.51
+        },
+        "fieldActiveSeconds": 205.79,
+        "vaultActiveSeconds": 291.91,
+        "indoorActiveSeconds": 204.39,
+        "volume": "The Woundwood Theatre",
+        "index": 11,
+        "inputs": 228,
+        "wallSeconds": 706.78,
+        "activeSeconds": 702.09,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 10982,
+          "medianMs": 50,
+          "p90Ms": 116.7,
+          "overPhysicsStepLimit": 3750
+        },
+        "walkedMeters": {
+          "field": 383.6,
+          "vault": 1699.0,
+          "chambers": 714.05
+        },
+        "fieldActiveSeconds": 186.36,
+        "vaultActiveSeconds": 313.17,
+        "indoorActiveSeconds": 187.88,
+        "volume": "The Moths’ Treasury",
+        "index": 12,
+        "inputs": 227,
+        "wallSeconds": 692.69,
+        "activeSeconds": 687.41,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 11694,
+          "medianMs": 50,
+          "p90Ms": 116.7,
+          "overPhysicsStepLimit": 4381
+        },
+        "walkedMeters": {
+          "field": 324.35,
+          "vault": 1979.97,
+          "chambers": 794.97
+        },
+        "fieldActiveSeconds": 169.64,
+        "vaultActiveSeconds": 383.85,
+        "indoorActiveSeconds": 204.76,
+        "volume": "The House of Bark Maps",
+        "index": 13,
+        "inputs": 236,
+        "wallSeconds": 763.42,
+        "activeSeconds": 758.25,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 12681,
+          "medianMs": 50,
+          "p90Ms": 133.3,
+          "overPhysicsStepLimit": 4521
+        },
+        "walkedMeters": {
+          "field": 393.98,
+          "vault": 1952.18,
+          "chambers": 882.0
+        },
+        "fieldActiveSeconds": 237.79,
+        "vaultActiveSeconds": 346.25,
+        "indoorActiveSeconds": 270.89,
+        "volume": "The Winter Loan",
+        "index": 14,
+        "inputs": 229,
+        "wallSeconds": 871.01,
+        "activeSeconds": 854.93,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 13622,
+          "medianMs": 33.4,
+          "p90Ms": 100,
+          "overPhysicsStepLimit": 3712
+        },
+        "walkedMeters": {
+          "field": 355.74,
+          "vault": 2213.76,
+          "chambers": 645.46
+        },
+        "fieldActiveSeconds": 215.94,
+        "vaultActiveSeconds": 376.48,
+        "indoorActiveSeconds": 203.91,
+        "volume": "The Alder Moot",
+        "index": 15,
+        "inputs": 225,
+        "wallSeconds": 822.87,
+        "activeSeconds": 796.33,
+        "errors": []
+      },
+      {
+        "index": 16,
+        "priorSample": "#/timedRegionalOpeners/volumeSamples/2"
+      },
+      {
+        "frameIntervals": {
+          "samples": 13364,
+          "medianMs": 33.4,
+          "p90Ms": 100,
+          "overPhysicsStepLimit": 3809
+        },
+        "walkedMeters": {
+          "field": 287.96,
+          "vault": 1853.18,
+          "chambers": 1023.97
+        },
+        "fieldActiveSeconds": 130.74,
+        "vaultActiveSeconds": 319.75,
+        "indoorActiveSeconds": 275.82,
+        "volume": "The Seedblowers' Treasury",
+        "index": 17,
+        "inputs": 244,
+        "wallSeconds": 731.81,
+        "activeSeconds": 726.32,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 12749,
+          "medianMs": 33.4,
+          "p90Ms": 100,
+          "overPhysicsStepLimit": 3446
+        },
+        "walkedMeters": {
+          "field": 393.45,
+          "vault": 1732.58,
+          "chambers": 800.58
+        },
+        "fieldActiveSeconds": 137.94,
+        "vaultActiveSeconds": 292.77,
+        "indoorActiveSeconds": 231.56,
+        "volume": "The Span of Little Weights",
+        "index": 18,
+        "inputs": 218,
+        "wallSeconds": 669.31,
+        "activeSeconds": 662.27,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 18234,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1432
+        },
+        "walkedMeters": {
+          "field": 495.32,
+          "vault": 1641.07,
+          "chambers": 952.76
+        },
+        "fieldActiveSeconds": 107.2,
+        "vaultActiveSeconds": 262.96,
+        "indoorActiveSeconds": 198.38,
+        "volume": "The Lanterns' Dress Rehearsal",
+        "index": 19,
+        "inputs": 229,
+        "wallSeconds": 571.96,
+        "activeSeconds": 568.53,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 16263,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1038
+        },
+        "walkedMeters": {
+          "field": 394.5,
+          "vault": 1503.01,
+          "chambers": 773.91
+        },
+        "fieldActiveSeconds": 74.1,
+        "vaultActiveSeconds": 240.89,
+        "indoorActiveSeconds": 161.99,
+        "volume": "The Quarry That Floated",
+        "index": 20,
+        "inputs": 207,
+        "wallSeconds": 479.88,
+        "activeSeconds": 476.98,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 15898,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 953
+        },
+        "walkedMeters": {
+          "field": 368.17,
+          "vault": 1582.71,
+          "chambers": 662.97
+        },
+        "fieldActiveSeconds": 66.43,
+        "vaultActiveSeconds": 252.84,
+        "indoorActiveSeconds": 144.29,
+        "volume": "The Kiln of Unequal Hours",
+        "index": 21,
+        "inputs": 217,
+        "wallSeconds": 466.16,
+        "activeSeconds": 463.56,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 15707,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1054
+        },
+        "walkedMeters": {
+          "field": 331.16,
+          "vault": 1586.54,
+          "chambers": 704.27
+        },
+        "fieldActiveSeconds": 59.25,
+        "vaultActiveSeconds": 254.69,
+        "indoorActiveSeconds": 153.04,
+        "volume": "The Orchard Under Green Fire",
+        "index": 22,
+        "inputs": 233,
+        "wallSeconds": 469.86,
+        "activeSeconds": 466.98,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 17227,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 940
+        },
+        "walkedMeters": {
+          "field": 274.65,
+          "vault": 1727.06,
+          "chambers": 799.27
+        },
+        "fieldActiveSeconds": 53.01,
+        "vaultActiveSeconds": 277.14,
+        "indoorActiveSeconds": 169.23,
+        "volume": "The Mountain's Second Mouth",
+        "index": 23,
+        "inputs": 234,
+        "wallSeconds": 502.13,
+        "activeSeconds": 499.38,
+        "errors": []
+      },
+      {
+        "index": 24,
+        "priorSample": "#/timedRegionalOpeners/volumeSamples/3"
+      },
+      {
+        "frameIntervals": {
+          "samples": 15335,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1140
+        },
+        "walkedMeters": {
+          "field": 334.6,
+          "vault": 1524.76,
+          "chambers": 710.94
+        },
+        "fieldActiveSeconds": 66.8,
+        "vaultActiveSeconds": 247.17,
+        "indoorActiveSeconds": 154.21,
+        "volume": "The Rook Post at Blue Hour",
+        "index": 25,
+        "inputs": 237,
+        "wallSeconds": 471.19,
+        "activeSeconds": 468.18,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 16803,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1202
+        },
+        "walkedMeters": {
+          "field": 402.31,
+          "vault": 1557.01,
+          "chambers": 829.27
+        },
+        "fieldActiveSeconds": 76.53,
+        "vaultActiveSeconds": 250.06,
+        "indoorActiveSeconds": 173.14,
+        "volume": "The Stair Beneath the Glacier",
+        "index": 26,
+        "inputs": 227,
+        "wallSeconds": 502.39,
+        "activeSeconds": 499.73,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 16730,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1018
+        },
+        "walkedMeters": {
+          "field": 227.51,
+          "vault": 1593.54,
+          "chambers": 893.53
+        },
+        "fieldActiveSeconds": 44.06,
+        "vaultActiveSeconds": 256.37,
+        "indoorActiveSeconds": 191.24,
+        "volume": "The Tailor of Falling Stars",
+        "index": 27,
+        "inputs": 255,
+        "wallSeconds": 494.58,
+        "activeSeconds": 491.68,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 17224,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1078
+        },
+        "walkedMeters": {
+          "field": 338.63,
+          "vault": 1820.98,
+          "chambers": 663.46
+        },
+        "fieldActiveSeconds": 66.36,
+        "vaultActiveSeconds": 291.11,
+        "indoorActiveSeconds": 142.78,
+        "volume": "The Pantry of Long Winters",
+        "index": 28,
+        "inputs": 219,
+        "wallSeconds": 502.56,
+        "activeSeconds": 500.25,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 18529,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1262
+        },
+        "walkedMeters": {
+          "field": 406.05,
+          "vault": 1736.64,
+          "chambers": 860.51
+        },
+        "fieldActiveSeconds": 79.36,
+        "vaultActiveSeconds": 279.12,
+        "indoorActiveSeconds": 181.41,
+        "volume": "The Observatory of Two Dawns",
+        "index": 29,
+        "inputs": 250,
+        "wallSeconds": 543.26,
+        "activeSeconds": 539.89,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 16373,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 943
+        },
+        "walkedMeters": {
+          "field": 245.94,
+          "vault": 1620.46,
+          "chambers": 791.9
+        },
+        "fieldActiveSeconds": 46.16,
+        "vaultActiveSeconds": 259.72,
+        "indoorActiveSeconds": 168.94,
+        "volume": "The Beacon Beyond the Map",
+        "index": 30,
+        "inputs": 238,
+        "wallSeconds": 477.47,
+        "activeSeconds": 474.83,
+        "errors": []
+      },
+      {
+        "frameIntervals": {
+          "samples": 18915,
+          "medianMs": 16.7,
+          "p90Ms": 50,
+          "overPhysicsStepLimit": 1192
+        },
+        "walkedMeters": {
+          "field": 401.28,
+          "vault": 1823.13,
+          "chambers": 787.33
+        },
+        "fieldActiveSeconds": 75.28,
+        "vaultActiveSeconds": 291.47,
+        "indoorActiveSeconds": 165.01,
+        "volume": "The Gallery of Small Replies",
+        "index": 31,
+        "inputs": 238,
+        "wallSeconds": 534.3,
+        "activeSeconds": 531.76,
+        "errors": []
+      }
+    ]
   }
 }

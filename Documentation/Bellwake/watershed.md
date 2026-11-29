@@ -36,7 +36,7 @@ After your first relic, open the witness book and choose **Relic album**. Each k
 
 ## Playtime and tests
 
-The first-playthrough design target is **25–35 hours**. Blind human completion times and physical Quest frame timings have yet to be measured. The earlier valley-only edition took practiced browser runners about two hours. The new critical path adds 32 investigations, 192 illustrated pieces of evidence, 384 mechanisms, 96 floor-puzzle rounds and 32 multi-level vaults.
+Known-solution runs took **6h 05m** across the 32 watershed chapters. Adding the earlier valley-only runs puts the main-story benchmark at roughly **8h to 8h 20m**. The first-playthrough design target is 25–35 hours. A blind human completion time and physical Quest frame timings have yet to be measured. The new critical path adds 32 investigations, 192 illustrated pieces of evidence, 384 mechanisms, 96 floor-puzzle rounds and 32 multi-level vaults.
 
 The browser and compiled Unity rules were replayed through all 32 relics and the four returns to the main story. The native check performed 7,146 inputs and 2,386 save-and-reload comparisons. The vault audit explored 22,067 reachable combinations of location, controls and recovered objects. From every one, a route to the relic remained available. The 1,334 chapter locations reuse 36 Blender environment layouts, with chapter-specific people, illustrations, mechanisms and routes.
 

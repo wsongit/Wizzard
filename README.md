@@ -33,7 +33,7 @@ Each district has an entrance on the Bellwake Highroad. Walk to the gold marker 
 
 **Open in Unity** with Unity 2022.3.20f1 and choose **Wizzard → Play Bellwake**. The market sign leads to the original two-kilometre Long Meadow and its Mossbell Village gate.
 
-The expanded campaign targets **25–35 hours for a first playthrough**. The earlier two-hour measurements covered the valley story before the watershed was added. [What the current playtests measure](Documentation/Bellwake/watershed.md#playtime-and-tests)
+With the puzzle solutions known, the current benchmark is **about 8 hours to 8 hours 20 minutes** for the main story. All 32 watershed chapters took 6h 05m when timed individually. Three earlier runs through the valley story took 1h 56m to 2h 14m. A first-time player's completion time remains unmeasured. The design target is 25–35 hours. [How the campaign was timed](Documentation/Bellwake/pilgrimage-timing.md)
 
 [Views from all 42 districts](Documentation/Bellwake/district-arrivals.jpg) · [Story, controls, Quest Browser setup and editable art](Documentation/Bellwake/guide.md) · [Validation results](Documentation/Bellwake/validation.md)
 
