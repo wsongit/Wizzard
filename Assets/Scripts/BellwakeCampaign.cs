@@ -114,6 +114,7 @@ namespace Wizzard
         GameObject set, meadow, sign;
         MossbellVillage village;
         AudioSource score, notes;
+        bool applicationPaused, applicationFocused = true;
         Coroutine rehearsal;
         sealed class SoundingSurface
         {
@@ -164,7 +165,6 @@ namespace Wizzard
             player = rig;
             cam = rig.head.GetComponent<Camera>();
             display = new BellwakeDisplay(rig.head);
-            houses = new BellwakeHouses(rig, display);
             story = BellwakeCheckpoint.Read(SaveKey, out savedCheckpoint);
             atlas = JsonUtility.FromJson<PassageAtlas>(Resources.Load<TextAsset>(Path + "Passages").text);
             worksPlan=JsonUtility.FromJson<WorksPlan>(Resources.Load<TextAsset>(Path+"Underworks").text);
@@ -183,6 +183,9 @@ namespace Wizzard
             score.loop = true;
             score.playOnAwake = false;
             score.volume = .32f;
+            houses = new BellwakeHouses(rig, display, score);
+            applicationFocused = Application.isFocused;
+            houses.SuspendAudio(applicationPaused || !applicationFocused);
             notes = gameObject.AddComponent<AudioSource>();
             notes.playOnAwake = false;
             notes.volume = .57f;
@@ -2360,7 +2363,14 @@ namespace Wizzard
         bool CanSaveOnExit => story != null && (!loading || pilgrimChamber!=null || (story.onRoad && player != null && !player.MovementLocked));
         void OnApplicationPause(bool paused)
         {
+            applicationPaused = paused;
+            houses?.SuspendAudio(paused || !applicationFocused);
             if (paused && CanSaveOnExit) Save();
+        }
+        void OnApplicationFocus(bool focused)
+        {
+            applicationFocused = focused;
+            houses?.SuspendAudio(applicationPaused || !focused);
         }
         void OnApplicationQuit()
         {

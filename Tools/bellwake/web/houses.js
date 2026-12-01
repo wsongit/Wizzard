@@ -1,4 +1,5 @@
 import * as T from "three";
+import shelterLight from "../../../Assets/Shaders/BellwakeShelter.cginc";
 import { Octree } from "three/examples/jsm/math/Octree.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
@@ -46,8 +47,38 @@ function roomLighting(room, layout) {
   return colors;
 }
 
+const shelterVertex = shelterLight.replaceAll("float2", "vec2").replaceAll("float3", "vec3");
+
+function lightShelter(mesh, layout, outsideNight) {
+  const waves = { value: new T.Vector2() };
+  const night = { value: outsideNight() };
+  const level = { value: layout === "baker" ? 1 : 2 };
+  mesh.material.customProgramCacheKey = () => "bellwake-shelter";
+  mesh.material.onBeforeCompile = shader => {
+    shader.uniforms.houseWaves = waves;
+    shader.uniforms.shelterRoom = level;
+    shader.uniforms.streetNight = night;
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", `#include <common>
+uniform vec2 houseWaves;
+uniform float shelterRoom, streetNight;
+${shelterVertex}`)
+      .replace("#include <color_vertex>", `#include <color_vertex>
+vColor.rgb = BellwakeShelterLight(position, uv, color.r, shelterRoom, streetNight, houseWaves);`);
+  };
+  let lastFrame = -1;
+  mesh.onBeforeRender = renderer => {
+    if (lastFrame === renderer.info.render.frame) return;
+    lastFrame = renderer.info.render.frame;
+    night.value = outsideNight();
+    const seconds = performance.now() * .001;
+    waves.value.set(Math.sin(seconds * .5), Math.sin(seconds * .25));
+  };
+}
+
 export class HouseVisits {
-  constructor(data, scene) {
+  constructor(data, scene, outsideNight) {
+    this.outsideNight = outsideNight;
     this.data = data;
     this.scene = scene;
     this.addresses = [];
@@ -154,12 +185,17 @@ export class HouseVisits {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(room.pos, 3));
     g.setAttribute("uv", new T.Float32BufferAttribute(room.uv, 2));
-    g.setAttribute(
-      "color",
-      new T.BufferAttribute(roomLighting(room, d.layout), 3),
-    );
+    const shelter = d.layout === "baker" || d.layout === "watch";
+    if (shelter) {
+      // Use the same one-byte face exposure that the Unity mesh importer stores.
+      const face = Uint8Array.from(room.light, value => Math.round(value * 255));
+      g.setAttribute("color", new T.BufferAttribute(face, 1, true));
+    } else {
+      g.setAttribute("color", new T.BufferAttribute(roomLighting(room, d.layout), 3));
+    }
     g.setIndex(room.indices);
     this.shell = new T.Mesh(g, m);
+    if (shelter) lightShelter(this.shell, d.layout, this.outsideNight);
     this.scene.add(this.shell);
     this.collision = new Octree().fromGraphNode(this.shell);
     this.collision.rayBlocked = (ray, range) => {

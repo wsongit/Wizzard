@@ -40,6 +40,7 @@ public sealed class BellwakeHouses
     const string Path = "Bellwake/Houses/";
     readonly GorillaPlayer player;
     readonly BellwakeDisplay display;
+    readonly AudioSource score;
     readonly Register register;
     readonly Vector3 roomOrigin = new Vector3(0, 1600, 0);
     readonly List<Mesh> boardMeshes = new List<Mesh>();
@@ -48,16 +49,20 @@ public sealed class BellwakeHouses
     GameObject boards, room;
     Mesh roomMesh;
     Material roomMaterial;
+    AudioSource roomSound;
+    float outdoorScoreVolume, roomMix;
+    bool audioSuspended, leaving;
     Address active, notice;
     bool reading;
     string caption, captionTitle;
     Vector3 returnFeet;
     Quaternion returnFacing;
     public bool Inside => active != null;
-    public BellwakeHouses(GorillaPlayer rig, BellwakeDisplay hud)
+    public BellwakeHouses(GorillaPlayer rig, BellwakeDisplay hud, AudioSource districtScore)
     {
         player = rig;
         display = hud;
+        score = districtScore;
         register = JsonUtility.FromJson<Register>(Resources.Load<TextAsset>(Path + "Addresses").text);
     }
     static Vector3 V(float[] p) => new Vector3(p[0], p[1], p[2]);
@@ -214,6 +219,23 @@ public sealed class BellwakeHouses
     {
         if (active != null)
         {
+            if (roomSound)
+            {
+                float mix = Mathf.MoveTowards(roomMix, leaving ? 0f : 1f,
+                                              Mathf.Min(Time.unscaledDeltaTime, .045f) / .17f);
+                if (mix != roomMix)
+                {
+                    roomMix = mix;
+                    float gain = Mathf.SmoothStep(0f, 1f, roomMix);
+                    roomSound.volume = .45f * gain;
+                    if (score) score.volume = outdoorScoreVolume * Mathf.Lerp(1f, .47f, gain);
+                }
+                if (leaving)
+                {
+                    if (roomMix == 0f) Leave();
+                    return true;
+                }
+            }
             if (reading)
             {
                 Show(active.objectName, active.lore);
@@ -231,7 +253,10 @@ public sealed class BellwakeHouses
                 caption = null;
             }
             if (exit && action)
-                Leave();
+            {
+                if (roomSound) leaving = true;
+                else Leave();
+            }
             else if (note && action)
                 reading = true;
             return true;
@@ -286,6 +311,11 @@ public sealed class BellwakeHouses
         room.layer = MeadowWorld.GroundLayer;
         roomMaterial = Paint("RoomPaint");
         roomMaterial.SetVector("_Tint",new Vector4(1f,.88f,.78f,1));
+        if (d.layout == "baker" || d.layout == "watch")
+        {
+            roomMaterial.EnableKeyword("BELLWAKE_SHELTER");
+            roomMaterial.SetFloat("_ShelterRoom", d.layout == "baker" ? 1f : 2f);
+        }
         room.AddComponent<MeshFilter>().sharedMesh = roomMesh;
         room.AddComponent<MeshRenderer>().sharedMaterial = roomMaterial;
         room.AddComponent<MeshCollider>().sharedMesh = roomMesh;
@@ -297,9 +327,52 @@ public sealed class BellwakeHouses
         display.Hide();
         Physics.SyncTransforms();
         player.Teleport(roomOrigin + Local(0, .06f, 1.95f), Quaternion.identity);
+        StartRoomSound(d.layout);
+    }
+    void StartRoomSound(string layout)
+    {
+        if (layout != "baker" && layout != "watch") return;
+        bool baker = layout == "baker";
+        var clip = Resources.Load<AudioClip>("Bellwake/Audio/" + (baker ? "OvenRoom" : "LampRoom"));
+        if (!clip) return;
+        var hearth = new GameObject(baker ? "Banked oven" : "Watch lamp");
+        hearth.transform.SetParent(room.transform, false);
+        hearth.transform.localPosition = baker ? Local(-2.72f, 1.27f, -1.1f) : Local(-2.6f, 1.65f, -2.82f);
+        roomSound = hearth.AddComponent<AudioSource>();
+        roomSound.playOnAwake = false;
+        roomSound.loop = true;
+        roomSound.spatialBlend = .38f;
+        roomSound.dopplerLevel = 0f;
+        roomSound.rolloffMode = AudioRolloffMode.Linear;
+        roomSound.minDistance = 1.5f;
+        roomSound.maxDistance = 11f;
+        roomSound.clip = clip;
+        roomSound.volume = 0f;
+        outdoorScoreVolume = score ? score.volume : 0f;
+        roomMix = 0f;
+        roomSound.Play();
+        if (audioSuspended) roomSound.Pause();
+    }
+    public void SuspendAudio(bool suspend)
+    {
+        if (audioSuspended == suspend) return;
+        audioSuspended = suspend;
+        if (!roomSound) return;
+        if (suspend) roomSound.Pause();
+        else roomSound.UnPause();
     }
     void Leave()
     {
+        if (roomSound)
+        {
+            var clip = roomSound.clip;
+            roomSound.Stop();
+            roomSound.clip = null;
+            roomSound = null;
+            if (clip) Resources.UnloadAsset(clip);
+            if (score) score.volume = outdoorScoreVolume;
+        }
+        leaving = false;
         if (room != null)
         {
             room.SetActive(false);

@@ -16,7 +16,7 @@ After the third account, the courier wears a little copper watchlight with horn 
 
 [Download 29 full-resolution gameplay pictures](gloam-watch-gameplay.zip) · [Compare four scenes before and after the update](gloam-watch-comparison.jpg)
 
-The bakery oven in The First Loaf and the Highwater Oven stays lit after closing. The Fen Watch, Whitecap Light and The Last Lamp share a watch room. Outside, the charcoal cloud shapes, moon halos and lit windows on the horizon change between the valley, the marsh and the mountain passes. The game draws the sky on the existing sphere in both eyes.
+Step inside The First Loaf or the Highwater Oven after closing. The bread peel catches the glow from the oven mouth, and the coals get louder as you move closer. At The Fen Watch, Whitecap Light and The Last Lamp, rain taps the sill beside the keeper’s lamps. The district music settles into the background while you are inside. Outside, the charcoal cloud shapes, moon halos and lit windows on the horizon change between the valley, the marsh and the mountain passes. The game draws the sky on the existing sphere in both eyes.
 
 ## Playtest notes
 

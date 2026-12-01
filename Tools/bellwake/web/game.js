@@ -14,6 +14,7 @@ import { earnedRelics, relicLeaves, actLetter } from "./relic_album.js";
 import { PilgrimScene, pilgrimJson, pilgrimSpawn, drawPilgrimMap } from "./pilgrim_scene.js";
 import { HouseVisits, houseSpawn } from "./houses.js";
 import { TrackedRunner } from "./vr.js";
+import { ShelterAudio } from "./shelter_audio.js";
 import { GloamReader } from "./gloam_watch.js";
 import { Bellrunner } from "./bellrunner.js";
 import { loadCollision, separateBody } from "./collision.js";
@@ -141,9 +142,12 @@ function playTime() {
   return Math.floor(minutes / 60) + "h " + (minutes % 60) + "m";
 }
 window.addEventListener("pagehide", () => {
+  shelterAudio.listen(false);
   if (started && !busy) save(true);
 });
+window.addEventListener("pageshow", () => shelterAudio.listen(roomAudible()));
 document.addEventListener("visibilitychange", () => {
+  shelterAudio.listen(roomAudible());
   if (document.hidden) marketAnimation?.silence();
   if (document.hidden && started && !busy) save(true);
 });
@@ -194,6 +198,14 @@ const loader = new GLTFLoader(modelFiles),
   step = new T.Vector3();
 const capsule = new Capsule(new T.Vector3(), new T.Vector3(), 0.26);
 const effects = new Map();
+const shelterAudio = new ShelterAudio(key => assetURL("sounds", key, "audio/ogg"));
+function roomAudible() {
+  const session = renderer.xr.getSession();
+  return !muted && !document.hidden && (!session || session.visibilityState === "visible");
+}
+function scoreVolume() {
+  return shelterAudio.clip ? .15 : .35;
+}
 const instruments = new PalmInstruments();
 let music = null,
   musicTheme = "",
@@ -232,7 +244,7 @@ function playMusic() {
   musicGeneration++;
   music = new Audio(assetURL("sounds", musicTheme, "audio/ogg"));
   music.loop = true;
-  music.volume = 0.35;
+  music.volume = scoreVolume();
   music.muted = muted;
   music.play().catch(() => {});
 }
@@ -398,7 +410,7 @@ runnerView.onpointermove = event => {
 };
 runnerView.onlostpointercapture = () => { turningRunner = null; };
 
-const houses = new HouseVisits(data,scene);
+const houses = new HouseVisits(data,scene,() => daylight.yardNight);
 const pilgrimSet = new PilgrimScene(data, loadPackedAsset);
 let pilgrimReplies = [],
   pilgrimReplyTitle = "",
@@ -789,6 +801,11 @@ async function visitHouse(d){
   try{
     await loadingFrame();await houses.enter(d);
     marketAnimation?.silence();
+    forestCall.stop(); observation = null;
+    clearPilotReply();
+    cancelRehearsal();
+    shelterAudio.enter(d.layout, roomAudible());
+    if (music) music.volume = scoreVolume();
     houseReturn={feet,yaw,pitch,title:$("location").textContent,journalHidden:$("journal").hidden};
     $("journal").hidden=true;
     streetTree=tree;tree=houses.collision;group.visible=false;sky.visible=false;
@@ -798,6 +815,8 @@ async function visitHouse(d){
   finally{busy=false;$("veil").style.opacity=0;}
 }
 function exitHouse(){
+  shelterAudio.leave();
+  if (music) music.volume = scoreVolume();
   const back=houseReturn;houses.leave();tree=streetTree;streetTree=null;group.visible=true;sky.visible=true;
   handoffSpawn=back.feet;resetFeet();yaw=back.yaw;pitch=back.pitch;updateCamera();
   if(!vr.session)handoffSpawn=null;
@@ -830,6 +849,15 @@ function resetFeet() {
   updateCamera();
 }
 renderer.xr.enabled = true;
+renderer.xr.addEventListener("sessionstart", () => {
+  const session = renderer.xr.getSession();
+  const changed = () => shelterAudio.listen(roomAudible());
+  session.addEventListener("visibilitychange", changed);
+  session.addEventListener("end", () => {
+    session.removeEventListener("visibilitychange", changed);
+    shelterAudio.listen(!muted && !document.hidden);
+  }, { once: true });
+});
 const vr = new TrackedRunner(
   scene,
   camera,
@@ -2154,6 +2182,7 @@ $("timings").onclick = () => {
 };
 $("sound").onclick = () => {
   muted = !muted;
+  shelterAudio.listen(roomAudible());
   if (muted) marketAnimation?.silence();
   effects.forEach((a) => (a.muted = muted));
   if (music) music.muted = muted;
@@ -2361,6 +2390,8 @@ function loop(time, frame) {
     return;
   }
   if(houses.active){
+    if (vr.session) shelterAudio.listen(roomAudible());
+    shelterAudio.at(vr.ready && vr.session ? vr.head : camera.position);
     if(!vr.session && !houses.reading){const n=Math.max(1,Math.ceil(delta/.016));for(let i=0;i<n;i++)move(delta/n);}
     const at=houses.indoorTarget(vr.session?vr.head:camera.position,vr.session?vr.direction:camera.getWorldDirection(forward));
     const d=houses.active,caption=houses.reading?d.lore:at==="exit"?"E / trigger · Go outside":at==="note"?"E / trigger · Read the record":"";
@@ -2550,6 +2581,7 @@ function loop(time, frame) {
 }
 if (__TEST__)
   window.bellProbe = () => ({
+    shelterSound: shelterAudio.clip, shelterVoice: !!shelterAudio.voice, shelterPlaying: !!shelterAudio.voice && !shelterAudio.voice.paused, scoreVolume: music?.volume, shelterGain: shelterAudio.voice?.volume,
     gloamWatch, gloamCoda, watchlight: !!runner.lamp?.visible, watchScript: !!nodes.WatchScript?.visible,
     watchMark: nodes.WatchInscription?.position.toArray(),
     number,
