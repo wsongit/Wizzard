@@ -37,6 +37,7 @@ internal class BellwakeRoomGeometry
 [Serializable]
 internal sealed class BellwakeRoomMesh : BellwakeRoomGeometry
 {
+    public string name;
     public float[] uv, light;
     public BellwakeRoomGeometry collision;
 

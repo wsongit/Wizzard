@@ -30,6 +30,7 @@ namespace Wizzard
         Texture2D groundBrush;
         string SaveKey;
         BellwakeTrade trade;
+        BarkInventory inventory;
         BellwakeVitals vitals;
         BellwakeDaylight daylight;
         const string Path = "Bellwake/";
@@ -204,6 +205,7 @@ namespace Wizzard
             vitals=new BellwakeVitals(rig.head);
             trade=gameObject.AddComponent<BellwakeTrade>();
             trade.Initialize(rig,story.satchel,Save,(title,text)=>Say(title,text,5),display.Face,ShowPurchase,houses.StallSign);
+            inventory=new BarkInventory(player,trade,()=>notes.PlayOneShot(chimes[0]));
             daylight=gameObject.AddComponent<BellwakeDaylight>();
             daylight.Bind(story.satchel);
             StartCoroutine(EnterRoom());
@@ -496,6 +498,7 @@ namespace Wizzard
                     float nextHint=0;
                     while(true)
                     {
+                        if (PackFrame()) { yield return null; continue; }
                         CountPlayFrame(ref story.highroadSeconds);
                         var offset = entrance - player.transform.position;
                         var distance = Mathf.Sqrt(offset.x*offset.x + offset.z*offset.z);
@@ -608,6 +611,7 @@ namespace Wizzard
                 float nextUpdate=0, nextCheckpoint=0, nextClockSave=Time.unscaledTime+30f;
                 while(true)
                 {
+                    if (PackFrame()) { yield return null; continue; }
                     CountPlayFrame(ref story.highroadSeconds);
                     bool action=RoadUse();
                     if (VisitDoor(action)) { yield return null; continue; }
@@ -968,6 +972,7 @@ namespace Wizzard
                     if (profiler!=null) profiler.Begin("Pilgrimage/"+catalogue.dungeons[progress.dungeon].id);
                     while (true)
                     {
+                        if (PackFrame()) { yield return null; continue; }
                         if (!pilgrimChamber.BookOpen) CountPlayFrame(ref progress.seconds[progress.dungeon]);
                         bool action=RoadUse();
                         bool book=journal.Read(XRUsage.primaryButton) ||
@@ -1285,9 +1290,20 @@ namespace Wizzard
             if (handled) lastHint = null;
             return handled;
         }
+        bool PackFrame()
+        {
+            bool allowed=!journalOpen && !speaking && !player.MovementLocked && !player.HeadObstructed &&
+                !houses.Reading && (pilgrimChamber==null || !pilgrimChamber.BookOpen);
+            if(!inventory.Tick(allowed,story,watch)) return false;
+            // Consume world-action edges while hands are handling the inventory.
+            use.Read(XRUsage.triggerButton); whistle.Read(XRUsage.gripButton,true);
+            journal.Read(XRUsage.primaryButton); AlbumButton(); WatchButton(); WatershedButton();
+            display.Hide(); lastHint=null; hadPalm[0]=hadPalm[1]=false;
+            return true;
+        }
         void Update()
         {
-            if (player == null || loading || checkingTravel || (player.MovementLocked && !speaking))
+            if (player == null || inventory == null || loading || checkingTravel || PackFrame() || (player.MovementLocked && !speaking))
                 return;
             int slot=outdoors ? BellwakeJourney.Rooms.Length+atlas.regions.Length :
                 InWorks ? BellwakeJourney.Rooms.Length+atlas.regions.Length+1+story.works.chamber :
@@ -2378,6 +2394,7 @@ namespace Wizzard
         }
         void OnDestroy()
         {
+            inventory?.Dispose();
             pilgrimChamber?.Dispose(); pilgrimChamber=null;
             houses?.Clear();
             if (set != null)

@@ -16,6 +16,7 @@ namespace Wizzard
         Transform leftBoot, rightBoot;
         Quaternion leftRest, rightRest;
         float stride, walkingSwing;
+        public bool Packing { get; set; }
         public bool MovementLocked { get; set; }
         public bool ConversationActive { get; set; }
         public LayerMask surfaces=1<<MeadowWorld.GroundLayer;
@@ -56,12 +57,22 @@ namespace Wizzard
         {
             float dt=Mathf.Min(Time.deltaTime,.033f); if(dt<=0) return;
             bool vr=XRSettings.isDeviceActive;
-            if(vr) ReadHead(); else DesktopLook();
+            if(vr) ReadHead(); else if(!Packing) DesktopLook();
             if (MovementLocked)
             {
                 velocity = smoothedVelocity = Vector3.zero;
                 initialized = false;
                 touching[0] = touching[1] = false;
+                if(Packing && vr)
+                {
+                    for(int i=0;i<2;i++)
+                    {
+                        var palm=i==0 ? leftHand : rightHand;
+                        palm.position=HandTarget(i==0 ? XRNode.LeftHand : XRNode.RightHand,i,true);
+                        palm.gameObject.SetActive(tracked[i]); arms[i].gameObject.SetActive(tracked[i]);
+                        if(tracked[i]) PoseArm(i,body.localScale.y);
+                    }
+                }
                 UpdateHeadGuard(vr);
                 return;
             }
@@ -150,15 +161,19 @@ namespace Wizzard
             for(int i=0;i<2;i++)
             {
                 if (!tracked[i]) continue;
-                Vector3 shoulder=body.position+(body.right*(i==0?-.174f:.174f)+Vector3.up*.107f)*bodyScale;
-                Vector3 palm=(i==0?leftHand:rightHand).position;
-                arms[i].position=(shoulder+palm)*.5f;
-                arms[i].up=shoulder-palm;
-                arms[i].localScale=new Vector3(1,Vector3.Distance(shoulder,palm),1);
+                PoseArm(i,bodyScale);
             }
             if(vr) SnapTurn();
             if(head.position.y < -30) ResetPlayer();
             UpdateHeadGuard(vr);
+        }
+        void PoseArm(int i,float bodyScale)
+        {
+            var shoulder=body.position+(body.right*(i==0?-.174f:.174f)+Vector3.up*.107f)*bodyScale;
+            var palm=(i==0?leftHand:rightHand).position;
+            arms[i].position=(shoulder+palm)*.5f;
+            arms[i].up=shoulder-palm;
+            arms[i].localScale=new Vector3(1,Vector3.Distance(shoulder,palm),1);
         }
         bool FindPalmContact(Vector3 previousPalm, Vector3 target, bool planted, out Vector3 anchor)
         {
@@ -279,7 +294,7 @@ namespace Wizzard
             Quaternion facing=Quaternion.Euler(0,head.eulerAngles.y,0);
             Vector3 shoulder=head.position+facing*new Vector3(i==0?-.18f:.18f,-.25f,0);
             Vector3 offset = transform.TransformPoint(local)-shoulder;
-            return shoulder + ReachOffset(offset,head.localPosition.y,local.y,armLength,floorAssist);
+            return shoulder + ReachOffset(offset,head.localPosition.y,local.y,armLength,floorAssist && !Packing);
         }
         // Work in metres relative to the tracking origin. A tall player and a short player can
         // both plant their palms by lowering a controller, including just after tracking resumes.

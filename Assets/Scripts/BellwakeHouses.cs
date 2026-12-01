@@ -54,6 +54,7 @@ public sealed class BellwakeHouses
     bool audioSuspended, leaving;
     Address active, notice;
     bool reading;
+    public bool Reading => reading;
     string caption, captionTitle;
     Vector3 returnFeet;
     Quaternion returnFacing;

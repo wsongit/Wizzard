@@ -82,6 +82,8 @@ def pilgrim_mesh(path):
 
 watch = json.loads((root / "Assets/Resources/Bellwake/GloamWatch.json").read_text())
 data = dict(
+    packParts=json.loads((root / "Assets/Resources/Bellwake/Pack/BarkCase.json").read_text())["parts"],
+    packPaint=asset(root / "Assets/Resources/Bellwake/Pack/CasePaint.png"),
     gloamWatch=watch["pages"],
     gloamCoda=watch["coda"],
     gloamPrints={page["plate"]:asset(root / "Assets/Resources/Bellwake/Letters" / (page["plate"]+".png")) for page in [*watch["pages"], watch["coda"]]},

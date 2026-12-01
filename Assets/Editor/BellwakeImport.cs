@@ -53,6 +53,16 @@ namespace Wizzard.Editor
                 sky.filterMode = FilterMode.Bilinear;
                 return;
             }
+            if (assetPath == "Assets/Resources/Bellwake/Pack/CasePaint.png")
+            {
+                var bark=(TextureImporter)assetImporter;
+                bark.wrapMode=TextureWrapMode.Clamp;
+                bark.filterMode=FilterMode.Point;
+                bark.mipmapEnabled=true;
+                bark.maxTextureSize=256;
+                bark.textureCompression=TextureImporterCompression.Uncompressed;
+                return;
+            }
             if (assetPath.StartsWith("Assets/Resources/Bellwake/Pilgrimage/Art/"))
             {
                 var atlas=(TextureImporter)assetImporter;

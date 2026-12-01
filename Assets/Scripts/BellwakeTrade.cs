@@ -47,6 +47,18 @@ namespace Wizzard
             if (bag == contents) return;
             bag=contents; ShowGear();
         }
+        public void EquipFromCase(int index)
+        {
+            if(index==1 || !bag.Owns(index)) return;
+            bag.equipped=index==0 ? 1 : index==2 ? 2 : 3;
+            save();
+        }
+        public void PackGear(bool stowed)
+        {
+            if(stowed) foreach(var item in held) item.SetActive(false);
+            else ShowGear();
+            hadHand=false;
+        }
         void ShowGear()
         {
             held[0].SetActive(bag.sword && bag.equipped==1);

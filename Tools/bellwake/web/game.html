@@ -120,7 +120,10 @@
         font-size: clamp(24px, 3vw, 43px);
         margin-top: 2px;
       }
-      #journal {
+      #pack-controls { position:absolute; bottom:2vh; left:50%; transform:translateX(-50%); white-space:nowrap; }
+      #pack-controls button { background:#2b2920; color:#fff1cf; border:1px solid #ad9361; padding:7px 12px; }
+      #pack-open { margin-top:42px; }
+      #pack-open, #journal {
         pointer-events: auto;
         position: absolute;
         right: 3vw;
@@ -301,7 +304,7 @@
         <button id="start" class="primary" disabled>Opening the market…</button>
         <button id="vr" class="primary" disabled hidden>Enter VR</button>
         <button id="runner-title" class="primary">Your bellrunner</button>
-        <div id="controls">WASD to walk · Mouse or arrow keys to look · E to interact</div>
+        <div id="controls">WASD to walk · Mouse or arrow keys to look · E to interact · I to open your bark case</div>
       </div>
     </section>
     <div id="hud" hidden>
@@ -309,6 +312,7 @@
         <div id="chapter"></div>
         <div id="location"></div>
       </div>
+      <button id="pack-open">Bark case · I</button>
       <button id="journal">Journal · J</button>
       <div id="dot"></div>
       <div id="prompt" hidden></div>
@@ -319,6 +323,11 @@
         <p id="gloam-receipt" role="status" hidden></p>
       </div>
     </div>
+    <nav id="pack-controls" aria-label="Bark case" hidden>
+      <button id="pack-back" aria-label="Previous tray">◀</button>
+      <button id="pack-close">Stow case · I</button>
+      <button id="pack-next" aria-label="Next tray">▶</button>
+    </nav>
     <section id="book" hidden>
       <article>
         <div class="eyebrow" id="book-label">Witness book</div>

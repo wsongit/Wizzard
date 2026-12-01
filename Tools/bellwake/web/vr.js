@@ -93,7 +93,10 @@ export class TrackedRunner {
       }
       this.session = session;
       session.addEventListener("selectstart", () => {
-        if (this.ready && this.session === session && session.visibilityState === "visible" && !this.guard.visible) use();
+        if (this.ready && this.session === session && session.visibilityState === "visible" && !this.guard.visible) {
+          if (this.inventoryOpen) this.usePackedItem?.();
+          else use();
+        }
       });
       session.addEventListener(
         "end",
@@ -243,7 +246,7 @@ export class TrackedRunner {
         }
       }
     }
-    if (book && !this.bookHeld) this.book();
+    if (!this.inventoryOpen && book && !this.bookHeld) this.book();
     this.bookHeld = book;
     if (!paused && Math.abs(turn) > 0.76 && !this.turnHeld) {
       const a = (-Math.sign(turn) * Math.PI) / 4;
@@ -324,16 +327,19 @@ export class TrackedRunner {
       this.clearPose = true;
     }
     this.guard.visible = blocked;
-    if (!blocked && squeeze && !this.squeezeHeld) {
+    if (!this.inventoryOpen && !blocked && squeeze && !this.squeezeHeld) {
       if (paused) this.previousLeaf?.();
       else this.callGuide();
     }
-    if (paused && !blocked && stick && !this.stickHeld) this.toggleAlbum?.();
-    if (paused && !blocked && rightGrip && !this.rightGripHeld) this.toggleGloam?.();
+    if (!blocked && stick && !this.stickHeld) {
+      if (this.inventoryOpen || !paused) this.togglePack?.();
+      else this.toggleAlbum?.();
+    }
+    if (!this.inventoryOpen && paused && !blocked && rightGrip && !this.rightGripHeld) this.toggleGloam?.();
     this.rightGripHeld = rightGrip;
     this.stickHeld = stick;
     this.squeezeHeld = squeeze;
-    if (secondary && !this.secondaryHeld && !blocked) this.visitWatershed();
+    if (!this.inventoryOpen && secondary && !this.secondaryHeld && !blocked) this.visitWatershed();
     this.secondaryHeld = secondary;
     if (blocked) {
       this.guard.position.copy(this.head).addScaledVector(this.direction, 0.16);

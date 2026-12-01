@@ -16,6 +16,7 @@ import { HouseVisits, houseSpawn } from "./houses.js";
 import { TrackedRunner } from "./vr.js";
 import { ShelterAudio } from "./shelter_audio.js";
 import { GloamReader } from "./gloam_watch.js";
+import { BarkCase } from "./bark_case.js";
 import { Bellrunner } from "./bellrunner.js";
 import { loadCollision, separateBody } from "./collision.js";
 import { gunzipSync } from "three/examples/jsm/libs/fflate.module.js";
@@ -872,6 +873,7 @@ const vr = new TrackedRunner(
   },
   () => toggleBook(!book),
   () => {
+    if (pack.root.visible) togglePack();
     toggleBook(false);
     if (!busy && !dialogueShade.visible && nodes.Spawn) resetFeet();
   },
@@ -882,6 +884,59 @@ const vr = new TrackedRunner(
   toggleGloam,
 );
 const gloamReader = new GloamReader(key => assetURL("gloamPrints", key, "image/png"), () => vr.surveyChanged());
+const pack = new BarkCase(scene, data.packParts, key => {
+  const path = key === "case" ? data.packPaint : data.pilgrimPaint;
+  const map = new T.TextureLoader().load(data.streamed ? path : "data:image/png;base64," + path);
+  map.colorSpace = T.SRGBColorSpace;
+  map.magFilter = T.NearestFilter;
+  return map;
+}, index => pilgrimSet.resource(data.pilgrimRelicModels[index]));
+vr.togglePack = togglePack;
+vr.usePackedItem = () => {
+  const item = pack.held?.entry;
+  if (item?.action === "ring") playEffect("Leaf",.48);
+  if (item?.action === "read") { togglePack(); toggleBook(true); }
+};
+function packPages() {
+  const entry = (model, name, action) => ({model, name, action});
+  const canRead = !walking && !houses.active && (!visiting || gloamWatch);
+  const pages = [["Courier's case", [entry("Book","Witness book",canRead ? "read" : null), entry("Bell","Courier bell","ring"),
+    leaves ? entry("Leaf","Witness leaves") : null, gloamWatch === 7 ? entry("Lamp","Watchlight") : null]]];
+  pages.push(["The Gloam Watch", [...data.gloamWatch.map(p => (gloamWatch & p.bit) ? entry("Slip",p.title) : null),
+    gloamCoda ? entry("Slip",data.gloamCoda.title) : null]]);
+  const count = earnedRelics(pilgrim);
+  for (let first = 0; first < count; first += 4) {
+    const group = pilgrim.book.dungeons.slice(first, Math.min(first + 4,count));
+    pages.push(["Watershed keepsakes",group.map((d,j) => ({name:d.relic, relic:first+j}))]);
+  }
+  return pages;
+}
+let beforePackPitch = 0;
+function togglePack() {
+  if (pack.root.visible) {
+    pack.close();
+    if (!vr.session) { pitch = beforePackPitch; updateCamera(); }
+    $("pack-controls").hidden = true;
+    $("hud").hidden = false;
+  } else {
+    if (!started || busy || book || dialogueShade.visible || houses.reading || runnerView.open || vr.guard.visible) return;
+    if (vr.session && !vr.ready) return;
+    keys.clear(); drag = false; focus = ""; vy = 0;
+    beforePackPitch = pitch;
+    if (!vr.session) { document.exitPointerLock?.(); pitch = 0; updateCamera(); }
+    pack.open(vr.session ? vr.head : camera.position,
+      vr.session ? vr.direction : camera.getWorldDirection(new T.Vector3()),packPages(),!vr.session,camera.aspect);
+    $("hud").hidden = true;
+    $("pack-controls").hidden = !!vr.session;
+    if (vr.session) vr.caption("", "");
+  }
+  vr.inventoryOpen = pack.root.visible;
+  vr.hands.forEach(h => { h.valid = h.contact = false; });
+  vr.launch.set(0,0,0); vr.velocity.set(0,0,0);
+}
+$("pack-open").onclick = $("pack-close").onclick = togglePack;
+$("pack-back").onclick = () => pack.turn(-1);
+$("pack-next").onclick = () => pack.turn(1);
 const watchByRoom = new Map(data.gloamWatch.map(page => [page.room, page]));
 function collectGloam(page) {
   if (!page || (gloamWatch & page.bit)) return;
@@ -2202,6 +2257,15 @@ addEventListener("keydown", (e) => {
     return;
   }
   if (!started) return;
+  if (e.code === "KeyI" || pack.root.visible) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (e.code === "KeyI" || e.code === "Escape") togglePack();
+    else if (e.code === "KeyE") vr.usePackedItem();
+    else if (e.code === "ArrowLeft") pack.turn(-1);
+    else if (e.code === "ArrowRight") pack.turn(1);
+    return;
+  }
   if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
   if (e.repeat) return;
   if (e.code === "KeyJ" || (e.code === "Escape" && book)) {
@@ -2243,6 +2307,11 @@ addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("blur", () => keys.clear());
 let drag = false;
 canvas.onpointerdown = (e) => {
+  if (pack.root.visible) {
+    const rect = canvas.getBoundingClientRect();
+    pack.pointer(camera, 2*(e.clientX-rect.left)/rect.width-1, 1-2*(e.clientY-rect.top)/rect.height);
+    return;
+  }
   if (!started || book) return;
   drag = true;
   canvas.setPointerCapture(e.pointerId);
@@ -2250,10 +2319,10 @@ canvas.onpointerdown = (e) => {
 canvas.onpointerup = () => (drag = false);
 canvas.onpointercancel = () => (drag = false);
 canvas.ondblclick = () => {
-  if (started && !book) canvas.requestPointerLock?.()?.catch(() => {});
+  if (started && !book && !pack.root.visible) canvas.requestPointerLock?.()?.catch(() => {});
 };
 addEventListener("pointermove", (e) => {
-  if (started && !book && (drag || document.pointerLockElement === canvas)) {
+  if (started && !book && !pack.root.visible && (drag || document.pointerLockElement === canvas)) {
     yaw -= e.movementX * 0.0035;
     pitch = T.MathUtils.clamp(pitch - e.movementY * 0.0035, -1.25, 1.25);
   }
@@ -2321,7 +2390,7 @@ function loop(time, frame) {
   if (
     started &&
     !busy &&
-    !book &&
+    !book && !pack.root.visible &&
     (!state().ending || pilgrim.progress.excursion) &&
     interval > 0 &&
     interval < 1000 &&
@@ -2355,10 +2424,15 @@ function loop(time, frame) {
     marketAnimation?.update(delta,daylight.yardNight,vr.session ? vr.head : camera.position,muted);
   }
   if (vr.session) {
-    vr.update(frame, delta, book || dialogueShade.visible || houses.reading, dialogueShade.visible);
+    vr.update(frame, delta, book || pack.root.visible || dialogueShade.visible || houses.reading, dialogueShade.visible);
     // A book action can unload the room synchronously from inside the tracked
     // input poll. Yield the frame before the old scene or new targets are used.
     if (busy || !group) return;
+  }
+  if (pack.root.visible) {
+    pack.update(delta,vr);
+    renderWorld(delta);
+    return;
   }
   if (gloamReader.open) {
     if (vr.session) vr.showSurvey(gloamReader.sheet);
@@ -2581,6 +2655,12 @@ function loop(time, frame) {
 }
 if (__TEST__)
   window.bellProbe = () => ({
+    pack: pack.root.visible ? {index:pack.index, turning:!!pack.flip, pages:pack.pages.length, held:pack.held?.entry.name || null,
+      inPalm:!!pack.held && !pack.desktop && pack.held.mesh.parent===vr.palms[pack.hand] && pack.held.mesh.position.y>.06,
+      names:pack.items.map(s=>s.entry.name), dynamic:pack.items.filter(s=>s.dynamic).length,
+      screen:pack.items.map(s=>pack.page.localToWorld(s.pos.clone()).project(camera).toArray()),
+      targets:pack.items.map(s=>pack.page.localToWorld(s.pos.clone()).toArray()),
+      tabs:pack.buttons.map(b=>b.getWorldPosition(new T.Vector3()).toArray())} : null,
     shelterSound: shelterAudio.clip, shelterVoice: !!shelterAudio.voice, shelterPlaying: !!shelterAudio.voice && !shelterAudio.voice.paused, scoreVolume: music?.volume, shelterGain: shelterAudio.voice?.volume,
     gloamWatch, gloamCoda, watchlight: !!runner.lamp?.visible, watchScript: !!nodes.WatchScript?.visible,
     watchMark: nodes.WatchInscription?.position.toArray(),
