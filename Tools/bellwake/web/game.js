@@ -901,12 +901,14 @@ function packPages() {
   const entry = (model, name, action) => ({model, name, action});
   const canRead = !walking && !houses.active && (!visiting || gloamWatch);
   const pages = [["Courier's case", [entry("Book","Witness book",canRead ? "read" : null), entry("Bell","Courier bell","ring"),
-    leaves ? entry("Leaf","Witness leaves") : null, gloamWatch === 7 ? entry("Lamp","Watchlight") : null]]];
-  pages.push(["The Gloam Watch", [...data.gloamWatch.map(p => (gloamWatch & p.bit) ? entry("Slip",p.title) : null),
-    gloamCoda ? entry("Slip",data.gloamCoda.title) : null]]);
+    leaves ? entry("Leaf","Witness leaves") : null, gloamWatch === 7 ? entry("Lamp","Watchlight") : null,
+    works.signals.fenFork ? entry("Fork","Willa’s sounding fork") : null,
+    works.signals.rookWarden ? entry("Whistle","Pilot whistle") : null]]];
+  pages.push(["The Gloam Watch", [...data.gloamWatch.map((p,i) => (gloamWatch & p.bit) ? entry(["Slip","Alder","Sill"][i],p.title) : null),
+    gloamCoda ? entry("Cup",data.gloamCoda.title) : null]]);
   const count = earnedRelics(pilgrim);
-  for (let first = 0; first < count; first += 4) {
-    const group = pilgrim.book.dungeons.slice(first, Math.min(first + 4,count));
+  for (let first = 0; first < count; first += 6) {
+    const group = pilgrim.book.dungeons.slice(first, Math.min(first + 6,count));
     pages.push(["Watershed keepsakes",group.map((d,j) => ({name:d.relic, relic:first+j}))]);
   }
   return pages;
@@ -2322,6 +2324,11 @@ canvas.ondblclick = () => {
   if (started && !book && !pack.root.visible) canvas.requestPointerLock?.()?.catch(() => {});
 };
 addEventListener("pointermove", (e) => {
+  if(pack.root.visible && !vr.session && e.target===canvas){
+    const rect=canvas.getBoundingClientRect();
+    pack.pointer(camera,2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height,true);
+    return;
+  }
   if (started && !book && !pack.root.visible && (drag || document.pointerLockElement === canvas)) {
     yaw -= e.movementX * 0.0035;
     pitch = T.MathUtils.clamp(pitch - e.movementY * 0.0035, -1.25, 1.25);
@@ -2655,7 +2662,7 @@ function loop(time, frame) {
 }
 if (__TEST__)
   window.bellProbe = () => ({
-    pack: pack.root.visible ? {index:pack.index, turning:!!pack.flip, pages:pack.pages.length, held:pack.held?.entry.name || null,
+    pack: pack.root.visible ? {index:pack.index, selected:pack.selected?.entry.name, captionUpdates:pack.caption.material.map.version, turning:!!pack.flip, pages:pack.pages.length, held:pack.held?.entry.name || null,
       inPalm:!!pack.held && !pack.desktop && pack.held.mesh.parent===vr.palms[pack.hand] && pack.held.mesh.position.y>.06,
       names:pack.items.map(s=>s.entry.name), dynamic:pack.items.filter(s=>s.dynamic).length,
       screen:pack.items.map(s=>pack.page.localToWorld(s.pos.clone()).project(camera).toArray()),

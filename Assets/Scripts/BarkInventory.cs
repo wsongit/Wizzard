@@ -13,14 +13,17 @@ namespace Wizzard
         [Serializable] sealed class Kit { public BellwakeRoomMesh[] parts; public string[] relicNames; }
         static readonly string[] Gear = { "TollSword", "FerryShield", "ReedStaff", "MarketPear" };
         readonly Dictionary<string,Mesh> meshes = new Dictionary<string,Mesh>();
-        readonly Transform[] items = new Transform[4];
-        readonly string[] labels = new string[4];
+        readonly Transform[] items = new Transform[6];
+        readonly string[] labels = new string[6];
         readonly bool[] grips = new bool[2];
         readonly List<Mesh> relicMeshes = new List<Mesh>();
         readonly GorillaPlayer rig;
         readonly BellwakeTrade trade;
         Transform root, tray;
-        TextMesh title, caption;
+        TextMesh counter, caption;
+        Transform cursor;
+        MeshFilter plate;
+        int selected;
         Material paint, relicPaint;
         string[] names;
         BellwakeJourney story;
@@ -37,7 +40,7 @@ namespace Wizzard
         static bool Down(int side, InputFeatureUsage<bool> key) =>
             InputDevices.GetDeviceAtXRNode(side==0 ? XRNode.LeftHand : XRNode.RightHand)
                 .TryGetFeatureValue(key,out bool down) && down;
-        static Vector3 Centre(int i) => new Vector3((i%2==0 ? -1 : 1)*.106f, (i<2 ? .067f : -.063f), .006f);
+        static Vector3 Centre(int i) => new Vector3(-.044f+(i%3)*.10f, i<3 ? .060f : -.044f, .006f);
         static Material Painted(string path)
         {
             var map=Resources.Load<Texture2D>(path);
@@ -73,13 +76,18 @@ namespace Wizzard
             tray=new GameObject("Turning tray").transform; tray.SetParent(root,false);
             paint=Painted("Bellwake/Pack/CasePaint");
             Model("Recessed timber tray",meshes["Tray"],paint);
+            plate=Model("Painted leaf",meshes["PlateItems"],paint).GetComponent<MeshFilter>();
+            cursor=Model("Gilded selection corners",meshes["Cursor"],paint);
             for (int i=0;i<2;i++)
             {
                 var tab=Model("Page tab",meshes["Arrow"],paint);
-                tab.localPosition=new Vector3(i==0 ? -.203f : .203f,-.148f,-.002f);
+                tab.localPosition=new Vector3(i==0 ? -.222f : .218f,-.138f,-.002f);
+                tab.localScale=Vector3.one*.68f;
                 if (i==0) tab.localRotation=Quaternion.Euler(0,0,180);
             }
-            title=Label(.147f); caption=Label(-.146f);
+            counter=Label(.150f);
+            counter.transform.localPosition+=Vector3.left*.195f;counter.characterSize*=.70f;
+            caption=Label(-.139f);
         }
         void Begin(BellwakeJourney current, GloamWatch folio)
         {
@@ -87,7 +95,7 @@ namespace Wizzard
             story=current; watch=folio; inVR=XRSettings.isDeviceActive;
             var progress=story.pilgrimage;
             earned=progress==null ? 0 : progress.done ? names.Length : Mathf.Clamp(progress.dungeon,0,names.Length);
-            pages=3+(earned+3)/4;
+            pages=3+(earned+5)/6;
             Quaternion gaze=inVR ? Quaternion.Euler(0,rig.head.eulerAngles.y,0) : rig.head.rotation;
             root.SetPositionAndRotation(rig.head.position + gaze*Vector3.forward*(inVR ? .42f : .56f)
                 + Vector3.down*(inVR ? .15f : 0),gaze*Quaternion.Euler(inVR ? 13:0,0,0));
@@ -120,7 +128,7 @@ namespace Wizzard
                     if(first){bounds=new Bounds(point,Vector3.zero);first=false;} else bounds.Encapsulate(point);
                 }
             }
-            float scale=.084f/Mathf.Max(.001f,bounds.size.x,bounds.size.y,bounds.size.z);
+            float scale=.068f/Mathf.Max(.001f,bounds.size.x,bounds.size.y,bounds.size.z);
             prop.localPosition=(prop.localPosition-bounds.center)*scale; prop.localScale*=scale;
             labels[i]=BellwakeSatchel.Goods[i]; items[i]=holder; holder.localPosition=Centre(i);
         }
@@ -131,24 +139,30 @@ namespace Wizzard
             Resources.UnloadAsset(source); relicMeshes.Add(mesh);
             if (!relicPaint) relicPaint=Painted("Bellwake/Pilgrimage/Art/PilgrimPaint");
             var b=mesh.bounds;
-            float scale=.078f/Mathf.Max(b.size.x,b.size.y,b.size.z);
+            float scale=.065f/Mathf.Max(b.size.x,b.size.y,b.size.z);
             var points=mesh.vertices;
             for(int j=0;j<points.Length;j++) points[j]=(points[j]-b.center)*scale;
             mesh.vertices=points; mesh.RecalculateBounds();
             items[i]=Model(names[id],mesh,relicPaint); items[i].localPosition=Centre(i); labels[i]=names[id];
         }
-        string PageCaption => (page+1)+" / "+pages+(inVR ? "  ·  Grip to lift" : "  ·  1–4 to lift");
+        void SelectItem(int i)
+        {
+            selected=i; cursor.gameObject.SetActive(i>=0);
+            if(i<0){caption.text="No items collected";return;}
+            cursor.localPosition=new Vector3(Centre(i).x,Centre(i).y-.002f,0);
+            caption.text=labels[i];
+        }
         void ReturnItem()
         {
             if(slot<0)return;
             var item=items[slot]; item.SetParent(tray,false);
             item.localPosition=Centre(slot); item.localRotation=page<2 ? Quaternion.Euler(10,0,0) : Quaternion.identity;
-            slot=-1; caption.text=PageCaption;
+            int previous=slot; slot=-1; SelectItem(previous);
         }
         void Clear()
         {
             ReturnItem();
-            for(int i=0;i<4;i++) if(items[i])
+            for(int i=0;i<items.Length;i++) if(items[i])
             {
                 items[i].gameObject.SetActive(false); UnityEngine.Object.Destroy(items[i].gameObject); items[i]=null;
             }
@@ -167,26 +181,29 @@ namespace Wizzard
         {
             Clear(); page=(index+pages)%pages;
             tray.localRotation=Quaternion.identity;
-            title.text=page==0 ? "Courier's case" : page==1 ? "The Gloam Watch" : page==2 ? "Wayfarer's tools" : "Watershed keepsakes";
-            caption.text=PageCaption;
+            plate.sharedMesh=meshes[page==0 ? "PlateItems" : page==1 ? "PlateWatch" : page==2 ? "PlateGear" : "PlateRelics"];
+            counter.text=(page+1)+" / "+pages;
             if(page==0)
             {
                 Item(0,"Witness book","Book"); Item(1,"Courier bell","Bell");
                 if(story.letters!=0) Item(2,"Witness leaves","Leaf");
                 if(story.gloamWatch==7) Item(3,"Watchlight","Lamp");
+                if(story.works.Signal("fenFork")!=0) Item(4,"Willa’s sounding fork","Fork");
+                if(story.works.Signal("rookWarden")!=0) Item(5,"Pilot whistle","Whistle");
             }
             else if(page==1)
             {
-                for(int i=0;i<watch.pages.Length;i++) if((story.gloamWatch&watch.pages[i].bit)!=0) Item(i,watch.pages[i].title,"Slip");
-                if(story.gloamCoda) Item(3,watch.coda.title,"Slip");
+                for(int i=0;i<watch.pages.Length;i++) if((story.gloamWatch&watch.pages[i].bit)!=0) Item(i,watch.pages[i].title,i==0?"Slip":i==1?"Alder":"Sill");
+                if(story.gloamCoda) Item(3,watch.coda.title,"Cup");
             }
             else if(page==2) { for(int i=0;i<4;i++) OwnedGear(i); }
-            else for(int i=0,id=(page-3)*4;i<4&&id+i<earned;i++) Relic(i,id+i);
+            else for(int i=0,id=(page-3)*6;i<6&&id+i<earned;i++) Relic(i,id+i);
+            SelectItem(Array.FindIndex(items,t=>t!=null));
         }
         void Take(int i,int side)
         {
             ReturnItem(); if(!items[i])return;
-            slot=i; hand=side; caption.text=labels[i]+(page==2 ? " · Stow to equip" : page==0 && i==1 ? (inVR ? " · Trigger to ring" : " · E to ring") : "");
+            SelectItem(i); slot=i; hand=side; caption.text=labels[i]+(page==2 ? " · Stow to equip" : page==0 && i==1 ? (inVR ? " · Trigger to ring" : " · E to ring") : "");
             if (inVR)
             {
                 items[i].SetParent(side==0?rig.leftHand:rig.rightHand,false);
@@ -228,27 +245,36 @@ namespace Wizzard
             {
                 if(key.leftArrowKey.wasPressedThisFrame)Turn(-1);
                 if(key.rightArrowKey.wasPressedThisFrame)Turn(1);
-                for(int i=0;i<4;i++) if(flipStep==0 && key[(Key)((int)Key.Digit1+i)].wasPressedThisFrame)
+                for(int i=0;i<6;i++) if(flipStep==0 && key[(Key)((int)Key.Digit1+i)].wasPressedThisFrame)
                 {
                     if(slot==i)ReturnItem(); else Take(i,-1);
                 }
                 if(slot>=0)items[slot].Rotate(0,45*Time.unscaledDeltaTime,0);
             }
+            int hover=-1; float nearest=.072f;
             if(inVR)for(int side=0;side<2;side++)
             {
                 bool down=!rig.HeadObstructed && rig.PalmTracked(side) && Down(side,XRUsage.gripButton);
                 if(slot>=0 && hand==side && !down)ReturnItem();
-                else if(slot<0 && flipStep==0 && down&&!grips[side])
+                else if(slot<0 && flipStep==0 && rig.PalmTracked(side) && !rig.HeadObstructed)
                 {
                     var p=tray.InverseTransformPoint((side==0 ? rig.leftHand : rig.rightHand).position);
                     if(Mathf.Abs(p.z)<.072f)
                     {
-                        if(Mathf.Abs(p.y+.148f)<.035f && Mathf.Abs(Mathf.Abs(p.x)-.203f)<.04f) Turn(Math.Sign(p.x));
-                        else for(int i=0;i<4;i++){var offset=p-Centre(i); if(Mathf.Abs(offset.x)<.083f&&Mathf.Abs(offset.y)<.05f)Take(i,side);}
+                        if(Mathf.Abs(p.y+.138f)<.035f && Mathf.Abs(Mathf.Abs(p.x)-.22f)<.04f) { if(down&&!grips[side])Turn(Math.Sign(p.x)); }
+                        else for(int i=0;i<items.Length;i++)
+                        {
+                            var offset=p-Centre(i);
+                            if(!items[i] || Mathf.Abs(offset.x)>=.046f || Mathf.Abs(offset.y)>=.046f)continue;
+                            if(down&&!grips[side])Take(i,side);
+                            else if(!down && Mathf.Abs(p.z)<nearest){hover=i; nearest=Mathf.Abs(p.z);}
+                            break;
+                        }
                     }
                 }
                 grips[side]=down;
             }
+            if(slot<0 && flipStep==0 && hover>=0 && selected!=hover) SelectItem(hover);
             return true;
         }
         public void Dispose()

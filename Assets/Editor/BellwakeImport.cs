@@ -59,7 +59,7 @@ namespace Wizzard.Editor
                 bark.wrapMode=TextureWrapMode.Clamp;
                 bark.filterMode=FilterMode.Point;
                 bark.mipmapEnabled=true;
-                bark.maxTextureSize=256;
+                bark.maxTextureSize=512;
                 bark.textureCompression=TextureImporterCompression.Uncompressed;
                 return;
             }

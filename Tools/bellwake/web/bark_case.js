@@ -1,7 +1,7 @@
 import * as T from "three";
 
-const centres = [[-.106,.065],[.106,.065],[-.106,-.065],[.106,-.065]];
-const tabs = [[-.203,-.148],[.203,-.148]];
+const centres = [.058,-.046].flatMap(y=>[-.044,.056,.156].map(x=>[x,y]));
+const tabs = [[-.222,-.138],[.218,-.138]];
 function geometry(part) {
   const mesh = new T.BufferGeometry();
   mesh.setAttribute("position",new T.Float32BufferAttribute(part.pos,3));
@@ -13,14 +13,17 @@ function geometry(part) {
 }
 function lettering(width,height) {
   const canvas=document.createElement("canvas");
-  canvas.width=768;canvas.height=64;
+  canvas.width=Math.round(width/height*18);canvas.height=18;
   const map=new T.CanvasTexture(canvas);
-  map.colorSpace=T.SRGBColorSpace;
+  map.colorSpace=T.SRGBColorSpace;map.magFilter=T.NearestFilter;
   const mesh=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
   mesh.write=text=>{
-    const c=canvas.getContext("2d");c.clearRect(0,0,768,64);
-    c.textAlign="center";c.fillStyle="#ffedb9";c.font="bold 44px Georgia";
-    c.shadowColor="#27190e";c.shadowBlur=3;c.fillText(text,384,47,748);map.needsUpdate=true;
+    const c=canvas.getContext("2d",{willReadFrequently:true});
+    c.clearRect(0,0,canvas.width,18);c.textAlign="center";c.font="bold 14px Georgia";
+    c.fillStyle="#fff1bc";c.fillText(text,canvas.width/2,14,canvas.width-4);
+    const pixels=c.getImageData(0,0,canvas.width,18);
+    for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=pixels.data[i]>92?255:0;
+    c.putImageData(pixels,0,0);map.needsUpdate=true;
   };
   return mesh;
 }
@@ -37,13 +40,15 @@ export class BarkCase {
     this.models=new Map(this.parts.map(p=>[p.name,geometry(p)]));
     this.material=new T.MeshBasicMaterial({map:this.texture("case"),vertexColors:true,side:T.DoubleSide});
     this.page.add(new T.Mesh(this.models.get("Tray"),this.material));
+    this.plate=new T.Mesh(this.models.get("PlateItems"),this.material);this.page.add(this.plate);
+    this.cursor=new T.Mesh(this.models.get("Cursor"),this.material);this.page.add(this.cursor);
     this.buttons=tabs.map(([x,y],i)=>{
       const arrow=new T.Mesh(this.models.get("Arrow"),this.material);
-      arrow.position.set(x,y,.002);arrow.rotation.z=i?0:Math.PI;
+      arrow.scale.setScalar(.68);arrow.position.set(x,y,.002);arrow.rotation.z=i?0:Math.PI;
       this.page.add(arrow);return arrow;
     });
-    this.title=lettering(.34,.026);this.title.position.set(0,.149,.009);this.page.add(this.title);
-    this.caption=lettering(.34,.026);this.caption.position.set(0,-.146,.014);this.page.add(this.caption);
+    this.caption=lettering(.294,.025);this.caption.position.set(0,-.139,.008);this.page.add(this.caption);
+    this.counter=lettering(.051,.019);this.counter.position.set(-.195,.150,.008);this.page.add(this.counter);
   }
   open(eye,direction,pages,desktop,aspect) {
     this.init();this.pages=pages;this.desktop=desktop;
@@ -77,21 +82,24 @@ export class BarkCase {
     this.index=(index+this.pages.length)%this.pages.length;
     this.page.rotation.y=0;
     const [title,entries]=this.pages[this.index];
-    this.title.write(title);this.defaultCaption=(this.index+1)+" / "+this.pages.length+"   ·   "+(this.desktop?"Select an item":"Grip to lift");
-    this.caption.write(this.defaultCaption);
+    this.plate.geometry=this.models.get("Plate"+(this.index===0?"Items":this.index===1?"Watch":"Relics"));
+    this.counter.write((this.index+1)+" / "+this.pages.length);
+    this.selected=null;this.cursor.visible=false;
+    this.caption.write(entries.some(Boolean) ? title : "No papers collected");
     entries.forEach((entry,i)=>{
       if(!entry)return;
       const [x,y]=centres[i];
       const mesh=new T.Mesh(this.models.get(entry.model||"Coin"),this.material);
-      mesh.position.set(x,y+.002,-.006);mesh.rotation.x=entry.model==="Coin"?.96:-.18;
+      mesh.position.set(x,y+.002,-.006);mesh.rotation.set(-.10,entry.model==="Bell"?.2:-.09,entry.model==="Book"?.09:0);
       const slot={entry,mesh,pos:mesh.position.clone(),rot:mesh.quaternion.clone(),dynamic:false};
       this.items.push(slot);this.page.add(mesh);
+      if(!this.selected)this.select(slot);
       if(entry.relic!==undefined){
         this.relic(entry.relic).then(part=>{
           if(this.version!==version)return;
           const g=geometry(part);g.center();g.computeBoundingBox();
           const size=g.boundingBox.getSize(new T.Vector3());
-          const scale=.078/Math.max(size.x,size.y,size.z);g.scale(scale,scale,scale);
+          const scale=.065/Math.max(size.x,size.y,size.z);g.scale(scale,scale,scale);
           this.relicPaint ||= new T.MeshBasicMaterial({map:this.texture("relic"),vertexColors:true,side:T.DoubleSide});
           mesh.geometry=g;mesh.material=this.relicPaint;slot.dynamic=true;
         }).catch(()=>{ /* The earned relic stays selectable as a stamped token. */ });
@@ -102,30 +110,45 @@ export class BarkCase {
     if(!this.held)return;
     const {mesh,pos,rot}=this.held;
     this.page.add(mesh);mesh.position.copy(pos);mesh.quaternion.copy(rot);
-    this.held=null;this.caption.write(this.defaultCaption);
+    this.held=null;this.select(null);this.select(this.items.find(s=>s.mesh===mesh));
+  }
+  select(slot) {
+    if(this.held || this.selected===slot)return;
+    this.selected=slot;this.cursor.visible=!!slot;
+    if(slot){
+      this.cursor.position.set(slot.pos.x,slot.pos.y-.002,0);
+      this.caption.write(slot.entry.name);
+    }
   }
   take(slot,hand) {
-    this.release();this.held=slot;this.hand=hand;
+    this.release();this.select(slot);this.held=slot;this.hand=hand;
     this.caption.write(slot.entry.name + (slot.entry.action ? "  ·  "+(this.desktop?"E":"Trigger")+" to "+slot.entry.action : ""));
   }
-  pointer(camera,x,y) {
-    if(this.held){this.release();return;}
+  pointer(camera,x,y,hover=false) {
+    if(this.held){if(!hover)this.release();return;}
     this.ray.setFromCamera({x,y},camera);
     // Hit the plane of the slot openings so thin pieces are easy to lift.
     this.page.updateWorldMatrix(true,false);
     const normal=new T.Vector3(0,0,1).transformDirection(this.page.matrixWorld);
     const plane=new T.Plane().setFromNormalAndCoplanarPoint(normal,this.page.getWorldPosition(this.vec));
     if(!this.ray.ray.intersectPlane(plane,this.vec))return;
-    this.page.worldToLocal(this.vec);this.hit(this.vec,-1);
+    this.page.worldToLocal(this.vec);
+    if(hover)this.pointAt(this.vec);else this.hit(this.vec,-1);
+  }
+  slotAt(p) {
+    return this.items.find(s=>Math.abs(p.x-s.pos.x)<.046 && Math.abs(p.y-s.pos.y)<.046);
+  }
+  pointAt(p) {
+    if(this.flip || Math.abs(p.z)>.08)return;
+    const slot=this.slotAt(p);
+    if(slot)this.select(slot);
   }
   hit(p,hand) {
     if(this.flip || Math.abs(p.z)>.072)return;
     for(let i=0;i<2;i++)if(Math.hypot(p.x-tabs[i][0],p.y-tabs[i][1])<.044){
       this.turn(i?1:-1);return;
     }
-    for(const slot of this.items)if(Math.abs(p.x-slot.pos.x)<.083 && Math.abs(p.y-slot.pos.y)<.05){
-      this.take(slot,hand);return;
-    }
+    const slot=this.slotAt(p);if(slot)this.take(slot,hand);
   }
   update(dt,vr) {
     if (this.flip) {
@@ -143,6 +166,7 @@ export class BarkCase {
       }
       return;
     }
+    let hoverSlot=null, nearest=.08;
     for(let i=0;i<2;i++){
       const side=i?"right":"left";
       let source;
@@ -156,10 +180,16 @@ export class BarkCase {
           this.held.mesh.position.set(i ? -.038 : .038,.073,-.052);
           this.held.mesh.rotation.set(-.27,0,i ? -.12 : .12);
         }
-      } else if(!this.held && down && !this.pressed[i]){
-        vr.palms[i].getWorldPosition(this.vec);this.page.worldToLocal(this.vec);this.hit(this.vec,i);
+      } else if(!this.held && vr.hands[i].valid && !vr.guard.visible){
+        vr.palms[i].getWorldPosition(this.vec);this.page.worldToLocal(this.vec);
+        if(down && !this.pressed[i])this.hit(this.vec,i);
+        else if(!down && !this.flip){
+          const slot=this.slotAt(this.vec), depth=Math.abs(this.vec.z);
+          if(slot && depth<nearest){nearest=depth;hoverSlot=slot;}
+        }
       }
       this.pressed[i]=down;
     }
+    if(hoverSlot && !this.flip)this.select(hoverSlot);
   }
 }

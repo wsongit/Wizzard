@@ -18,9 +18,10 @@ async def run(url, photo):
         await page.click("#start")
         await page.keyboard.press("i")
         assert await page.evaluate("bellProbe().pack.names") == ["Witness book","Courier bell"]
-        if photo:
-            await page.wait_for_timeout(800)
-            await page.screenshot(path=str(photo))
+        assert await page.evaluate("bellProbe().pack.selected") == "Witness book"
+        x,y,_ = await page.evaluate("bellProbe().pack.screen[1]")
+        await page.mouse.move((1+x)*480,(1-y)*325)
+        await page.wait_for_function("bellProbe().pack.selected==='Courier bell'")
         feet = await page.evaluate("bellProbe().feet")
         await page.keyboard.down("w")
         await page.wait_for_timeout(400)
@@ -40,20 +41,44 @@ async def run(url, photo):
         ending = await page.evaluate("BELLWAKE.story.states.findIndex(s=>s.ending===2)")
         save = {"number":ending,"leaves":19,"gloamWatch":7,"gloamCoda":True,"muted":True,
                 "pilgrimage":{"dungeon":31,"done":True}}
+        # Exercise ordinary legacy progress bits, including the last two tool pockets.
+        flags=await page.evaluate("BELLWAKE.works.flags")
+        words=[0]*((len(flags)+29)//30)
+        for flag in ["fenFork","rookWarden"]:
+            word,bit=divmod(flags.index(flag),30)
+            words[word] |= 1<<bit
+        save["works"]={"badges":words[0],"furtherBadges":words[1:]}
         await page.evaluate("([key,value])=>localStorage.setItem(key,JSON.stringify(value))",[STORE,save])
         await page.reload()
         await page.click("#start"); await page.keyboard.press("i")
-        assert await page.evaluate("bellProbe().pack.pages") == 10
+        assert await page.evaluate("bellProbe().pack.pages") == 8
+        assert (await page.evaluate("bellProbe().pack.names"))[-2:] == ["Willa’s sounding fork","Pilot whistle"]
+        x,y,_=await page.evaluate("bellProbe().pack.screen[5]")
+        await page.mouse.click((1+x)*480,(1-y)*325)
+        assert await page.evaluate("bellProbe().pack.held") == "Pilot whistle"
+        await page.mouse.click((1+x)*480,(1-y)*325)
+        if photo:
+            await page.mouse.move(900,620)
+            await page.wait_for_timeout(500)
+            await page.screenshot(path=str(photo))
+
         await page.click("#pack-next")
         await page.wait_for_function("!bellProbe().pack.turning")
         assert len(await page.evaluate("bellProbe().pack.names")) == 4
-        for index in range(8):
+        for index in range(6):
             await page.keyboard.press("ArrowRight")
-            await page.wait_for_function("!bellProbe().pack.turning && bellProbe().pack.dynamic===4")
-            assert await page.evaluate("i=>JSON.stringify(bellProbe().pack.names)===JSON.stringify(BELLWAKE.pilgrimage.dungeons.slice(i*4,i*4+4).map(d=>d.relic))",index)
+            await page.wait_for_function("n=>!bellProbe().pack.turning && bellProbe().pack.dynamic===n",arg=min(6,32-index*6))
+            assert await page.evaluate("i=>JSON.stringify(bellProbe().pack.names)===JSON.stringify(BELLWAKE.pilgrimage.dungeons.slice(i*6,i*6+6).map(d=>d.relic))",index)
         await page.keyboard.press("ArrowRight")
         await page.wait_for_function("!bellProbe().pack.turning")
         assert await page.evaluate("bellProbe().pack.index") == 0
+        resident=await page.evaluate("bellProbe().gpu.geometries")
+        for _ in range(3):
+            await page.keyboard.press("ArrowLeft")
+            await page.wait_for_function("!bellProbe().pack.turning && bellProbe().pack.dynamic===2")
+            await page.keyboard.press("ArrowRight")
+            await page.wait_for_function("!bellProbe().pack.turning && bellProbe().pack.index===0")
+        assert await page.evaluate("bellProbe().gpu.geometries")==resident
         await page.close()
         print("Desktop: movement lock, mouse pickup, book use, empty and earned pockets, all 32 relic meshes and page wrap passed.",flush=True)
         page = await device_page(browser,url,{"number":0,"muted":True},errors,(520,340))
@@ -66,6 +91,12 @@ async def run(url, photo):
             testDevice.controllers[hand].position.set(d.x+(-f[2]*x+f[0]*z)/n,d.y+point[1]-h[1],d.z-(f[0]*x+f[2]*z)/n);
           };
         }""")
+        # Two resting hands over different pockets must leave the caption texture stable.
+        await page.evaluate("reach('left',bellProbe().pack.targets[0]);reach('right',bellProbe().pack.targets[1])")
+        await page.wait_for_timeout(600)
+        stamp=await page.evaluate("bellProbe().pack.captionUpdates")
+        await page.wait_for_timeout(600)
+        assert await page.evaluate("bellProbe().pack.captionUpdates")==stamp
         for side, index, name in (("left",0,"Witness book"),("right",1,"Courier bell")):
             await page.evaluate("([s,i])=>reach(s,bellProbe().pack.targets[i])",[side,index])
             await page.evaluate("s=>testDevice.controllers[s].updateButtonValue('squeeze',1)",side)
