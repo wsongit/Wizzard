@@ -8,6 +8,7 @@ if not exist "%UNITY_EDITOR%" (
 )
 set "BUILD_METHOD=BuildQuest"
 set "APK_NAME=Wizzard-Bellwake-Quest.apk"
+if /i "%~1"=="run" set "BUILD_METHOD=BuildAndRunQuest"
 if /i "%~1"=="profile" (
   set "BUILD_METHOD=BuildQuestProfile"
   set "APK_NAME=Wizzard-Bellwake-Quest-Profile.apk"

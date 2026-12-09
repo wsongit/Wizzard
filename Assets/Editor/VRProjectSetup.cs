@@ -138,12 +138,15 @@ namespace Wizzard.Editor
             EditorApplication.isPlaying=true;
         }
         [MenuItem("Wizzard/Build Quest APK")]
-        public static void BuildQuest() => BuildQuestPlayer(false);
+        public static void BuildQuest() => BuildQuestPlayer(BuildOptions.None);
+
+        [MenuItem("Wizzard/Build and Run on Quest")]
+        public static void BuildAndRunQuest() => BuildQuestPlayer(BuildOptions.AutoRunPlayer);
 
         [MenuItem("Wizzard/Build Quest profiling APK")]
-        public static void BuildQuestProfile() => BuildQuestPlayer(true);
+        public static void BuildQuestProfile() => BuildQuestPlayer(BuildOptions.Development);
 
-        static void BuildQuestPlayer(bool profile)
+        static void BuildQuestPlayer(BuildOptions options)
         {
             if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android,BuildTarget.Android))
                 throw new Exception("Install Android Build Support for this Unity Editor.");
@@ -159,7 +162,7 @@ namespace Wizzard.Editor
                 EditorUserBuildSettings.exportAsGoogleAndroidProject=false;
                 PlayerSettings.Android.buildApkPerCpuArchitecture=false;
                 PlayerSettings.Android.useAPKExpansionFiles=false;
-                BuildSingleApk(profile);
+                BuildSingleApk(options);
             }
             finally
             {
@@ -169,7 +172,7 @@ namespace Wizzard.Editor
                 EditorUserBuildSettings.buildAppBundle=bundle;
             }
         }
-        static void BuildSingleApk(bool profile)
+        static void BuildSingleApk(BuildOptions options)
         {
             ValidateProject();
             var issues = new List<OpenXRFeature.ValidationRule>();
@@ -178,11 +181,11 @@ namespace Wizzard.Editor
             if (errors.Length > 0)
                 throw new InvalidOperationException("OpenXR validation failed: " + string.Join(" | ", errors));
             Directory.CreateDirectory("Builds");
-            string filename = profile ? "Wizzard-Bellwake-Quest-Profile.apk" : "Wizzard-Bellwake-Quest.apk";
+            string filename = (options & BuildOptions.Development) != 0 ? "Wizzard-Bellwake-Quest-Profile.apk" : "Wizzard-Bellwake-Quest.apk";
             string path = Path.Combine("Builds", filename);
             var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes=new[]{GameScene}, target=BuildTarget.Android,
-                locationPathName=path, options=profile ? BuildOptions.Development : BuildOptions.None });
+                locationPathName=path, options=options });
             if(report.summary.result!=UnityEditor.Build.Reporting.BuildResult.Succeeded)
                 throw new Exception("Quest APK build failed: "+report.summary.result);
             QuestApk.Publish(path,filename);
