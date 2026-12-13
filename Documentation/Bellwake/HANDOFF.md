@@ -14,7 +14,7 @@ The cloud and Windows chats use this page to pick up each other's work. The base
 
 ## Current status for the Windows chat
 
-**Separate Windows build · December 13, 2026.** Wizzard 3.5 is the local free-roam edition with the purple wizard, ten isolated places and travel circles. The first 3.5 install was verified on the Quest 3S. SideQuest lost the USB link during a follow-up hood adjustment. Reconnect the USB cable while the Quest is awake, confirm SideQuest reports `device`, then run `Update-Wizzard.cmd` from the local 3.5 folder to check the installed file and finish the adjustment if needed. The stereo loading screen, upright reach, hand contact, travel and frame pacing need a wearer check. The shared Bellwake campaign still needs the checks below. See [Recent work](#recent-work).
+**Separate Windows build · December 13, 2026.** The final Wizzard 3.5 free-roam APK, including the hood adjustment, is installed and verified on the Quest 3S. No reinstall is needed. The launch reached the Quest OS controller prompt while asleep. Next, start upright with both Touch controllers awake and check stereo loading, upright reach, wall and prop contact, travel, camera stability and frame pacing. The shared Bellwake campaign still needs the checks below. See [Recent work](#recent-work).
 
 The native build and USB launch command is on `main`. The cloud build attempt on December 9, 2026 stopped at **“No valid Unity Editor license found. Please activate your license.”** It produced no native APK. The next native check is a build in an activated editor followed by a launch on a physical Quest. A successful export alone does not measure headset performance. [Build script](../../Build-Quest.cmd) · [Unity build entry point](../../Assets/Editor/VRProjectSetup.cs) · [APK content checks](../../Assets/Editor/QuestApk.cs)
 
@@ -42,6 +42,8 @@ The native build and USB launch command is on `main`. The cloud build attempt on
 | Unity rendering | The forest-night revision's native runtime compiled against Unity 2022.3.20f1 and 148 shader compiler cases passed, including stereo and fog. A licensed editor playthrough and physical Quest test remain open. [Compiler results](forest-night.md) |
 
 ## Recent work
+
+- **December 13, 2026 · Windows · Final 3.5 verified on Quest 3S.** After USB reconnected, `Update-Wizzard.py` used SideQuest ADB to update the earlier 3.5 in place. Against handoff `0ef416c`, a second `pm path` and `sha256sum` check confirmed the installed `com.wizzard.valeatlas` base APK matches the final local file (`c0503db5a258…`, version 3.5, code 9, arm64-v8a). The standard VR launch reached the system Touch prompt while asleep. Gameplay and frame timing remain unverified on this revision. To recheck the package, run `Update-Wizzard.cmd --check-only` in the local `outputs/Wizzard-3.5` folder. See `Checks/Quest-3S.txt`. Only the handoff is shared.
 
 - **December 13, 2026 · Windows · Quest 3S reconnection.** Retried the Wizzard 3.5 hood revision (`c0503db5a258…`, handoff `18ff8b8`) after the headset was turned back on. The local APK passed verification. Windows detected the USB interface, but `adb -d reconnect` and fresh SideQuest and Unity ADB sessions still reported `offline`. No installation or launch occurred on this retry. Reconnect USB, approve debugging if prompted, then run `Update-Wizzard.cmd` with the game closed.
 
